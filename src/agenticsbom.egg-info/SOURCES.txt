@@ -1,0 +1,9 @@
+pyproject.toml
+src/agenticsbom/__init__.py
+src/agenticsbom/schemas.py
+src/agenticsbom.egg-info/PKG-INFO
+src/agenticsbom.egg-info/SOURCES.txt
+src/agenticsbom.egg-info/dependency_links.txt
+src/agenticsbom.egg-info/requires.txt
+src/agenticsbom.egg-info/top_level.txt
+tests/test_schemas.py
