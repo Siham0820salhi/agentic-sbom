@@ -3,5 +3,6 @@ Name: agenticsbom
 Version: 0.1.0
 Requires-Python: >=3.11
 Requires-Dist: pydantic>=2.5
+Requires-Dist: packaging>=24
 Provides-Extra: dev
 Requires-Dist: pytest; extra == "dev"

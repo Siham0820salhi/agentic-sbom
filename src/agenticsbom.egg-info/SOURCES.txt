@@ -6,4 +6,14 @@ src/agenticsbom.egg-info/SOURCES.txt
 src/agenticsbom.egg-info/dependency_links.txt
 src/agenticsbom.egg-info/requires.txt
 src/agenticsbom.egg-info/top_level.txt
+src/agenticsbom/prompts/a1_sbom_strategy.md
+src/agenticsbom/prompts/a2_source_reconciliation.md
+src/agenticsbom/prompts/a3_symbol_hypotheses.md
+src/agenticsbom/prompts/a4_remediation_strategy.md
+src/agenticsbom/prompts/a5_report_narrator.md
+src/agenticsbom/services/report_validator.py
+src/agenticsbom/services/version_matcher.py
+tests/test_prompts.py
+tests/test_report_validator.py
 tests/test_schemas.py
+tests/test_version_matcher.py

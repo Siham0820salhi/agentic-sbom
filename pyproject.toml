@@ -6,13 +6,19 @@ build-backend = "setuptools.build_meta"
 name = "agenticsbom"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2.5"]
+dependencies = [
+    "pydantic>=2.5",
+    "packaging>=24",
+]
 
 [project.optional-dependencies]
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+agenticsbom = ["prompts/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
