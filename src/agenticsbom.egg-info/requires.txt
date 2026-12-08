@@ -1,5 +1,0 @@
-pydantic>=2.5
-packaging>=24
-
-[dev]
-pytest
