@@ -1,6 +1,6 @@
 # Fonctionnalités et maturité
 
-Dernière validation : 2026-12-08 · Environnement de validation : Python 3.12.3, pydantic 2.14.4, packaging 26.3, pytest 9.2.0 (à reconfirmer sous Python 3.11 / Windows avec `python -m pytest`).
+Dernière validation : 2026-12-08 · Environnement : Windows, Python 3.11.9, pydantic 2.14.4, packaging 26.4, pytest 9.2.0 (216 tests réussis, exécutés par l'auteur).
 
 Statuts : **TESTED** (implémenté, tests exécutés et réussis) · **PARTIALLY_VALIDATED** · **EXPERIMENTAL** · **NOT_SUPPORTED** (non implémenté).
 
