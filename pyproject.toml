@@ -16,8 +16,7 @@ dependencies = [
 # Rule of this file (docs/step10_project_structure.md section 7): an extra is added the
 # day its module is written, with the version actually tested on Windows. Declaring a
 # dependency before using it would make the project look more advanced than it is.
-# Planned, not declared yet: tools (httpx), storage (sqlalchemy),
-# dashboard (streamlit, plotly), report (reportlab).
+# Planned, not declared yet: storage (sqlalchemy), report (reportlab).
 [project.optional-dependencies]
 # Versions pinned to what was installed and tested on Windows / Python 3.11 on
 # 2026-12-11. The trial of step 7 ran on Linux with langgraph 1.2.25; this is the
@@ -26,11 +25,14 @@ dependencies = [
 tools = [
     "httpx==0.29.0",
 ]
+dashboard = [
+    "streamlit==1.52.1",
+]
 orchestration = [
     "langgraph==1.3.2",
     "langgraph-checkpoint-sqlite==3.2.0",
 ]
-dev = ["pytest", "agenticsbom[tools,orchestration]"]
+dev = ["pytest", "agenticsbom[tools,orchestration,dashboard]"]
 
 [project.scripts]
 agenticsbom = "agenticsbom.cli:main"

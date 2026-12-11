@@ -1,0 +1,10 @@
+# Aucune donnee d'usage n'est envoyee : un outil d'analyse de securite ne doit pas
+# telephoner a l'exterieur sans que son utilisateur l'ait demande.
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+
+[theme]
+base = "light"

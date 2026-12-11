@@ -1,0 +1,264 @@
+<!doctype html><html lang='fr'><head><meta charset='utf-8'><title>AgenticSBOM — Rapport de projet</title><style>
+@page { size: A4; margin: 20mm; }
+:root { --ink:#111827; --muted:#6b7280; --line:#d1d5db; --accent:#7f1d1d; }
+* { box-sizing: border-box; }
+body { font-family: "Georgia", "Times New Roman", serif; color: var(--ink);
+       margin: 0 auto; max-width: 860px; padding: 28px 28px 90px; line-height: 1.6;
+       font-size: 11.5pt; }
+h1,h2,h3,h4 { font-family: "Segoe UI", system-ui, sans-serif; }
+h1 { font-size: 1.7rem; margin: 46px 0 10px; border-bottom: 3px solid var(--accent);
+     padding-bottom: 8px; }
+h2 { font-size: 1.22rem; margin: 30px 0 8px; }
+h3 { font-size: 1.02rem; margin: 20px 0 6px; color: #374151; }
+p { text-align: justify; margin: 9px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; margin: 12px 0 6px;
+        font-family: "Segoe UI", sans-serif; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left;
+         vertical-align: top; }
+th { background: #f3f4f6; font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+code { font-family: Consolas, monospace; font-size: .85rem; background: #f3f4f6;
+       padding: 1px 4px; border-radius: 3px; }
+pre { background: #1f2937; color: #f9fafb; padding: 12px 14px; border-radius: 5px;
+      overflow-x: auto; font-size: .8rem; line-height: 1.45; }
+pre code { background: none; color: inherit; padding: 0; }
+blockquote { border-left: 4px solid var(--accent); margin: 14px 0; padding: 4px 16px;
+             color: #374151; font-style: italic; }
+figure { margin: 18px 0; page-break-inside: avoid; }
+figcaption { font-family: "Segoe UI", sans-serif; font-size: .82rem; color: var(--muted);
+             margin-top: 6px; text-align: center; }
+.cover { height: 247mm; display: flex; flex-direction: column; justify-content: center;
+         text-align: center; page-break-after: always; }
+.cover .title { font-family: "Segoe UI", sans-serif; font-size: 3rem; font-weight: 700;
+                letter-spacing: -1px; margin: 0; }
+.cover .rule { width: 90px; height: 4px; background: var(--accent); margin: 22px auto; }
+.cover .subtitle { font-size: 1.12rem; color: #374151; max-width: 560px;
+                   margin: 0 auto 46px; line-height: 1.5; }
+.cover .meta { font-family: "Segoe UI", sans-serif; font-size: .95rem; color: var(--muted);
+               line-height: 2; }
+.cover .author { font-size: 1.15rem; color: var(--ink); font-weight: 600; }
+.toc { page-break-after: always; }
+.toc ol { font-family: "Segoe UI", sans-serif; font-size: .95rem; line-height: 2; }
+.toc ol ol { font-size: .88rem; line-height: 1.7; color: #4b5563; }
+.keyfigure { display: flex; gap: 14px; flex-wrap: wrap; margin: 16px 0;
+             font-family: "Segoe UI", sans-serif; }
+.keyfigure div { flex: 1 1 130px; border: 1px solid var(--line); border-radius: 5px;
+                 padding: 10px 12px; text-align: center; }
+.keyfigure .v { font-size: 1.6rem; font-weight: 700; display: block; }
+.keyfigure .l { font-size: .78rem; color: var(--muted); }
+.svg-title { font: 600 12px "Segoe UI", sans-serif; fill: #374151; }
+.svg-label { font: 12px "Segoe UI", sans-serif; fill: #374151; }
+.svg-value { font: 600 12px "Segoe UI", sans-serif; fill: #374151; }
+footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 10px;
+         color: var(--muted); font-size: .8rem; font-family: "Segoe UI", sans-serif; }
+@media print { h1 { page-break-before: always; } h1:first-of-type { page-break-before: avoid; } }
+</style></head><body><div class="cover">
+      <p class="meta">Projet de fin d&#x27;année — Module Intelligence Artificielle Agentique</p>
+      <p class="title">AgenticSBOM</p>
+      <div class="rule"></div>
+      <p class="subtitle">Plateforme multi-agents d&#x27;analyse de la chaîne d&#x27;approvisionnement logicielle et de priorisation du risque par atteignabilité</p>
+      <p class="meta"><span class="author">Yassine Salhi</span><br>
+      Rapport de projet<br>11/12/2026</p>
+      <div class="rule"></div>
+      <p class="meta" style="font-size:.85rem">
+        609 avis de sécurité réels analysés &middot; 38 modules &middot;
+        1069 tests automatisés
+      </p>
+    </div><div class="toc"><h1 style="page-break-before:avoid">Sommaire</h1><ol>
+      <li>Introduction et question de recherche</li>
+      <li>État de l'art et positionnement</li>
+      <li>Architecture du système
+        <ol><li>Principe : code d'abord, LLM aux points de décision bornés</li>
+        <li>Les cinq agents</li><li>Orchestration par graphe</li>
+        <li>Architecture en couches imposée par test</li></ol></li>
+      <li>Honnêteté épistémique : une contrainte de conception
+        <ol><li>Les statuts qui n'existent pas</li>
+        <li>Les règles vérifiées par des tests</li></ol></li>
+      <li>Protocole expérimental</li>
+      <li>Résultats
+        <ol><li>Alertes avant et après atteignabilité</li>
+        <li>Répartition des statuts</li><li>Priorisation</li></ol></li>
+      <li>Discussion</li>
+      <li>Limites et menaces à la validité</li>
+      <li>Travaux futurs</li>
+      <li>Conclusion</li>
+      </ol></div><h1>1. Introduction et question de recherche</h1><p>Un projet logiciel moderne repose sur des centaines de dépendances, dont la
+    plupart sont <em>transitives</em> : elles arrivent sans avoir été choisies. Les
+    outils d'analyse de la chaîne d'approvisionnement signalent les vulnérabilités
+    connues de ces dépendances, et produisent typiquement des dizaines à des centaines
+    d'alertes pour un projet de taille moyenne. Cette abondance a un coût : elle
+    submerge l'équipe, et le signal se perd dans le bruit.</p><p>La plupart de ces outils raisonnent sur la <strong>présence</strong> d'un
+    paquet vulnérable dans l'inventaire. Or un paquet présent n'est pas nécessairement
+    un paquet utilisé. D'où la question de recherche de ce travail :</p><blockquote>Does reachability analysis improve the prioritization of
+    transitive dependency vulnerabilities compared with package-presence-based detection
+    alone ?</blockquote><p>Autrement dit : savoir qu'un paquet vulnérable est présent suffit-il, ou le
+    fait de démontrer qu'il est effectivement utilisé change-t-il la priorisation ? Trois
+    hypothèses accompagnent cette question : (H1) l'atteignabilité apporte une
+    information supplémentaire à la présence ; (H2) l'analyse des chemins de dépendances
+    améliore la priorisation ; (H3) une stratégie de remédiation informée par
+    l'atteignabilité ordonne mieux les corrections.</p><p>Ce rapport présente <strong>AgenticSBOM</strong>, un système multi-agents
+    conçu pour répondre à cette question, et les mesures obtenues sur un corpus de
+    projets Python.</p><h1>2. État de l'art et positionnement</h1><p>Les outils existants se répartissent en deux familles. Les
+    <em>scanners de composition</em> (Grype, Trivy, Dependabot, <code>pip-audit</code>)
+    comparent un inventaire de paquets à une base de vulnérabilités : ils sont rapides,
+    exhaustifs, et indifférents à l'usage réel. Les <em>analyseurs d'atteignabilité</em>
+    (Endor Labs, Semgrep Supply Chain) cherchent à établir si le code vulnérable est
+    appelé, mais leurs méthodes sont peu documentées et leurs verdicts difficiles à
+    auditer.</p><p>Le positionnement de ce travail se situe entre les deux, avec une exigence
+    supplémentaire : <strong>chaque conclusion doit porter sa preuve et ses limites</strong>.
+    Le système ne cherche pas à produire un verdict définitif, mais une priorisation
+    justifiée, dont un ingénieur peut contester chaque étape.</p><p>Deux choix d'architecture découlent de cette exigence. D'une part, le
+    recours à un modèle de langage est <em>borné</em> : il ne produit jamais un chiffre,
+    un statut ni une commande exécutée. D'autre part, le système est construit autour de
+    <em>contrats</em> de données qui rendent certains mensonges structurellement
+    impossibles — par exemple, le statut « non affecté » n'existe pas dans le
+    vocabulaire du système.</p><h1>3. Architecture du système</h1><h2>3.1 Principe : code d'abord, LLM aux points de décision bornés</h2><p>La philosophie du système tient en une phrase : <strong>le code collecte,
+    valide, calcule et décide ; le modèle de langage n'intervient qu'aux points de
+    décision bornés</strong>. Concrètement, le code effectue la collecte des données, la
+    comparaison des versions selon PEP 440, le calcul des scores CVSS, la construction
+    des preuves et l'attribution des statuts. Un modèle ne peut qu'expliquer, choisir
+    parmi des options construites par le code, ou proposer des candidats que le code
+    vérifie ensuite.</p><p>Dans la version évaluée ici, <strong>aucun modèle de langage n'est
+    appelé</strong>. Ce n'est pas un repli dégradé mais le mode nominal : le système est
+    conçu pour fonctionner entièrement sans API payante, contrainte posée dès le départ.
+    Les cinq prompts d'agents existent dans le dépôt et leur cohérence avec les schémas
+    de données est vérifiée par des tests, mais le chemin déterministe est complet.</p><h2>3.2 Les cinq agents</h2><table><thead><tr><th>Agent</th><th>Responsabilité</th><th>Rôle du LLM (si activé)</th></tr></thead><tbody><tr><td>A1 — SBOM</td><td>Lire les fichiers de dépendances, construire l&#x27;inventaire et le graphe, calculer la qualité du SBOM</td><td>Arbitrer entre options de même rang construites par le code</td></tr><tr><td>A2 — Vulnérabilités</td><td>Interroger OSV, normaliser les identifiants, vérifier les versions affectées avec PEP 440</td><td>Décrire les divergences entre sources, jamais les résoudre</td></tr><tr><td>A3 — Atteignabilité</td><td>Analyser les imports du code par AST, remonter les chemins de dépendances, produire les preuves</td><td>Proposer des symboles candidats, que le code valide</td></tr><tr><td>A4 — Remédiation</td><td>Construire les options de correction, appliquer les règles de priorité ordinales</td><td>Choisir parmi les options construites par le code</td></tr><tr><td>A5 — Rapport</td><td>Consolider les faits, produire les exports JSON, CycloneDX et le rapport</td><td>Rédiger du texte explicatif, jamais un chiffre</td></tr></tbody></table><h2>3.3 Orchestration par graphe</h2><p>Les cinq agents sont orchestrés par un graphe LangGraph de dix-neuf nœuds.
+    Trois mécanismes méritent d'être relevés.</p><p><strong>Le parallélisme par <code>Send</code>.</strong> Trois étapes
+    s'exécutent en parallèle : une tâche par source de vulnérabilités, une par lot
+    d'identifiants CVE, puis une par vulnérabilité pour l'analyse d'atteignabilité et la
+    remédiation.</p><p><strong>Le piège du fan-out vide.</strong> Un routeur qui ne distribue
+    aucune tâche laisse son nœud de jointure inexécuté, et le graphe s'arrête en silence,
+    sans erreur. Ce comportement, vérifié expérimentalement, est neutralisé par
+    construction : un plan de parallélisation ne peut pas exister sans nommer son nœud de
+    jointure, et la fonction de distribution renvoie ce nom lorsqu'il n'y a rien à
+    envoyer. Un test parcourt chaque planificateur sur ce cas.</p><p><strong>Le choix des réducteurs.</strong> Lorsque plusieurs tâches écrivent
+    dans la même clé de l'état partagé, un réducteur décide de la fusion. Les résultats
+    d'analyse fusionnent <em>par clé</em> : un résultat réécrit après une reprise remplace
+    l'ancien au lieu d'être compté deux fois. Les traces, elles, se concatènent. Ce choix
+    conditionne directement l'exactitude de tous les chiffres du rapport.</p><h2>3.4 Architecture en couches imposée par test</h2><p>Treize couches sont définies, avec des règles d'import strictes, et un test
+    les fait respecter en analysant l'arbre syntaxique du code source. Un module qui
+    enfreint une règle fait échouer la suite de tests. Le principe directeur est
+    <strong>une porte unique par effet de bord</strong> : le réseau ne passe que par
+    <code>tools/http.py</code>, les variables d'environnement que par
+    <code>config.py</code>, les processus externes que par <code>tools/runner.py</code>.
+    Certaines constructions sont interdites partout : <code>eval</code>,
+    <code>exec</code>, <code>pickle</code>, <code>shell=True</code>.</p><p>Une règle supplémentaire a été ajoutée après un incident de rédaction :
+    aucun <strong>caractère invisible</strong> n'est toléré dans le code source du projet.
+    Un caractère U+202E, qui inverse le sens de lecture, permettrait de montrer à un
+    relecteur autre chose que ce que l'interpréteur exécute. Le test a été vérifié en
+    injectant volontairement un fichier piégé.</p><h1>4. Honnêteté épistémique : une contrainte de conception</h1><p>Le risque principal d'un outil de sécurité n'est pas de manquer une faille :
+    c'est qu'on <strong>croie son silence</strong>. Une alerte manquée laisse le risque
+    inchangé ; un faux sentiment de sécurité le fait disparaître des écrans. Ce projet
+    traite donc l'honnêteté épistémique comme une contrainte technique, pas comme une
+    précaution de rédaction.</p><h2>4.1 Les statuts qui n'existent pas</h2><p>Le vocabulaire des résultats comporte quatre statuts d'atteignabilité :
+    <em>Atteignable</em>, <em>Potentiellement utilisé</em>, <em>Non démontré</em> et
+    <em>Inconnu</em>. Le statut <strong>« Non affecté » n'existe pas</strong> dans les
+    contrats de données : il est impossible de le produire, même par erreur de
+    programmation. De même, l'export VEX n'émet jamais l'état <code>not_affected</code>.</p><p>Par ailleurs, l'analyse étant au niveau du paquet et non de la fonction, le
+    statut <strong>« Atteignable » n'est jamais produit</strong> : constater qu'un paquet
+    est importé ne démontre pas que la fonction vulnérable est appelée. Le meilleur
+    résultat possible est « Potentiellement utilisé ». Cette retenue est vérifiée par un
+    test.</p><h2>4.2 Les règles vérifiées par des tests</h2><table><thead><tr><th>Règle</th><th>Mise en œuvre</th></tr></thead><tbody><tr><td>Une absence de preuve n&#x27;est pas une preuve d&#x27;absence</td><td>« Non démontré » porte systématiquement le périmètre analysé et ses limites</td></tr><tr><td>Le comptage de bases n&#x27;est pas un score de confiance</td><td>Les compteurs sont nommés « bases ayant retourné » et « origines connues », jamais « confirmations »</td></tr><tr><td>Aucun score de sécurité global</td><td>La priorité est ordinale et porte l&#x27;identifiant de la règle appliquée</td></tr><tr><td>L&#x27;absence de donnée n&#x27;est pas une bonne nouvelle</td><td>Une vulnérabilité sans score CVSS reçoit la priorité « Non calculée », jamais « Faible »</td></tr><tr><td>Un échec d&#x27;analyse n&#x27;est pas un résultat négatif</td><td>Une analyse qui échoue produit « Inconnu » avec la mention « erreur d&#x27;analyse », jamais « Non démontré »</td></tr><tr><td>Les commandes sont proposées, jamais exécutées</td><td>Le contrat interdit le champ « exécuté » à toute autre valeur que faux, et une liste blanche stricte refuse tuyaux et chaînage</td></tr></tbody></table><h1>5. Protocole expérimental</h1><p>Le corpus est constitué de <strong>4 projets Python</strong>
+    construits pour l'expérience, de tailles contrastées : de une à vingt dépendances
+    déclarées. Chaque projet comporte des dépendances réellement vulnérables, épinglées à
+    des versions anciennes, et un code source qui n'en importe qu'une partie. L'un des
+    projets sert de <strong>témoin</strong> : son unique dépendance est à jour et
+    utilisée.</p><p>Deux configurations sont comparées sur les <em>mêmes</em> scans, de façon à
+    ce que la comparaison porte sur la méthode d'interprétation et non sur deux
+    implémentations différentes :</p><table><thead><tr><th>Configuration</th><th>Définition</th></tr></thead><tbody><tr><td>A — présence</td><td>Tout avis affectant une version installée, ce que rapporte un scanner classique</td></tr><tr><td>B — informée par l&#x27;atteignabilité</td><td>Les mêmes avis, séparés selon que le paquet est effectivement utilisé dans le code analysé</td></tr></tbody></table><p>Ce qui est compté comme « restant à examiner » en configuration B est la
+    somme des résultats <em>Potentiellement utilisé</em> <strong>et</strong>
+    <em>Inconnu</em>. Placer les inconnus du côté du travail à faire est le choix
+    conservateur : un résultat que le système n'a pas su établir n'est jamais compté
+    comme un gain.</p><p>Une précision méthodologique importante : un avis « Non démontré »
+    <strong>n'est pas un faux positif</strong> de la configuration A. Il reste présent
+    dans le rapport, simplement classé plus bas. La mesure porte donc sur un
+    <em>changement de priorisation</em>, et non sur une élimination d'alertes.</p><p>Source de vulnérabilités : OSV.dev, interrogée en direct. Analyse
+    d'atteignabilité : statique, par arbre syntaxique, au niveau du paquet. Aucun modèle
+    de langage n'intervient.</p><h1>6. Résultats</h1><div class="keyfigure">
+      <div><span class="v">609</span><span class="l">avis réels analysés</span></div>
+      <div><span class="v">123</span><span class="l">restant à examiner</span></div>
+      <div><span class="v">80 %</span><span class="l">dépriorisé</span></div>
+      <div><span class="v">32</span><span class="l">composants</span></div>
+      <div><span class="v">4</span><span class="l">projets</span></div>
+    </div><h2>6.1 Alertes avant et après atteignabilité</h2><figure><svg viewBox="0 0 640 100" width="100%" role="img" aria-label="Alertes à examiner"><text x="0" y="14" class="svg-title">Alertes à examiner</text><text x="0" y="42" class="svg-label">Par présence du paquet</text><rect x="170" y="24" width="410" height="26" fill="#7f1d1d" rx="3"/><text x="588" y="42" class="svg-value">609</text><text x="0" y="76" class="svg-label">Après atteignabilité</text><rect x="170" y="58" width="82" height="26" fill="#b45309" rx="3"/><text x="260" y="76" class="svg-value">123</text></svg><figcaption>Figure 1 — Nombre total d&#x27;alertes à examiner, configuration A (présence) contre configuration B (atteignabilité), sur 4 projets.</figcaption></figure><table><thead><tr><th>Projet</th><th>Composants</th><th>A : par présence</th><th>B : à examiner</th><th>Dépriorisé</th><th>Réduction</th><th>Durée</th></tr></thead><tbody><tr><td>bigapp</td><td class="num">20</td><td class="num">352</td><td class="num">87</td><td class="num">265</td><td>75 %</td><td>118.9 s</td></tr><tr><td>dataproc</td><td class="num">5</td><td class="num">176</td><td class="num">22</td><td class="num">154</td><td>88 %</td><td>61.5 s</td></tr><tr><td>webapp</td><td class="num">6</td><td class="num">77</td><td class="num">10</td><td class="num">67</td><td>87 %</td><td>28.0 s</td></tr><tr><td>cleanproj</td><td class="num">1</td><td class="num">4</td><td class="num">4</td><td class="num">0</td><td>0 %</td><td>1.6 s</td></tr></tbody></table><p>Sur l'ensemble du corpus, <strong>609 alertes</strong> produites par
+    la détection fondée sur la présence deviennent <strong>123 alertes</strong> à
+    examiner une fois l'atteignabilité prise en compte, soit une dépriorisation de
+    <strong>80 %</strong>.</p><p>Le résultat le plus instructif du tableau est celui du projet témoin,
+        <code>cleanproj</code> : ses 4 alertes restent
+        4, soit <strong>0 % de dépriorisation</strong>.
+        Son unique dépendance étant utilisée, aucune alerte ne peut être déclassée. Cette
+        ligne est la garantie que la méthode ne réduit pas aveuglément : elle ne
+        déclasse que ce qu'elle a des raisons de déclasser.</p><h2>6.2 Répartition des statuts d'atteignabilité</h2><figure><svg viewBox="0 0 640 168" width="100%" role="img" aria-label="Répartition de l'atteignabilité"><text x="0" y="14" class="svg-title">Répartition de l'atteignabilité</text><text x="0" y="42" class="svg-label">Atteignable</text><rect x="170" y="24" width="2" height="26" fill="#7f1d1d" rx="3"/><text x="180" y="42" class="svg-value">0</text><text x="0" y="76" class="svg-label">Potentiellement utilisé</text><rect x="170" y="58" width="103" height="26" fill="#b45309" rx="3"/><text x="281" y="76" class="svg-value">123</text><text x="0" y="110" class="svg-label">Inconnu</text><rect x="170" y="92" width="2" height="26" fill="#475569" rx="3"/><text x="180" y="110" class="svg-value">0</text><text x="0" y="144" class="svg-label">Non démontré</text><rect x="170" y="126" width="410" height="26" fill="#94a3b8" rx="3"/><text x="588" y="144" class="svg-value">486</text></svg><figcaption>Figure 2 — Répartition des statuts d&#x27;atteignabilité sur l&#x27;ensemble du corpus. « Atteignable » est à zéro par conception : l&#x27;analyse au niveau du paquet ne peut pas l&#x27;établir.</figcaption></figure><table><thead><tr><th>Projet</th><th>Atteignable</th><th>Potentiellement utilisé</th><th>Non démontré</th><th>Inconnu</th><th>Statut d&#x27;exécution</th></tr></thead><tbody><tr><td>bigapp</td><td class="num">0</td><td class="num">87</td><td class="num">265</td><td class="num">0</td><td>COMPLETED_PARTIAL</td></tr><tr><td>cleanproj</td><td class="num">0</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td>COMPLETED_PARTIAL</td></tr><tr><td>dataproc</td><td class="num">0</td><td class="num">22</td><td class="num">154</td><td class="num">0</td><td>COMPLETED_PARTIAL</td></tr><tr><td>webapp</td><td class="num">0</td><td class="num">10</td><td class="num">67</td><td class="num">0</td><td>COMPLETED_PARTIAL</td></tr></tbody></table><p>Aucun résultat n'est classé « Atteignable », ce qui est attendu : ce statut
+    exigerait de démontrer que la fonction vulnérable est appelée. Aucun résultat n'est
+    « Inconnu » non plus sur ce corpus, car tous les paquets concernés figurent dans la
+    table d'alias ou suivent la convention de nommage. Sur un corpus plus hétérogène,
+    cette colonne se remplirait.</p><p>Le statut d'exécution est « Terminé avec couverture partielle » pour tous
+    les scans. Ce n'est pas un échec : c'est la règle du système, qui refuse de déclarer
+    une analyse complète lorsque des sources prévues (NVD, GHSA, Grype, EPSS, KEV) n'ont
+    pas été interrogées.</p><h2>6.3 Priorisation</h2><figure><svg viewBox="0 0 640 202" width="100%" role="img" aria-label="Priorité de remédiation"><text x="0" y="14" class="svg-title">Priorité de remédiation</text><text x="0" y="42" class="svg-label">Critique</text><rect x="170" y="24" width="10" height="26" fill="#7f1d1d" rx="3"/><text x="188" y="42" class="svg-value">7</text><text x="0" y="76" class="svg-label">Élevée</text><rect x="170" y="58" width="39" height="26" fill="#b45309" rx="3"/><text x="217" y="76" class="svg-value">26</text><text x="0" y="110" class="svg-label">Moyenne</text><rect x="170" y="92" width="110" height="26" fill="#92400e" rx="3"/><text x="288" y="110" class="svg-value">72</text><text x="0" y="144" class="svg-label">Faible</text><rect x="170" y="126" width="410" height="26" fill="#94a3b8" rx="3"/><text x="588" y="144" class="svg-value">267</text><text x="0" y="178" class="svg-label">Non calculée</text><rect x="170" y="160" width="363" height="26" fill="#475569" rx="3"/><text x="541" y="178" class="svg-value">237</text></svg><figcaption>Figure 3 — Répartition des priorités de remédiation après application des huit règles ordinales.</figcaption></figure><p>La priorité combine le score CVSS et l'atteignabilité selon huit règles
+    ordinales. Deux d'entre elles méritent d'être explicitées, car elles encodent une
+    position : un avis « Non démontré » assorti d'un score critique conserve une priorité
+    <em>moyenne</em> et ne tombe jamais au plus bas — l'absence de chemin démontré n'est
+    pas une absence de risque. Et un avis dépourvu de score reçoit la priorité « Non
+    calculée », jamais « Faible ».</p><p>Chaque ligne du plan de remédiation porte l'identifiant de la règle
+    appliquée et les faits qu'elle a utilisés, ce qui rend la priorité
+    <strong>auditable</strong> : un ingénieur peut contester la règle plutôt que le
+    résultat.</p><h1>7. Discussion</h1><p>Les mesures soutiennent l'hypothèse H1 : l'atteignabilité apporte bien une
+    information que la présence ne contient pas. Sur ce corpus, 80 % des
+    avis concernent des paquets dont aucun usage n'a pu être démontré dans le code
+    analysé. Le contraste avec le projet témoin, à 0 %, montre que cette information est
+    discriminante et non un artefact de la méthode.</p><p>L'hypothèse H2, portant sur les chemins de dépendances, est soutenue plus
+    faiblement. Le mécanisme fonctionne — un paquet transitif dont un parent est importé
+    est remonté comme potentiellement utilisé, avec son chemin en preuve — mais les
+    projets du corpus, décrits par des fichiers <code>requirements.txt</code>, n'exposent
+    pas de graphe transitif. La démonstration complète demanderait des projets décrits
+    par des fichiers de verrouillage.</p><p>L'hypothèse H3 n'est pas testée au sens strict. Le système produit bien une
+    priorisation informée par l'atteignabilité, et cette priorisation est auditable, mais
+    aucune mesure ne compare le coût de remédiation avec et sans cette information.</p><p>Au-delà des chiffres, le résultat le plus solide de ce travail est peut-être
+    méthodologique. L'architecture par contrats rend certaines erreurs
+    <em>impossibles à écrire</em> : un statut « non affecté » ne peut pas être produit,
+    une commande hors liste blanche ne peut pas être construite, un secret ne peut pas
+    entrer dans un événement de trace. Les 1069 tests du projet ne vérifient pas
+    seulement que le code fonctionne ; ils vérifient qu'il reste honnête.</p><h1>8. Limites et menaces à la validité</h1><h2>8.1 Validité interne</h2><p>La comparaison porte sur deux lectures du <em>même</em> scan, ce qui écarte
+    les différences d'implémentation entre outils, mais interdit de parler de précision
+    ou de rappel : il n'existe pas de <strong>vérité terrain indépendante</strong>
+    indiquant, pour chaque avis, s'il est réellement exploitable. Le chiffre de
+    80 % mesure un changement de priorisation, pas une élimination de faux
+    positifs.</p><p>L'analyse d'atteignabilité est statique. Les imports dynamiques, la
+    réflexion, le chargement de greffons et le code généré lui échappent. Un paquet
+    chargé par <code>importlib</code> sera classé « Non démontré » à tort. C'est la
+    principale source de faux négatifs de la méthode.</p><p>La correspondance entre nom de distribution et nom d'import repose sur une
+    table d'alias courte et, à défaut, sur une convention de nommage. Un paquet absent de
+    la table et ne suivant pas la convention produirait un « Non démontré » erroné. Les
+    résultats obtenus par convention sont signalés comme tels dans chaque finding.</p><h2>8.2 Validité externe</h2><p>Le corpus compte 4 projets <strong>construits pour
+    l'expérience</strong>, et non des projets réels issus de dépôts publics. Leur
+    composition — beaucoup de dépendances déclarées, peu importées — favorise
+    mécaniquement une forte dépriorisation. Un projet réel, dont les dépendances sont
+    plus souvent utilisées, donnerait un taux plus faible. Le résultat ne doit donc pas
+    être extrapolé tel quel.</p><p>Une seule source de vulnérabilités est interrogée. Un avis absent d'OSV
+    n'est pas vu, et aucun recoupement entre bases n'est possible. L'écosystème couvert
+    se limite à PyPI.</p><h2>8.3 Limites fonctionnelles</h2><p>Le système ne calcule pas les scores CVSS version 4.0 : leur formule est une
+    table de correspondance et non une équation, et une approximation serait un score
+    inventé. Les vecteurs v4 sont conservés comme donnée, sans note.</p><p>Enfin, les défenses contre l'injection de prompt sont vérifiées au niveau
+    des contrats — encadrement des données non fiables, neutralisation des balises de
+    clôture, schémas stricts — mais leur <strong>résistance sémantique face à un modèle
+    réel n'est pas mesurée</strong>, puisqu'aucun modèle n'est appelé.</p><h1>9. Travaux futurs</h1><p>Par ordre de valeur décroissante pour la question de recherche :</p><table><thead><tr><th>Direction</th><th>Apport attendu</th></tr></thead><tbody><tr><td>Vérité terrain annotée sur des projets réels</td><td>Permettrait de calculer précision et rappel, et de transformer la mesure actuelle en évaluation au sens strict</td></tr><tr><td>Atteignabilité au niveau fonction</td><td>Permettrait de produire le statut « Atteignable », aujourd&#x27;hui inaccessible, et de distinguer un import d&#x27;un appel</td></tr><tr><td>Sources supplémentaires (NVD, GHSA, Grype)</td><td>Lèverait la couverture partielle et permettrait d&#x27;étudier les divergences entre bases</td></tr><tr><td>Corpus de projets réels avec fichiers de verrouillage</td><td>Testerait réellement l&#x27;hypothèse H2 sur les chemins transitifs</td></tr><tr><td>Activation des agents à modèle de langage</td><td>Permettrait de mesurer la résistance sémantique à l&#x27;injection de prompt, aujourd&#x27;hui non évaluée</td></tr></tbody></table><h1>10. Conclusion</h1><p>Ce travail a produit un système multi-agents fonctionnel, qui analyse un
+    projet Python de bout en bout : lecture des dépendances, construction du SBOM,
+    interrogation d'OSV, analyse d'atteignabilité au niveau du paquet, priorisation par
+    règles auditables et export aux formats JSON et CycloneDX. Le système comprend
+    38 modules et 1069 tests automatisés, et son architecture en couches est
+    vérifiée par un test qui analyse le code source.</p><p>Sur un corpus de 4 projets et 609 avis de sécurité réels,
+    la prise en compte de l'atteignabilité déplace 80 % des alertes vers une
+    priorité inférieure, sans en écarter aucune. Le projet témoin, à 0 %, confirme que ce
+    déplacement n'est pas automatique.</p><p>La contribution la plus durable de ce travail n'est cependant pas ce
+    chiffre, qui dépend du corpus. C'est la démonstration qu'un système d'analyse de
+    sécurité peut être construit de telle sorte que ses propres surinterprétations
+    deviennent impossibles : un statut « non affecté » qui n'existe pas dans le
+    vocabulaire, une commande dangereuse qui ne peut pas être construite, un secret qui
+    ne peut pas entrer dans une trace. Dans un domaine où un faux sentiment de sécurité
+    est plus coûteux qu'une alerte manquée, cette contrainte vaut autant que la
+    mesure.</p><footer>AgenticSBOM — Yassine Salhi — 11/12/2026.
+    Rapport généré à partir des résultats du pipeline : tous les chiffres de ce document
+    proviennent de <code>evaluation/results/</code> et se régénèrent avec
+    <code>python scripts/build_report.py</code>. Aucune partie de ce rapport n'a été
+    rédigée par un modèle de langage.</footer></body></html>

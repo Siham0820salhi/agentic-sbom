@@ -31,7 +31,7 @@ from agenticsbom.schemas import (
     A2Reconciliation, A5Section, AnalysisTarget, FactSheet, ReachabilityStatus,
     ReportFact, SourceAvailability, VulnerabilityResult,
 )
-from agenticsbom.reporting import cyclonedx
+from agenticsbom.reporting import cyclonedx, html_report
 from agenticsbom.security.paths import PathNotAllowed, check_shape, resolve_under_roots
 from agenticsbom.services import cvss as cvss_service
 from agenticsbom.services import reachability, remediation, sbom_builder
@@ -371,6 +371,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     sbom_path = destination.with_name("sbom.cdx.json")
     if document is not None:
         sbom_path.write_text(cyclonedx.dumps(document), encoding="utf-8")
+    html_path = destination.with_name("rapport.html")
+    html_path.write_text(html_report.render(report), encoding="utf-8")
 
     metrics = report["metrics"]
     print(f"status            : {report['status']}")
@@ -383,6 +385,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     print(f"written to        : {destination}")
     if document is not None:
         print(f"CycloneDX SBOM    : {sbom_path}")
+    print(f"rapport HTML      : {html_path}")
     return 0
 
 

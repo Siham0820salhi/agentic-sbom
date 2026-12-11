@@ -71,12 +71,26 @@ examiné. Les `UNKNOWN` comptent toujours du côté du travail à faire.
 | Atteignabilité au **niveau paquet** | Niveau fonction : `REACHABLE` n'est jamais produit |
 | Mode déterministe complet | Appels LLM (les 5 prompts existent, aucun n'est exécuté) |
 | Export **SBOM CycloneDX 1.5** avec graphe et états VEX | npm, Debian, Docker |
+| **Rapport HTML** généré à chaque scan, **tableau de bord** 6 pages | Rapport PDF natif, stockage SQLite, worker |
 | Portes de sécurité, configuration, masquage des secrets | Vérité terrain indépendante (donc ni précision ni rappel) |
 
 Toutes les limites sont écrites dans [`docs/limitations.md`](docs/limitations.md), et
 l'état exact de chaque fonctionnalité avec sa preuve dans [`FEATURES.md`](FEATURES.md).
 
 Suite de tests actuelle : **1069 tests** (1068 réussis, 1 ignoré avec son motif).
+
+### Pour la démonstration
+
+**[`DEMO.md`](DEMO.md)** donne toutes les commandes dans l'ordre, avec ce que chacune
+fait, ce que vous devez voir, un mode hors ligne de secours et les questions probables
+du jury avec leur réponse.
+
+```powershell
+.\scriptsun_scan.ps1 -Path .\evaluation\corpus\webapp -ScanId demo  # analyse réelle
+start .\output\scans\demoapport.html                                # rapport généré
+.\scriptsun_dashboard.ps1                                            # tableau de bord
+start .\RAPPORT.html                                                     # rapport de projet
+```
 
 ---
 
