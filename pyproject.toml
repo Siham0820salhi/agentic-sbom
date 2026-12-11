@@ -38,7 +38,10 @@ orchestration = [
     "langgraph==1.3.2",
     "langgraph-checkpoint-sqlite==3.2.0",
 ]
-dev = ["pytest", "pypdf", "agenticsbom[tools,orchestration,dashboard,report]"]
+# jsonschema sert a valider le SBOM contre le schema officiel CycloneDX 1.5,
+# dont les fichiers sont verses dans tests/fixtures/ pour rester hors ligne.
+dev = ["pytest", "pypdf", "jsonschema",
+       "agenticsbom[tools,orchestration,dashboard,report]"]
 
 [project.scripts]
 agenticsbom = "agenticsbom.cli:main"

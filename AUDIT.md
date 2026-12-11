@@ -174,4 +174,8 @@ Les deux comptages sont désormais publiés. Le chiffre de 609 n'est pas corrig�
 reste exact pour ce qu'il mesure, des enregistrements d'avis. Le taux de dépriorisation
 de 80 % n'est pas affecté, les doublons figurant des deux côtés du rapport.
 
-Reste ouvert : **validation CycloneDX contre le schéma officiel** (rang 4).
+| 2026-12-11 | **Rang 4 — CycloneDX jamais validé** | Validation contre les trois schémas officiels 1.5, versés au dépôt pour rester hors ligne | `tests/reporting/test_cyclonedx_schema.py` (18 tests). **Tous les documents produits sont conformes**, et 7 sondes prouvent que le validateur détecte un défaut avant que cette conformité soit invoquée |
+
+**Les cinq écarts de la matrice sont traités.** Restent les limites assumées et
+documentées : GHSA, EPSS et KEV non interrogées, aucun modèle de langage, pas de
+stockage persistant, et un corpus construit pour l'exercice sans vérité terrain.

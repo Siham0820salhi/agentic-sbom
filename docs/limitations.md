@@ -225,6 +225,28 @@ reste exact pour ce qu'il mesure : des enregistrements d'avis. Il ne doit simple
 **Le taux de dépriorisation n'est pas affecté** : c'est un rapport entre deux comptages
 de même nature, et les doublons figurent des deux côtés.
 
+## 8 quinquies. Conformité CycloneDX : ce qui est prouvé
+
+Les documents produits sont validés contre le **schéma officiel** CycloneDX 1.5, et non
+seulement vérifiés « c'est du JSON ». Les trois schémas publiés sont versés dans
+`tests/fixtures/cyclonedx/` : la vérification reste hors ligne, et ne peut pas changer
+d'avis sans que le dépôt ait bougé.
+
+Un validateur qui accepte tout ne prouverait rien. **Sept sondes** cassent volontairement
+un document valide — champ obligatoire retiré, format annoncé SPDX, champ inattendu,
+type de composant inexistant, numéro de série mal formé, état VEX inventé, sévérité
+inventée — et exigent que chacune soit détectée.
+
+Ce que cette validation **ne** prouve pas :
+
+- **le schéma ne contraint pas `specVersion`** : il y accepte n'importe quelle chaîne.
+  Déclarer 1.5 est donc vérifié par un test du projet, pas par le schéma ;
+- la conformité porte sur la **forme**, jamais sur la justesse des données : un document
+  parfaitement conforme peut contenir une version fausse ou un score erroné ;
+- le format **autorise** l'état `not_affected`. C'est le projet qui refuse de l'écrire.
+  Un test le montre explicitement, pour qu'on ne confonde pas une position avec une
+  contrainte du format.
+
 ## 9. Ce qui est implémenté mais vérifié de façon incomplète
 
 | Fonctionnalité | Ce qui n'est pas vérifié |
