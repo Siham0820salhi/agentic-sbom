@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Mapping, Optional
 
 import streamlit as st
 
@@ -67,6 +67,26 @@ def load_scans(directory: str) -> dict[str, dict]:
     return scans
 
 
+def chart_series(counts: Mapping[str, int], labels: Mapping[str, str]) -> dict[str, int]:
+    """Prépare les données d'un graphique, en ne gardant que les séries non vides.
+
+    Fonction pure, et c'est volontaire : un scan hors ligne n'a aucune priorité, et un
+    graphique sans série fait planter Streamlit lorsqu'une couleur est imposée. Le
+    garde-fou est donc testable sans lancer l'interface.
+    """
+    return {labels.get(key, key): value for key, value in counts.items() if value}
+
+
+def bar(counts: Mapping[str, int], labels: Mapping[str, str], colour: str,
+        empty_message: str) -> None:
+    """Affiche un graphique, ou dit pourquoi il n'y en a pas. Jamais une zone vide."""
+    series = chart_series(counts, labels)
+    if not series:
+        st.caption(empty_message)
+        return
+    st.bar_chart(series, horizontal=True, color=colour)
+
+
 def kpi_row(report: dict) -> None:
     metrics = report["metrics"]
     before, after = metrics["alerts_by_presence"], metrics["alerts_after_reachability"]
@@ -90,16 +110,15 @@ def page_overview(report: dict) -> None:
 
     counts = report["metrics"]["reachability"]
     st.write("**Atteignabilité**")
-    st.bar_chart({STATUS_FR[key]: value for key, value in counts.items()},
-                 horizontal=True, color="#b45309")
+    bar(counts, STATUS_FR, "#b45309",
+        "Aucune vulnérabilité analysée : il n'y a pas de statut à répartir.")
     for label, tip in TOOLTIPS.items():
         if counts.get([k for k, v in STATUS_FR.items() if v == label][0], 0):
             st.caption(f"{label} — {tip}")
 
     st.write("**Priorité de remédiation**")
-    st.bar_chart({PRIORITY_FR.get(key, key): value
-                  for key, value in report["metrics"].get("priority", {}).items()},
-                 horizontal=True, color="#7f1d1d")
+    bar(report["metrics"].get("priority", {}), PRIORITY_FR, "#7f1d1d",
+        "Aucun élément de remédiation : aucune vulnérabilité n'a été retenue.")
 
     wins = report["metrics"].get("quick_wins") or []
     if wins:

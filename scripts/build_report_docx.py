@@ -23,6 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIGURES = ROOT / "evaluation" / "results" / "figures"
+CAPTURES = ROOT / "docs" / "captures"
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -97,7 +98,7 @@ def gather() -> tuple[dict, list[dict]]:
 
 
 # ------------------------------------------------------------------- figures
-def build_figures(data: dict, reports: list[dict]) -> dict[str, Path]:
+def build_figures(data: dict, reports: list[dict]) -> tuple[dict[str, Path], list[str]]:
     figures = report_figures.build_all(FIGURES)
     figures["fig1"] = bar_figure(
         ["A — par présence du paquet", "B — après atteignabilité"],
@@ -124,7 +125,7 @@ def build_figures(data: dict, reports: list[dict]) -> dict[str, Path]:
          for r in reports],
         "fig4_par_projet.png", "Taux de dépriorisation par projet (%)",
         directory=FIGURES, horizontal=False)
-    return figures
+    return report_figures.resolve(figures, CAPTURES)
 
 
 # ------------------------------------------------------------- mise en forme
@@ -234,7 +235,7 @@ def page_numbers(document):
 # ------------------------------------------------------------------ document
 def build(destination: Path) -> Path:
     data, reports = gather()
-    figures = build_figures(data, reports)
+    figures, missing = build_figures(data, reports)
     document = Document()
     style_document(document)
     page_numbers(document)
@@ -475,12 +476,19 @@ def build(destination: Path) -> Path:
         "docs/.")
 
     document.save(str(destination))
-    return destination
+    return destination, missing
 
 
 def main() -> int:
-    destination = build(ROOT / "RAPPORT.docx")
+    destination, missing = build(ROOT / "RAPPORT.docx")
     print(f"Rapport Word ecrit : {destination}")
+    if missing:
+        print()
+        print("Captures encore manquantes (encadres en attente dans le document) :")
+        for name in missing:
+            print(f"   docs/captures/{name}")
+    else:
+        print("Toutes les captures sont en place.")
     print("A l'ouverture dans Word : Ctrl+A puis F9 pour remplir le sommaire,")
     print("la liste des figures et la liste des tableaux.")
     return 0

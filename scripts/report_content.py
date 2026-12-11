@@ -716,13 +716,21 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
                     "Figure 9.4 — Tableau de bord, page « vue d'ensemble » : les "
                     "indicateurs et la répartition des statuts d'atteignabilité.")),
         ("p",
+         "La page consacrée à l'inventaire montre la qualité calculée du SBOM et les "
+         "limites qui l'accompagnent : ici, l'absence de dépendances transitives, due au "
+         "format du fichier lu. L'interface n'affiche jamais un inventaire sans dire ce "
+         "qu'il ne contient pas."),
+        ("figure", ("shot_dashboard_sbom",
+                    "Figure 9.5 — Tableau de bord, page « SBOM » : qualité calculée, "
+                    "limites de l'inventaire et liste des composants.")),
+        ("p",
          "La page consacrée à l'atteignabilité permet de sélectionner un résultat et "
          "d'afficher ce qui le fonde : son statut, le fichier et la ligne de l'import qui "
          "lui sert de preuve, le périmètre analysé et les limites connues. C'est "
          "l'endroit où le système expose le plus clairement ce qu'il sait et ce qu'il ne "
          "sait pas."),
         ("figure", ("shot_dashboard_reach",
-                    "Figure 9.5 — Tableau de bord, page « atteignabilité » : le détail "
+                    "Figure 9.6 — Tableau de bord, page « atteignabilité » : le détail "
                     "d'un résultat avec sa preuve et ses limites.")),
 
         ("pagebreak", None),

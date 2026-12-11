@@ -242,11 +242,45 @@ def placeholder(directory: Path, name: str, title: str, lines: list[str]) -> Pat
     return _save(figure, directory, name)
 
 
+#: Captures fournies par l'auteur, utilisées si elles existent.
+#: Le nom de la clé correspond à celui de l'encadré qu'elles remplacent.
+REAL_SHOTS = {
+    "shot_dashboard_overview": "dashboard_overview.png",
+    "shot_dashboard_sbom": "dashboard_sbom.png",
+    "shot_report_header": "rapport_entete.png",
+    "shot_dashboard_reach": "dashboard_atteignabilite.png",
+    "shot_report_remediation": "rapport_remediation.png",
+    "shot_cyclonedx": "sbom_cyclonedx.png",
+}
+
+
+def resolve(figures: dict[str, Path], captures: Path) -> tuple[dict[str, Path], list[str]]:
+    """Remplace un encadré par la vraie capture lorsqu'elle est fournie.
+
+    Renvoie aussi la liste des captures encore manquantes, pour que la construction du
+    rapport le dise plutôt que de laisser croire que tout est illustré.
+    """
+    resolved = dict(figures)
+    missing = []
+    for key, filename in REAL_SHOTS.items():
+        candidate = captures / filename
+        if candidate.is_file():
+            resolved[key] = candidate
+        elif key in figures:
+            missing.append(filename)
+    return resolved, missing
+
+
 def build_all(directory: Path) -> dict[str, Path]:
     return {
         "layers": layers(directory),
         "graph": graph(directory),
         "agents": agents(directory),
+        "shot_dashboard_sbom": placeholder(
+            directory, "shot_dashboard_sbom.png",
+            "Tableau de bord — page « SBOM »",
+            ["Page SBOM : qualité calculée, limites de l'inventaire",
+             "et table des composants avec leur PURL"]),
         "shot_dashboard_overview": placeholder(
             directory, "shot_dashboard_overview.png",
             "Tableau de bord — page « Vue d'ensemble »",
