@@ -5,14 +5,24 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agenticsbom"
 version = "0.1.0"
+description = "Multi-agent software supply chain security and risk intelligence platform"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.5",
     "packaging>=24",
 ]
 
+# Rule of this file (docs/step10_project_structure.md section 7): an extra is added the
+# day its module is written, with the version actually tested on Windows. Declaring a
+# dependency before using it would make the project look more advanced than it is.
+# Planned, not declared yet: tools (httpx), orchestration (langgraph), storage
+# (sqlalchemy), dashboard (streamlit, plotly), report (reportlab).
 [project.optional-dependencies]
 dev = ["pytest"]
+
+# The console entry point `agenticsbom = "agenticsbom.cli:main"` will be declared when
+# cli.py exists (task E7-02), not before.
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -22,3 +32,8 @@ agenticsbom = ["prompts/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "live: hits a real network service; excluded by default, run with -m live",
+    "slow: takes more than a few seconds",
+]
+addopts = "-m 'not live'"
