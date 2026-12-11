@@ -167,6 +167,24 @@ def test_real_tree_respects_the_architecture():
     assert analyze(SRC).violations == []
 
 
+def test_no_invisible_character_in_our_own_sources():
+    """Trojan source: a file holding U+202E or a NUL can show a reviewer something
+    different from what Python runs. `security/untrusted.py` removes them from the
+    data we read; this test keeps them out of the code we write. Invisible characters
+    must be written as escape sequences (\\u202e), never pasted."""
+    import unicodedata
+
+    root = SRC.parents[1]
+    found = []
+    for path in sorted(list(SRC.rglob("*.py")) + list((root / "tests").rglob("*.py"))):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for char in line:
+                if unicodedata.category(char) in ("Cc", "Cf", "Cs", "Co"):
+                    rel = path.relative_to(root).as_posix()
+                    found.append(f"{rel}:{number}: U+{ord(char):04X}")
+    assert found == [], f"invisible character(s) in the source: {found}"
+
+
 def test_known_exceptions_are_still_used():
     unused = set(KNOWN_EXCEPTIONS) - analyze(SRC).used_exceptions
     assert not unused, f"stale exception(s), remove them: {unused}"
