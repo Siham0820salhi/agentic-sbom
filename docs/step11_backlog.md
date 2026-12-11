@@ -167,7 +167,7 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
-| E6-01 | orchestration/state.py et réducteurs par clé | E0-01 | M | P0 | réécrire un résultat ne le double pas |
+| E6-01 | orchestration/state.py et réducteurs par clé | E0-01 | M | P0 | **fait le 2026-12-11** : 50 tests. Réécrire un résultat ne le double pas (vérifié sur `findings` et `remediation_items`), les réducteurs ne modifient pas leurs entrées, la table `REDUCED_KEYS` et les annotations ne peuvent plus diverger. `state.py` n'importe pas LangGraph : les réducteurs sont des fonctions pures |
 | E6-02 | orchestration/routing.py : routeurs purs, piège du fan-out vide | E6-01 | M | P0 | test dédié au fan-out vide |
 | E6-03 | orchestration/graph.py : nœuds, Send, max_concurrency, plafonds, avec nœuds factices d'abord | E6-02, E0-02 | L | P0 | le graphe s'exécute de bout en bout avec des faux |
 | E6-04 | orchestration/serde.py : allow-list générée et test d'avertissement | E6-01 | S | P0 | aucun avertissement de type non enregistré |
