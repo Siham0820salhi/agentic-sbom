@@ -18,9 +18,14 @@ from agenticsbom.orchestration.routing import (
 from agenticsbom.orchestration.state import item_key, new_state
 from agenticsbom.runtime.contracts import RunConfig, SourceRawResult
 from agenticsbom.schemas import (
-    A5Section, AnalysisTarget, SourceAvailability, VulnerabilityResult,
+    A5Section, AnalysisTarget, ReachabilityFinding, SourceAvailability,
+    VulnerabilityResult,
 )
-from helpers import make_sbom, make_vuln
+from helpers import finding_kwargs, make_sbom, make_vuln
+
+
+def finding(status="UNKNOWN"):
+    return ReachabilityFinding(**finding_kwargs(status=status))
 
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
 TARGET = AnalysisTarget(target_type="REPOSITORY", location="C:/projects/demo")
@@ -288,6 +293,53 @@ class TestPerVulnerabilityPlans:
 
     def test_no_vulnerability_goes_straight_to_the_join(self):
         assert dispatch(plan_reachability(state(vuln_result=vuln_result()))) == Node.A3_COLLECT
+
+
+# ====================================================== self-sufficient tasks
+class TestTaskPayloads:
+    """A node reached by a fan-out receives only its payload, never the whole state.
+    Each task must therefore carry what it needs to run."""
+
+    def filled_state(self):
+        config = RunConfig(enabled_sources=["OSV", "NVD"])
+        vuln = make_vuln()
+        return state(run_config=config, sbom=make_sbom(),
+                     vuln_result=vuln_result(vuln),
+                     source_results={"OSV": raw("OSV", ["CVE-2020-14343"])})
+
+    @pytest.mark.parametrize("planner", PLANNERS, ids=lambda f: f.__name__)
+    def test_every_task_carries_the_run_context(self, planner):
+        for item in planner(self.filled_state()).items:
+            assert item["scan_id"] == "s-1" and item["run_config"] is not None
+
+    def test_a_source_query_carries_the_packages_to_look_up(self):
+        plan = plan_source_queries(self.filled_state())
+        assert plan.items[0]["purls"] and all(p.startswith("pkg:") for p in plan.items[0]["purls"])
+
+    def test_a_reachability_task_carries_its_vulnerability(self):
+        """The node cannot read the state, so the object travels with the task."""
+        item = plan_reachability(self.filled_state()).items[0]
+        assert item["vulnerability"].vuln_id == item["vuln_id"]
+
+    def test_a_remediation_task_carries_its_finding(self):
+        vuln = make_vuln()
+        key = item_key(vuln.vuln_id, vuln.purl)
+        base = self.filled_state()
+        base["findings"] = {key: finding()}
+        item = plan_remediation(base).items[0]
+        assert item["finding"] is not None and item["key"] == key
+
+    def test_a_missing_finding_is_none_not_an_absence_of_risk(self):
+        item = plan_remediation(self.filled_state()).items[0]
+        assert item["finding"] is None
+
+    def test_no_secret_travels_in_a_payload(self):
+        forbidden = ("key", "token", "secret", "password")
+        for planner in PLANNERS:
+            for item in planner(self.filled_state()).items:
+                leaking = [name for name in item
+                           if name != "key" and any(w in name for w in forbidden)]
+                assert leaking == []
 
 
 # ================================================================ inventory

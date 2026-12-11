@@ -25,19 +25,20 @@ est tenu à jour dans **[FEATURES.md](FEATURES.md)**, avec sa preuve et ses limi
 
 | Ce qui existe et est testé | Ce qui n'existe pas encore |
 |---|---|
-| Les contrats Pydantic des 5 agents (`schemas.py`) | Les 5 agents eux-mêmes |
-| Les contrats d'exécution et les 7 ports (`runtime/`) | Le graphe LangGraph |
-| La configuration et les secrets (`config.py`) | Les connecteurs OSV, NVD, GHSA, EPSS, KEV |
-| Les portes de sécurité (`security/`) | Le stockage, le worker, la ligne de commande |
-| La comparaison de versions PEP 440 et les plages OSV | Le dashboard Streamlit et le rapport PDF |
-| Le test d'architecture des couches | L'évaluation expérimentale |
+| Les contrats Pydantic des 5 agents (`schemas.py`) | Les 5 agents eux-mêmes (le graphe tourne, mais avec des nœuds factices) |
+| Les contrats d'exécution et les 7 ports (`runtime/`) | Les connecteurs OSV, NVD, GHSA, EPSS, KEV |
+| La configuration et les secrets (`config.py`) | Le stockage, le worker, la ligne de commande |
+| Les portes de sécurité (`security/`) | Le dashboard Streamlit et le rapport PDF |
+| La comparaison de versions PEP 440 et les plages OSV | L'évaluation expérimentale |
+| Le graphe LangGraph, exécutable **avec des nœuds factices** | — |
+| Le test d'architecture des couches | — |
 
 **Aucun scan n'est possible aujourd'hui.** `scripts\run_scan.ps1` et
 `scripts\run_dashboard.ps1` existent, le disent clairement et indiquent les tâches
 manquantes. Le plan de travail complet est dans
-**[docs/step11_backlog.md](docs/step11_backlog.md)** : 100 tâches, dont 5 terminées.
+**[docs/step11_backlog.md](docs/step11_backlog.md)** : 100 tâches, dont 9 terminées.
 
-Suite de tests actuelle : **644 tests** (643 réussis, 1 ignoré avec son motif).
+Suite de tests actuelle : **823 tests** (822 réussis, 1 ignoré avec son motif).
 
 ---
 

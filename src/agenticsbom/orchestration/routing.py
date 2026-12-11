@@ -129,6 +129,22 @@ def _vulnerabilities(state: ScanState) -> list:
     return list(getattr(result, "vulnerabilities", ()) or ())
 
 
+def _context(state: ScanState) -> dict[str, Any]:
+    """The context every parallel task needs.
+
+    A node reached by a fan-out receives **only its payload**, never the whole state
+    (constraint of LangGraph's `Send`, met while wiring the graph at task E6-03). Each
+    task must therefore be self-sufficient, so the identifiers and the configuration
+    travel with it. No secret is involved: `RunConfig` holds none.
+    """
+    return {"scan_id": state.get("scan_id"), "run_config": state.get("run_config")}
+
+
+def _component_purls(state: ScanState) -> list[str]:
+    sbom = state.get("sbom")
+    return [component.purl for component in getattr(sbom, "components", ()) or ()]
+
+
 # ------------------------------------------------------------------ routers
 def route_after_a1(state: ScanState) -> str:
     """Stop when the user asked to, or when there is not enough data to go on.
@@ -203,7 +219,9 @@ def plan_source_queries(state: ScanState) -> FanOut:
     the fan-out is by source, never by package."""
     config = state.get("run_config")
     sources = list(getattr(config, "enabled_sources", ()) or ())
-    items = tuple({"source": source.value} for source in sources)
+    context = _context(state)
+    purls = _component_purls(state)
+    items = tuple({**context, "source": source.value, "purls": purls} for source in sources)
     return FanOut(node=Node.A2_QUERY_SOURCE, join=Node.A2_MERGE, items=items)
 
 
@@ -220,20 +238,26 @@ def plan_enrichment(state: ScanState) -> FanOut:
 
     config = state.get("run_config")
     enabled = set(getattr(config, "enabled_sources", ()) or ())
+    context = _context(state)
     items: list[Mapping[str, Any]] = []
     if AdvisorySource.NVD in enabled:
-        items.extend({"source": AdvisorySource.NVD.value, "cve_ids": batch}
+        items.extend({**context, "source": AdvisorySource.NVD.value, "cve_ids": batch}
                      for batch in _chunks(cve_ids, ENRICHMENT_BATCH_SIZE))
-    items.append({"source": EnrichmentSource.EPSS.value, "cve_ids": cve_ids})
-    items.append({"source": EnrichmentSource.KEV.value, "cve_ids": cve_ids})
+    items.append({**context, "source": EnrichmentSource.EPSS.value, "cve_ids": cve_ids})
+    items.append({**context, "source": EnrichmentSource.KEV.value, "cve_ids": cve_ids})
     return FanOut(node=Node.A2_ENRICH, join=Node.A2_CONSOLIDATE, items=tuple(items))
 
 
 def plan_reachability(state: ScanState) -> FanOut:
     """One task per vulnerability. The key is the one the reducer uses, so a task that
-    runs twice overwrites its own result instead of adding a second one."""
+    runs twice overwrites its own result instead of adding a second one.
+
+    The vulnerability object travels with the task: the node cannot read the state.
+    """
+    context = _context(state)
     items = tuple(
-        {"key": item_key(vuln.vuln_id, vuln.purl), "vuln_id": vuln.vuln_id, "purl": vuln.purl}
+        {**context, "key": item_key(vuln.vuln_id, vuln.purl), "vuln_id": vuln.vuln_id,
+         "purl": vuln.purl, "vulnerability": vuln}
         for vuln in _vulnerabilities(state)
     )
     return FanOut(node=Node.A3_ANALYZE_VULN, join=Node.A3_COLLECT, items=items)
@@ -241,12 +265,20 @@ def plan_reachability(state: ScanState) -> FanOut:
 
 def plan_remediation(state: ScanState) -> FanOut:
     """One task per vulnerability as well. Grouping by package happens afterwards, in
-    code, inside the consolidation node."""
-    items = tuple(
-        {"key": item_key(vuln.vuln_id, vuln.purl), "vuln_id": vuln.vuln_id, "purl": vuln.purl}
-        for vuln in _vulnerabilities(state)
-    )
-    return FanOut(node=Node.A4_PLAN_VULN, join=Node.A4_CONSOLIDATE, items=items)
+    code, inside the consolidation node.
+
+    The reachability finding travels with the task, because remediation priority
+    depends on it. `None` when A3 produced nothing for that key: the node must treat
+    the absence as unknown, never as an absence of risk.
+    """
+    context = _context(state)
+    findings = state.get("findings") or {}
+    items = []
+    for vuln in _vulnerabilities(state):
+        key = item_key(vuln.vuln_id, vuln.purl)
+        items.append({**context, "key": key, "vuln_id": vuln.vuln_id, "purl": vuln.purl,
+                      "vulnerability": vuln, "finding": findings.get(key)})
+    return FanOut(node=Node.A4_PLAN_VULN, join=Node.A4_CONSOLIDATE, items=tuple(items))
 
 
 #: Every planner of the graph. A test walks this list and checks the empty case of

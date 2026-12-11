@@ -44,6 +44,22 @@ class TestPyproject:
         assert len(prompts) == 5 and all(p.startswith(("a1", "a2", "a3", "a4", "a5"))
                                          for p in prompts)
 
+    def test_pinned_versions_match_what_is_installed(self):
+        """The project rule: an extra carries the version actually tested on Windows.
+        If someone upgrades a library without updating the pin, this fails."""
+        import importlib.metadata as metadata
+
+        for spec in PYPROJECT["project"]["optional-dependencies"]["orchestration"]:
+            name, separator, version = spec.partition("==")
+            assert separator, f"{name} must be pinned with =="
+            assert metadata.version(name) == version, (
+                f"{name}: installed {metadata.version(name)}, pinned {version}"
+            )
+
+    def test_the_dev_extra_installs_what_the_tests_need(self):
+        dev = PYPROJECT["project"]["optional-dependencies"]["dev"]
+        assert any("orchestration" in entry for entry in dev)
+
     def test_no_console_entry_point_before_the_cli_exists(self):
         """Declaring `agenticsbom scan` before cli.py would make the project look more
         advanced than it is."""
