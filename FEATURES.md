@@ -2,6 +2,8 @@
 
 Environnement de validation de l'auteur : Windows, Python 3.11.9, pydantic 2.14.4, packaging 26.4, pytest 9.2.0 (**259 tests réussis, exécutés par l'auteur le 2026-12-10**).
 
+**Reproductibilité vérifiée le 2026-12-11** : sur un second poste Windows, à partir d'un clone neuf du dépôt GitHub et des seules instructions d'installation (`py -3.11 -m venv .venv`, `pip install -e ".[dev]"`), les versions résolues sont identiques (Python 3.11.9, pydantic 2.14.4, packaging 26.4, pytest 9.2.0) et **259 tests réussissent en 1,55 s**. Aucune différence de comportement entre les deux environnements.
+
 **Statuts**
 - **TESTED** : implémenté, tests présents dans le dépôt, exécutés et réussis.
 - **PARTIALLY_VALIDATED** : implémenté ou vérifié en partie ; la limite est écrite dans la colonne « Limites ».
@@ -31,7 +33,8 @@ Environnement de validation de l'auteur : Windows, Python 3.11.9, pydantic 2.14.
 | Comparaison SemVer (npm), plages SEMVER et GIT, Debian | npm, deb, git | NOT_SUPPORTED | – | Retourne UNDETERMINED, jamais une supposition | 2026-12-10 |
 | Agents A1 à A5 opérationnels | – | NOT_SUPPORTED | – | Non implémentés | 2026-12-10 |
 | Workflow LangGraph (State, nœuds, routeurs, sous-graphe A3, interruptions, checkpoints) | – | NOT_SUPPORTED | – | Conception rédigée (docs/step7_langgraph_workflow.md), non implémentée | 2026-12-10 |
-| Contrats d'exécution (RunConfig, RunStatus, TraceEvent, NodeError, HumanDecision, ReviewItem) et ports | – | NOT_SUPPORTED | – | N'existent pas encore | 2026-12-10 |
+| Contrats d'exécution (RunConfig, RunStatus avec QUEUED et CANCELLED, NodeError, TraceEvent, RepoInventory, SourceRawResult, ReviewItem, HumanDecision) | – | TESTED | tests/runtime/test_contracts.py (72 tests) | Validation structurelle seulement ; aucun scan réel n'a encore produit ces objets ; l'allow-list du sérialiseur reste à générer (tâche E6-04) | 2026-12-11 |
+| Ports et `Toolbox` (runtime/ports.py) | – | NOT_SUPPORTED | – | Tâche E0-02, non commencée | 2026-12-11 |
 | Connecteurs OSV, NVD, GHSA, Grype, EPSS, KEV ; Syft ; analyse de lockfiles | – | NOT_SUPPORTED | – | Non implémentés | 2026-12-10 |
 | Moteur de risque, validateurs de remédiation et d'atteignabilité | – | NOT_SUPPORTED | – | Prévus dans services/ | 2026-12-10 |
 | Stockage SQLite (SQLAlchemy) et processus worker | – | NOT_SUPPORTED | – | Esquisse seulement (docs/step8_dashboard_design.md §7.2) | 2026-12-10 |
