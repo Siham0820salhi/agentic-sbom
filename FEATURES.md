@@ -34,7 +34,7 @@ Environnement de validation de l'auteur : Windows, Python 3.11.9, pydantic 2.14.
 | Agents A1 à A5 opérationnels | – | NOT_SUPPORTED | – | Non implémentés | 2026-12-10 |
 | Workflow LangGraph (State, nœuds, routeurs, sous-graphe A3, interruptions, checkpoints) | – | NOT_SUPPORTED | – | Conception rédigée (docs/step7_langgraph_workflow.md), non implémentée | 2026-12-10 |
 | Contrats d'exécution (RunConfig, RunStatus avec QUEUED et CANCELLED, NodeError, TraceEvent, RepoInventory, SourceRawResult, ReviewItem, HumanDecision) | – | TESTED | tests/runtime/test_contracts.py (72 tests) | Validation structurelle seulement ; aucun scan réel n'a encore produit ces objets ; l'allow-list du sérialiseur reste à générer (tâche E6-04) | 2026-12-11 |
-| Ports et `Toolbox` (runtime/ports.py) | – | NOT_SUPPORTED | – | Tâche E0-02, non commencée | 2026-12-11 |
+| Ports et `Toolbox` (7 interfaces : Clock, SourceClient, EnrichmentClient, LlmClient, Exporter, ScanRepository, ToolRunner) et faux de test | – | TESTED | tests/runtime/test_ports.py (48 tests) | Interfaces seulement : aucune implémentation réelle n'existe encore (tools, storage, reporting non écrits) ; les signatures seront affinées à l'implémentation de chaque outil | 2026-12-11 |
 | Connecteurs OSV, NVD, GHSA, Grype, EPSS, KEV ; Syft ; analyse de lockfiles | – | NOT_SUPPORTED | – | Non implémentés | 2026-12-10 |
 | Moteur de risque, validateurs de remédiation et d'atteignabilité | – | NOT_SUPPORTED | – | Prévus dans services/ | 2026-12-10 |
 | Stockage SQLite (SQLAlchemy) et processus worker | – | NOT_SUPPORTED | – | Esquisse seulement (docs/step8_dashboard_design.md §7.2) | 2026-12-10 |
