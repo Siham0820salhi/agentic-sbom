@@ -64,18 +64,71 @@ def load_results() -> list[dict]:
     return reports
 
 
-def count_tests() -> int:
+#: Regroupement des dossiers de tests en domaines nommes pour le rapport.
+#: L'ordre est celui du tableau ; le libelle dit ce que le domaine verifie.
+TEST_DOMAINS = [
+    ("tests/test_schemas.py", "Contrats métier",
+     "Les règles de validation : preuves exigées, cohérences, interdits"),
+    ("tests/orchestration", "Orchestration",
+     "Réducteurs, routeurs, parallélisme vide, sérialisation, états du scan"),
+    ("tests/security", "Sécurité",
+     "Texte non fiable, masquage des secrets, chemins Windows, fichiers reçus"),
+    ("tests/runtime", "Contrats d'exécution",
+     "Configuration du scan, ports injectés, décisions humaines"),
+    ("tests/tools", "Outils réseau",
+     "Client HTTP, connecteurs OSV et NVD, calcul CVSS"),
+    ("tests/services", "Services d'analyse",
+     "Lecture des dépendances, SBOM, atteignabilité, remédiation"),
+    ("tests/config", "Configuration",
+     "Réglages, secrets, limites, lecture du fichier .env"),
+    ("tests/dashboard", "Tableau de bord",
+     "Graphiques, thème, et l'application réellement exécutée page par page"),
+    ("tests/reporting", "Restitution",
+     "CycloneDX, PDF relu page par page, constructeur de paragraphes"),
+    ("tests/architecture", "Architecture",
+     "Règles d'import, portes d'effets de bord, interdits, caractères invisibles"),
+    ("tests/worker", "Lancement d'analyse",
+     "Sous-processus, refus des identifiants dangereux, échecs rendus en valeur"),
+    ("tests/test_version_matcher.py", "Comparaison de versions",
+     "PEP 440, plages d'événements OSV, refus de conclure hors PyPI"),
+    ("tests/test_packaging.py", "Paquet et installation",
+     "Épingles de versions, marqueurs, fichiers cités par la documentation"),
+    ("tests/test_report_validator.py", "Validation des textes",
+     "Tout chiffre d'un texte rédigé doit exister dans la fiche de faits"),
+    ("tests/test_prompts.py", "Prompts des agents",
+     "Cohérence entre les invites et les contrats qu'elles doivent produire"),
+]
+
+
+def collect_tests() -> tuple[int, list[tuple[str, str, str]]]:
+    """Le nombre de tests, et leur repartition par domaine.
+
+    Compte depuis pytest plutot que de recopier des nombres : un tableau de
+    repartition ecrit a la main vieillit des le test suivant.
+    """
     try:
         out = subprocess.run([str(ROOT / ".venv/Scripts/python.exe"), "-m", "pytest",
                               "--collect-only", "-q"], capture_output=True, text=True,
                              cwd=str(ROOT), timeout=300).stdout
-        return sum(1 for line in out.splitlines() if "::" in line)
     except Exception:
-        return 0
+        return 0, []
+    noeuds = [l.split("::")[0].replace("\\", "/") for l in out.splitlines() if "::" in l]
+    lignes, restants = [], list(noeuds)
+    for prefixe, nom, quoi in TEST_DOMAINS:
+        pris = [n for n in restants if n == prefixe or n.startswith(prefixe + "/")]
+        restants = [n for n in restants if n not in pris]
+        if pris:
+            lignes.append((nom, str(len(pris)), quoi))
+    if restants:
+        lignes.append(("Autres", str(len(restants)),
+                       "Cohérence du paquet, prompts, validateur de rapport, versions"))
+    lignes.sort(key=lambda r: -int(r[1]))
+    return len(noeuds), lignes
 
 
 def gather() -> tuple[dict, list[dict]]:
     reports = load_results()
+    nombre_tests, repartition = collect_tests()
     before = sum(r["metrics"]["alerts_by_presence"] for r in reports)
     after = sum(r["metrics"]["alerts_after_reachability"] for r in reports)
     totals: dict[str, int] = {}
@@ -90,8 +143,11 @@ def gather() -> tuple[dict, list[dict]]:
         "reduction": 100.0 * (before - after) / before if before else 0.0,
         "projects": len(reports),
         "components": sum(r["metrics"]["components"] for r in reports),
-        "tests": count_tests(),
-        "modules": len(list((ROOT / "src" / "agenticsbom").rglob("*.py"))),
+        "tests": nombre_tests, "test_rows": repartition,
+        # Les __init__.py ne sont pas des modules : les compter gonflerait
+        # le chiffre affiche en couverture de 9 unites.
+        "modules": len([p for p in (ROOT / "src" / "agenticsbom").rglob("*.py")
+                        if p.name != "__init__.py"]),
         "totals": totals, "priorities": priorities,
     }
     return data, reports

@@ -196,7 +196,7 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
                     "dépendances. Un module qui enfreint une règle fait échouer la "
                     "suite de tests.")),
         ("p",
-         "Treize couches sont définies, avec des règles d'import strictes. Un test les "
+         "Quatorze couches sont définies, avec des règles d'import strictes. Un test les "
          "fait respecter en analysant l'arbre syntaxique du code source : il lit les "
          "imports écrits dans chaque fichier et refuse ceux qui traversent une frontière "
          "interdite."),
@@ -207,14 +207,22 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
          "direct en sécurité : pour vérifier qu'aucune requête réseau ne part d'un "
          "endroit inattendu, il suffit de lire un fichier."),
         ("table", (
-            ["Effet de bord", "Seul endroit autorisé"],
-            [("Requêtes réseau", "tools/http.py"),
-             ("Lecture des variables d'environnement", "config.py"),
-             ("Exécution de processus externes", "tools/runner.py"),
-             ("Extraction d'archives", "security/archive.py"),
-             ("Utilisation de LangGraph", "orchestration/graph.py")],
-            "Tableau 3.1 — Les portes uniques, vérifiées par le test d'architecture.",
-            [2.8, 3.6])),
+            ["Effet de bord", "Seul endroit autorisé", "Fichier concerné aujourd'hui"],
+            [("Requêtes réseau", "tools/http.py", "tools/http.py"),
+             ("Lecture des variables d'environnement", "config.py", "config.py"),
+             ("Exécution d'un processus externe", "tools/runner.py ou worker/service.py",
+              "worker/service.py"),
+             ("Utilisation de LangGraph", "orchestration/",
+              "graph.py et serde.py"),
+             ("Génération de PDF", "reporting/",
+              "pdf_report.py et primitives.py"),
+             ("Construction d'un paragraphe de PDF", "reporting/primitives.py",
+              "primitives.py"),
+             ("Interface graphique", "dashboard/", "dashboard/main.py")],
+            "Tableau 3.1 — Les portes uniques, vérifiées par le test d'architecture. "
+            "La règle est écrite même lorsque le fichier qu'elle autorise n'existe pas "
+            "encore : elle empêche alors l'effet de bord d'apparaître ailleurs.",
+            [2.1, 2.1, 2.2])),
         ("p",
          "Certaines constructions sont interdites partout : eval, exec, pickle, "
          "l'exécution par interpréteur de commandes. Une règle supplémentaire a été "
@@ -251,9 +259,12 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
               "Graphe LangGraph : état partagé, routeurs, sérialisation, isolement des "
               "échecs"),
              ("src/agenticsbom/reporting/",
-              "Export CycloneDX, rapport HTML, figures"),
+              "Export CycloneDX, rapports HTML et PDF, figures, et le constructeur "
+              "unique de paragraphes de PDF"),
+             ("src/agenticsbom/worker/",
+              "Lancement d'une analyse dans un processus séparé, pour l'interface"),
              ("src/agenticsbom/dashboard/",
-              "Interface Streamlit en lecture seule"),
+              "Interface Streamlit : affiche les analyses, en demande de nouvelles"),
              ("src/agenticsbom/cli.py",
               "Ligne de commande et câblage des agents réels"),
              ("tests/", "Suite de tests, organisée comme le code"),
@@ -499,14 +510,17 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
          "comparerait ensuite chaque nombre, chaque version et chaque identifiant présents "
          "dans ce texte à une fiche de faits typée. Un chiffre non traçable entraînerait "
          "le rejet du texte et le repli sur un gabarit déterministe."),
-        ("p", "Trois livrables sont produits à chaque analyse :"),
+        ("p", "Quatre livrables sont produits à chaque analyse :"),
         ("bullets", [
             "un export JSON complet, revalidable par les contrats, qui contient "
             "l'inventaire, les vulnérabilités, les résultats d'atteignabilité, le plan de "
             "remédiation et les métriques de comparaison ;",
             "un SBOM au format CycloneDX 1.5, avec le graphe de dépendances, les "
             "vulnérabilités, leurs notations et l'état VEX de chacune ;",
-            "un rapport lisible en HTML, en français, avec ses figures.",
+            "un rapport lisible en HTML, en français, avec ses figures ;",
+            "le même rapport en PDF, destiné à être transmis ou imprimé : page de "
+            "garde, plan cliquable, pagination, et un bandeau de couverture partielle "
+            "répété sur chaque page.",
         ]),
         ("p",
          "L'état VEX mérite une mention particulière. Le format permet de déclarer qu'une "
@@ -595,9 +609,28 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
              ("Une redirection envoie la requête et son en-tête d'autorisation ailleurs",
               "Toute redirection changeant d'hôte est refusée"),
              ("Le code du projet analysé est exécuté",
-              "Il n'est jamais importé ni exécuté : analyse syntaxique seulement")],
+              "Il n'est jamais importé ni exécuté : analyse syntaxique seulement"),
+             ("Un texte d'avis fait embarquer une image du disque local dans le "
+              "rapport, ou y affiche un faux statut rassurant",
+              "Un seul module du projet peut construire un paragraphe de PDF, et il "
+              "échappe tout contenu externe ; une règle d'architecture le vérifie"),
+             ("Un nom d'analyse saisi dans l'interface sort du dossier de résultats, "
+              "ou fait exécuter une commande supplémentaire",
+              "Le nom est validé avant tout lancement, et la commande est construite "
+              "en liste d'arguments, jamais remise à un interpréteur de commandes")],
             "Tableau 7.1 — Principales menaces et parades.",
             [3.0, 3.4])),
+        ("p",
+         "Les deux dernières menaces méritent un mot, car elles ont été découvertes en "
+         "construisant les interfaces plutôt qu'en les imaginant. Le moteur de mise en "
+         "page du PDF interprète un sous-ensemble de balises : un texte d'avis laissé "
+         "brut permettait d'insérer dans le document une image lue sur le disque de la "
+         "machine d'analyse, d'y créer un lien sortant, d'interrompre la génération avec "
+         "une balise mal fermée, ou d'afficher en grand et en rouge une mention "
+         "rassurante que le système ne produit jamais. La parade n'est pas la vigilance "
+         "du développeur mais une règle structurelle : un seul fichier du projet a le "
+         "droit de construire un paragraphe, et la suite de tests échoue si un autre "
+         "s'y essaie. L'audit de cette surface tient donc dans la lecture d'un fichier."),
         ("p",
          "Les menaces non traitées sont écrites plutôt que tues : les archives "
          "compressées sont refusées plutôt que sécurisées, la protection des liens a été "
@@ -624,7 +657,10 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
              ("Format de SBOM", "CycloneDX 1.5, écrit à la main",
               "Document court et entièrement maîtrisé ; aucune dépendance ajoutée"),
              ("Interface", "Streamlit",
-              "Tableau de bord en lecture seule, sans développement web"),
+              "Tableau de bord sans développement web ; thème et composants fournis"),
+             ("Génération de PDF", "ReportLab",
+              "Mise en page maîtrisée, document déterministe, aucune dépendance "
+              "système requise sous Windows"),
              ("Tests", "pytest",
               "Paramétrage, marqueurs, et exécution rapide de la suite complète")],
             "Tableau 8.1 — Technologies et justification des choix.",
@@ -644,23 +680,9 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
         ]),
         ("table", (
             ["Domaine", "Tests", "Ce qui est vérifié"],
-            [("Contrats métier", "250",
-              "Les règles de validation : preuves exigées, cohérences, interdits"),
-             ("Orchestration", "232",
-              "Réducteurs, routeurs, parallélisme vide, sérialisation, états du scan"),
-             ("Sécurité", "192",
-              "Texte non fiable, masquage des secrets, chemins Windows, fichiers reçus"),
-             ("Contrats d'exécution", "120",
-              "Configuration du scan, ports injectés, décisions humaines"),
-             ("Outils réseau", "87",
-              "Client HTTP, connecteurs OSV et NVD, calcul CVSS"),
-             ("Services d'analyse", "77",
-              "Lecture des dépendances, SBOM, atteignabilité, remédiation"),
-             ("Configuration", "72", "Réglages, secrets, limites, lecture du fichier .env"),
-             ("Architecture", "44",
-              "Règles d'import, portes d'effets de bord, interdits, caractères invisibles"),
-             ("Export CycloneDX", "14", "Structure, graphe, états VEX, déterminisme")],
-            "Tableau 8.2 — Répartition de la suite de tests.",
+            d["test_rows"],
+            "Tableau 8.2 — Répartition de la suite de tests. Les nombres sont relevés "
+            "dans la suite elle-même au moment de la production de ce rapport.",
             [1.7, 0.8, 3.9])),
         ("h2", "8.3 Reproductibilité"),
         ("p",
