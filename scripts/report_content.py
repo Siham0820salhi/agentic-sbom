@@ -700,18 +700,56 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
                     "a produit sa priorité.")),
         ("p",
          "Tout contenu provenant de l'extérieur est échappé avant affichage : un texte "
-         "d'avis ne peut pas injecter de balise dans le rapport."),
+         "d'avis ne peut pas injecter de balise dans le rapport. Cette garantie repose "
+         "sur une règle d'architecture et non sur la vigilance du développeur : un seul "
+         "module du projet a le droit de construire un paragraphe du document, et un "
+         "test échoue si un autre fichier s'y essaie. La règle a une raison précise : le "
+         "moteur de mise en page interprète un sous-jeu de balises, et un texte d'avis "
+         "laissé brut permettait d'embarquer une image du disque local dans le document, "
+         "d'y créer un lien sortant, ou d'afficher en grand et en rouge un faux statut "
+         "rassurant."),
+        ("p",
+         "Le même rapport est produit dans deux formats. La version HTML se consulte "
+         "dans un navigateur ; la version PDF est le document que l'on transmet. Cette "
+         "dernière ajoute une page de garde, un plan cliquable, une pagination « page x "
+         "sur y », et surtout un bandeau de couverture partielle répété sur chaque page : "
+         "une page imprimée seule, détachée du reste, continue d'annoncer les limites de "
+         "l'analyse dont elle est issue. Le document est déterministe : deux exécutions "
+         "sur les mêmes données produisent deux fichiers identiques octet pour octet, ce "
+         "qui permet de prouver qu'un rapport n'a pas été retouché."),
         ("h2", "9.2 Le SBOM CycloneDX"),
         ("figure", ("shot_cyclonedx",
                     "Figure 9.3 — Extrait du SBOM CycloneDX : notation, paquet affecté "
                     "et état VEX, qui reste « en cours de triage ».")),
         ("h2", "9.3 Le tableau de bord"),
         ("p",
-         "Le tableau de bord comporte six pages : vue d'ensemble, inventaire, "
-         "vulnérabilités, atteignabilité, remédiation et traçabilité. Il est en lecture "
-         "seule et ne contient aucun client de modèle de langage : il lit les fichiers "
-         "produits par les analyses. Cette contrainte est une règle d'architecture, "
-         "vérifiée par un test, et non une simple intention."),
+         "Le tableau de bord comporte sept pages : lancer une analyse, vue d'ensemble, "
+         "inventaire, vulnérabilités, atteignabilité, remédiation et traçabilité. Il ne "
+         "contient aucun client de modèle de langage et n'exécute jamais le graphe dans "
+         "son propre processus : il lit les fichiers produits par les analyses. Cette "
+         "contrainte est une règle d'architecture, vérifiée par un test, et non une "
+         "simple intention."),
+        ("p",
+         "Lancer une analyse depuis l'interface ne contredit pas cette règle, parce que "
+         "l'interface ne fait rien elle-même : elle démarre un processus séparé, comme "
+         "le ferait un utilisateur depuis un terminal, et affiche la commande exacte "
+         "qu'elle exécute. Trois raisons imposent cette séparation. L'environnement "
+         "d'exécution rejoue son script à chaque interaction de l'utilisateur, ce qui "
+         "relancerait ou interromprait une analyse en cours ; une analyse doit survivre "
+         "au rafraîchissement du navigateur ; et un plantage de l'analyse ne doit pas "
+         "emporter l'interface. Le nom donné à l'analyse devient un nom de dossier : il "
+         "est validé avant tout lancement, et les séparateurs de chemin y sont refusés. "
+         "De la même manière, l'interface ne fabrique pas le rapport PDF — la couche qui "
+         "produit les documents ne lui est pas accessible — elle le demande au même "
+         "exécutable, puis le propose au téléchargement."),
+        ("p",
+         "L'interface est présentée en thème sombre par défaut, le thème clair restant "
+         "accessible à tout moment. Les deux palettes partagent une contrainte héritée "
+         "des règles de vocabulaire : aucune teinte verte n'y figure, y compris dans les "
+         "graphiques, car le vert se lit « sans danger » et l'analyse ne produit jamais "
+         "cette conclusion. Les polices restent celles du système d'exploitation : "
+         "charger une police distante ferait sortir une requête du poste pendant une "
+         "analyse de sécurité."),
         ("figure", ("shot_dashboard_overview",
                     "Figure 9.4 — Tableau de bord, page « vue d'ensemble » : les "
                     "indicateurs et la répartition des statuts d'atteignabilité.")),
@@ -732,6 +770,16 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
         ("figure", ("shot_dashboard_reach",
                     "Figure 9.6 — Tableau de bord, page « atteignabilité » : le détail "
                     "d'un résultat avec sa preuve et ses limites.")),
+        ("p",
+         "La page consacrée à la remédiation affiche, pour chaque vulnérabilité, la "
+         "règle de priorité qui s'est appliquée et la commande de mise à jour proposée. "
+         "Cette commande n'est jamais exécutée par le système : elle est affichée pour "
+         "qu'un humain la relise, la compare aux contraintes de son projet et décide. "
+         "L'interface indique d'ailleurs, pour chaque ligne, les raisons pour lesquelles "
+         "une validation humaine est demandée."),
+        ("figure", ("shot_dashboard_remediation",
+                    "Figure 9.7 — Tableau de bord, page « remédiation » : la règle "
+                    "appliquée, la version recommandée et la commande proposée.")),
 
         ("pagebreak", None),
 

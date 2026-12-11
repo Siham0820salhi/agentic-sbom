@@ -103,7 +103,7 @@ Installation du projet et de ses outils de test
 Fichier .env créé à partir de .env.example (aucune clé n'est requise)
 
 Exécution de la suite de tests
-1087 passed, 1 skipped
+1231 passed, 1 skipped
 Installation terminée.
 ```
 
@@ -148,16 +148,16 @@ Pour sortir : `deactivate`.
 pytest -q
 ```
 
-*Ce que ça fait* : exécute les **1088 tests**. Les tests marqués `live`, qui appellent un
+*Ce que ça fait* : exécute les **1232 tests**. Les tests marqués `live`, qui appellent un
 service réseau réel, sont exclus par défaut — aucun appel ne part par accident.
 
-*Attendu* : `1087 passed, 1 skipped`. Le test ignoré indique son motif : créer un lien
+*Attendu* : `1231 passed, 1 skipped`. Le test ignoré indique son motif : créer un lien
 symbolique demande des droits administrateur sous Windows.
 
 Pour voir le détail d'un domaine :
 
 ```powershell
-pytest tests\security -v        # 192 tests de sécurité
+pytest tests\security -v        # 191 tests de sécurité
 pytest tests\architecture -v    # 44 règles d'architecture
 pytest tests\orchestration -q   # 232 tests du graphe multi-agents
 ```
@@ -203,12 +203,21 @@ agenticsbom scan --path .\evaluation\corpus\cleanproj --allow-any-path --nvd --n
 ### 6.3 Ouvrir le rapport généré
 
 ```powershell
-start .\output\scans\demo\rapport.html
+start .\output\scans\demo\rapport.pdf
 ```
 
-*Ce que ça fait* : ouvre le rapport dans le navigateur — 7 sections en français,
-4 figures, encadré de fiabilité. `Ctrl+P` puis « Enregistrer au format PDF » si un PDF
-est demandé.
+*Ce que ça fait* : ouvre le **rapport PDF** — page de garde, 7 sections en français,
+figures, plan cliquable, pagination « Page x sur y ». Si la couverture de l'analyse est
+partielle, un bandeau le rappelle **sur chaque page**.
+
+Le même rapport existe en HTML pour une consultation à l'écran :
+`start .\output\scans\demo\rapport.html`.
+
+Pour régénérer les rapports d'un scan existant, sans refaire l'analyse :
+
+```powershell
+agenticsbom report --scan-json .\output\scans\demo\scan.json
+```
 
 ### 6.4 Le tableau de bord
 
@@ -216,12 +225,21 @@ est demandé.
 .\scripts\run_dashboard.ps1
 ```
 
-*Ce que ça fait* : démarre Streamlit et ouvre `http://localhost:8501`. Le tableau de
-bord **lit** les scans déjà produits : il n'exécute aucune analyse et n'appelle aucun
-modèle de langage.
+*Ce que ça fait* : démarre Streamlit et ouvre `http://localhost:8501`. L'interface
+s'affiche en **thème sombre** ; le thème clair reste accessible par le menu ⋮ →
+*Settings* → *Appearance*.
 
-Six pages : Vue d'ensemble, SBOM, Vulnérabilités, Atteignabilité, Remédiation,
-Traçabilité.
+Sept pages : **Analyser un projet**, Vue d'ensemble, SBOM, Vulnérabilités,
+Atteignabilité, Remédiation, Traçabilité.
+
+La page « Analyser un projet » permet de tester un projet **sans passer par la ligne de
+commande** : indiquez son dossier, donnez un nom à l'analyse, lancez. L'interface
+affiche la commande exacte qu'elle exécute, puis la sortie du scan.
+
+Le tableau de bord **n'exécute jamais l'analyse dans son propre processus** et
+**n'appelle aucun modèle de langage** : il démarre un processus séparé, exactement
+comme vous le feriez depuis un terminal. Les quatre fichiers produits (PDF, HTML, SBOM,
+données brutes) se téléchargent depuis la barre de gauche.
 
 *Pour l'arrêter* : `Ctrl+C` dans PowerShell.
 

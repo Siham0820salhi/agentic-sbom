@@ -99,7 +99,7 @@ def gather() -> tuple[dict, list[dict]]:
 
 # ------------------------------------------------------------------- figures
 def build_figures(data: dict, reports: list[dict]) -> tuple[dict[str, Path], list[str]]:
-    figures = report_figures.build_all(FIGURES)
+    figures, generated = report_figures.build_all(FIGURES)
     figures["fig1"] = bar_figure(
         ["A — par présence du paquet", "B — après atteignabilité"],
         [data["before"], data["after"]], "fig1_comparaison.png",
@@ -125,7 +125,7 @@ def build_figures(data: dict, reports: list[dict]) -> tuple[dict[str, Path], lis
          for r in reports],
         "fig4_par_projet.png", "Taux de dépriorisation par projet (%)",
         directory=FIGURES, horizontal=False)
-    return report_figures.resolve(figures, CAPTURES)
+    return report_figures.resolve(figures, CAPTURES, generated)
 
 
 # ------------------------------------------------------------- mise en forme

@@ -8,6 +8,7 @@ Palette sans vert, comme partout ailleurs dans le projet.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import matplotlib
@@ -242,6 +243,72 @@ def placeholder(directory: Path, name: str, title: str, lines: list[str]) -> Pat
     return _save(figure, directory, name)
 
 
+def code_extract(directory: Path, name: str, lines: list[str], *,
+                 title: str = "") -> Path:
+    """Un extrait de fichier rendu en police fixe.
+
+    Préféré à une capture d'écran pour les fichiers produits : l'image reste nette à
+    l'impression, et elle se régénère avec les données plutôt que de figer un état
+    ancien. Le contenu est repris tel quel du fichier, sans retouche.
+    """
+    height = max(1.6, 0.185 * len(lines) + (0.45 if title else 0.2))
+    figure, axes = _canvas((6.6, height))
+    axes.add_patch(patches.FancyBboxPatch(
+        (0.01, 0.02), 0.98, 0.96, boxstyle="round,pad=0.008,rounding_size=0.02",
+        linewidth=1.0, edgecolor=LINE, facecolor="#f8f9fb"))
+    top = 0.90 if title else 0.94
+    if title:
+        axes.text(0.03, 0.955, title, ha="left", va="top", fontsize=8,
+                  color=WARM, fontweight="bold")
+    step = (top - 0.05) / max(1, len(lines))
+    for index, line in enumerate(lines):
+        axes.text(0.035, top - index * step, line, ha="left", va="top",
+                  fontsize=6.8, color=INK, family="monospace")
+    return _save(figure, directory, name)
+
+
+def table_figure(directory: Path, name: str, headers: list[str],
+                 rows: list[list[str]], widths: list[float], *,
+                 title: str = "") -> Path:
+    """Un tableau de données réelles, dessiné aux couleurs du rapport."""
+    height = max(1.4, 0.26 * (len(rows) + 1) + (0.4 if title else 0.15))
+    figure, axes = _canvas((6.6, height))
+    total = sum(widths)
+    bounds, cursor = [], 0.03
+    for width in widths:
+        share = 0.94 * width / total
+        bounds.append((cursor, share))
+        cursor += share
+
+    top = 0.86 if title else 0.94
+    row_height = (top - 0.04) / (len(rows) + 1)
+    if title:
+        axes.text(0.03, 0.97, title, ha="left", va="top", fontsize=8, color=WARM,
+                  fontweight="bold")
+
+    # Chaque cellule est tronquée à la largeur de sa colonne. Sans cela, un nom de règle
+    # un peu long déborde sur la colonne voisine et rend les deux illisibles.
+    def fit(text: str, share: float, size: float) -> str:
+        budget = max(3, int(share * 540 / size))
+        return text if len(text) <= budget else text[: budget - 1] + "…"
+
+    axes.add_patch(patches.Rectangle((0.03, top - row_height), 0.94, row_height,
+                                     facecolor=ACCENT, edgecolor="none"))
+    for (x, share), header in zip(bounds, headers):
+        axes.text(x + 0.006, top - row_height / 2, fit(header, share, 6.2),
+                  ha="left", va="center", fontsize=6.2, color="white",
+                  fontweight="bold")
+    for index, row in enumerate(rows):
+        y = top - (index + 2) * row_height
+        if index % 2:
+            axes.add_patch(patches.Rectangle((0.03, y), 0.94, row_height,
+                                             facecolor=PALE, edgecolor="none"))
+        for (x, share), cell in zip(bounds, row):
+            axes.text(x + 0.006, y + row_height / 2, fit(str(cell), share, 6.6),
+                      ha="left", va="center", fontsize=6.6, color=INK)
+    return _save(figure, directory, name)
+
+
 #: Captures fournies par l'auteur, utilisées si elles existent.
 #: Le nom de la clé correspond à celui de l'encadré qu'elles remplacent.
 REAL_SHOTS = {
@@ -250,15 +317,19 @@ REAL_SHOTS = {
     "shot_report_header": "rapport_entete.png",
     "shot_dashboard_reach": "dashboard_atteignabilite.png",
     "shot_report_remediation": "rapport_remediation.png",
+    "shot_dashboard_remediation": "dashboard_remediation.png",
     "shot_cyclonedx": "sbom_cyclonedx.png",
 }
 
 
-def resolve(figures: dict[str, Path], captures: Path) -> tuple[dict[str, Path], list[str]]:
+def resolve(figures: dict[str, Path], captures: Path,
+            generated: set[str] = frozenset()) -> tuple[dict[str, Path], list[str]]:
     """Remplace un encadré par la vraie capture lorsqu'elle est fournie.
 
     Renvoie aussi la liste des captures encore manquantes, pour que la construction du
-    rapport le dise plutôt que de laisser croire que tout est illustré.
+    rapport le dise plutôt que de laisser croire que tout est illustré. Les figures
+    déjà tirées des artefacts du projet (`generated`) ne comptent pas comme manquantes :
+    elles sont illustrées, simplement pas par une capture d'écran.
     """
     resolved = dict(figures)
     missing = []
@@ -266,12 +337,111 @@ def resolve(figures: dict[str, Path], captures: Path) -> tuple[dict[str, Path], 
         candidate = captures / filename
         if candidate.is_file():
             resolved[key] = candidate
-        elif key in figures:
+        elif key in figures and key not in generated:
             missing.append(filename)
     return resolved, missing
 
 
-def build_all(directory: Path) -> dict[str, Path]:
+#: Analyse dont les figures de résultats sont tirées. Les données du rapport et celles
+#: des figures viennent ainsi du même scan.
+SOURCE_SCAN = Path("output/scans/demo")
+
+
+def _wrap(value: str, width: int) -> str:
+    return value if len(value) <= width else value[: width - 1] + "…"
+
+
+def cyclonedx_extract(directory: Path, scan: Path = SOURCE_SCAN) -> Path | None:
+    """Un bloc `vulnerabilities` réel du SBOM produit, rendu lisible.
+
+    Renvoie None si aucune analyse n'a encore été faite : mieux vaut l'encadré
+    « capture à insérer » qu'une figure inventée.
+    """
+    source = scan / "sbom.cdx.json"
+    if not source.is_file():
+        return None
+    try:
+        document = json.loads(source.read_text(encoding="utf-8"))
+        entry = (document.get("vulnerabilities") or [])[0]
+    except (OSError, ValueError, IndexError):
+        return None
+
+    rating = (entry.get("ratings") or [{}])[0]
+    analysis = entry.get("analysis") or {}
+    detail = analysis.get("detail", "")
+    lines = [
+        '"id": ' + json.dumps(entry.get("id", "")) + ",",
+        '"source": {"name": "OSV", "url": "https://osv.dev/vulnerability/'
+        + entry.get("id", "") + '"},',
+        '"ratings": [{"method": ' + json.dumps(rating.get("method", "")) + ",",
+        '              "score": ' + str(rating.get("score")) + ", "
+        '"severity": ' + json.dumps(rating.get("severity", "")) + ",",
+        '              "vector": ' + json.dumps(rating.get("vector", "")) + "}],",
+        '"affects": [{"ref": '
+        + json.dumps((entry.get("affects") or [{}])[0].get("ref", "")) + "}],",
+        '"analysis": {"state": ' + json.dumps(analysis.get("state", "")) + ",",
+        '              "detail": "' + _wrap(detail, 92) + '"},',
+        '"properties": [{"name": "agenticsbom:reachability",',
+        '                "value": "NOT_DEMONSTRATED"},',
+        '               {"name": "agenticsbom:analysis_level",',
+        '                "value": "PACKAGE_LEVEL"}]',
+    ]
+    return code_extract(
+        directory, "shot_cyclonedx.png", lines,
+        title=f"{source}  —  extrait d'un bloc « vulnerabilities »")
+
+
+def remediation_extract(directory: Path, scan: Path = SOURCE_SCAN) -> Path | None:
+    """Le plan de remédiation réellement produit, avec la règle appliquée par ligne."""
+    source = scan / "scan.json"
+    if not source.is_file():
+        return None
+    try:
+        report = json.loads(source.read_text(encoding="utf-8"))
+        items = list((report.get("remediation") or {}).values())
+    except (OSError, ValueError):
+        return None
+    if not items:
+        return None
+
+    order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3, "UNKNOWN": 4}
+    labels = {"CRITICAL": "Critique", "HIGH": "Élevée", "MEDIUM": "Moyenne",
+              "LOW": "Faible", "UNKNOWN": "Non calculée"}
+    items.sort(key=lambda i: (order.get(i["risk_priority"], 9), i["vuln_id"]))
+    rows = [[_wrap(item["vuln_id"], 22),
+             _wrap(item["purl"].split("/")[-1], 24),
+             labels.get(item["risk_priority"], item["risk_priority"]),
+             item["priority_rule"],
+             item.get("recommended_version") or "aucune",
+             "oui" if item["requires_human_validation"] else "non"]
+            for item in items[:12]]
+    return table_figure(
+        directory, "shot_report_remediation.png",
+        ["Avis", "Paquet", "Priorité", "Règle appliquée", "Version", "Humain"],
+        rows, [19, 16, 9, 19, 7, 6],
+        title=f"{source}  —  plan de remédiation ({len(items)} lignes, "
+              f"{len(rows)} affichées, triées par priorité)")
+
+
+def build_all(directory: Path) -> tuple[dict[str, Path], set[str]]:
+    """Les figures du rapport, et celles qui viennent des artefacts réels.
+
+    L'ordre compte : les encadrés « capture à insérer » sont dessinés d'abord, puis les
+    figures tirées des artefacts réels écrasent celles qu'elles peuvent remplacer —
+    elles portent le même nom de fichier.
+    """
+    figures = _placeholders(directory)
+    generated = set()
+    for key, builder in (("shot_cyclonedx", cyclonedx_extract),
+                         ("shot_report_remediation", remediation_extract)):
+        path = builder(directory)
+        if path is not None:
+            figures[key] = path
+            generated.add(key)
+    return figures, generated
+
+
+def _placeholders(directory: Path) -> dict[str, Path]:
     return {
         "layers": layers(directory),
         "graph": graph(directory),
@@ -299,6 +469,11 @@ def build_all(directory: Path) -> dict[str, Path]:
             ["Ouvrir : output\\scans\\demo\\rapport.html",
              "Capturer l'encadré de fiabilité, les quatre tuiles",
              "et la figure « Alertes à examiner »"]),
+        "shot_dashboard_remediation": placeholder(
+            directory, "shot_dashboard_remediation.png",
+            "Tableau de bord — page « Remédiation »",
+            ["Page Remédiation : tableau des priorités",
+             "avec la colonne « Règle appliquée »"]),
         "shot_report_remediation": placeholder(
             directory, "shot_report_remediation.png",
             "Rapport généré par l'agent 5 — plan de remédiation",
@@ -319,5 +494,7 @@ if __name__ == "__main__":
 
     target = Path(sys.argv[1] if len(sys.argv) > 1
                   else "evaluation/results/figures")
-    for name, path in build_all(target).items():
-        print(f"{name:28} -> {path}")
+    produced, generated = build_all(target)
+    for name, path in produced.items():
+        origine = "donnees reelles" if name in generated else ""
+        print(f"{name:28} -> {path}  {origine}")

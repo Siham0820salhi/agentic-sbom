@@ -45,7 +45,7 @@ vers `.env`, puis lance toute la suite de tests.
 Dépôt : C:\Users\REDIA\agentic-sbom
 Interpréteur : Python 3.11.9
 Installation du projet et de ses outils de test
-1087 passed, 1 skipped
+1231 passed, 1 skipped
 Installation terminée.
 ```
 
@@ -62,10 +62,10 @@ Le script est **idempotent** : le relancer ne casse rien.
 .\scripts\run_tests.ps1
 ```
 
-*Ce que ça fait* : exécute les 1088 tests. Les tests marqués `live`, qui appellent un
+*Ce que ça fait* : exécute les 1232 tests. Les tests marqués `live`, qui appellent un
 service réseau réel, sont **exclus par défaut** — aucun appel ne part par accident.
 
-*Ce que vous devez voir* : `1087 passed, 1 skipped`. Le test ignoré indique son motif :
+*Ce que vous devez voir* : `1231 passed, 1 skipped`. Le test ignoré indique son motif :
 la création d'un lien symbolique demande des droits administrateur.
 
 Pour montrer un domaine précis :
@@ -74,7 +74,7 @@ Pour montrer un domaine précis :
 .\scripts\run_tests.ps1 tests\security
 ```
 
-*Ce que ça fait* : n'exécute que les 192 tests de sécurité — nettoyage des textes non
+*Ce que ça fait* : n'exécute que les 191 tests de sécurité — nettoyage des textes non
 fiables, masquage des secrets, validation des chemins Windows, filtrage des fichiers
 reçus.
 
@@ -115,6 +115,7 @@ priority          : {'CRITICAL': 1, 'HIGH': 3, 'MEDIUM': 1, 'LOW': 45, 'UNKNOWN'
 written to        : ...\output\scans\demo\scan.json
 CycloneDX SBOM    : ...\output\scans\demo\sbom.cdx.json
 rapport HTML      : ...\output\scans\demo\rapport.html
+rapport PDF       : ...\output\scans\demo\rapport.pdf
 ```
 
 **Les deux lignes à commenter devant le jury :**
@@ -135,11 +136,16 @@ l'atteignabilité demanderait de démontrer que la fonction vulnérable est appe
 ## 4. Le rapport généré automatiquement
 
 ```powershell
-start .\output\scans\demo\rapport.html
+start .\output\scans\demo\rapport.pdf
 ```
 
-*Ce que ça fait* : ouvre dans le navigateur le rapport produit par le scan — 7 sections
-en français, 4 figures, encadré de fiabilité en tête.
+*Ce que ça fait* : ouvre le rapport produit par le scan, au format **PDF** — page de
+garde, 7 sections en français, figures, plan cliquable et pagination « page x sur y ».
+Le même rapport existe en HTML (`start .\output\scans\demo\rapport.html`) pour une
+consultation à l'écran.
+
+*Sur la page de garde* : le statut d'exécution, une empreinte des données, et la phrase
+« Aucune partie de ce document n'a été rédigée par un modèle de langage ».
 
 *Points à montrer* :
 
@@ -150,7 +156,18 @@ en français, 4 figures, encadré de fiabilité en tête.
 - la section 5, où chaque ligne porte **la règle de priorité appliquée** ;
 - la section 6, qui liste les limites de l'analyse.
 
-*Pour en faire un PDF* : `Ctrl+P` dans le navigateur, puis « Enregistrer au format PDF ».
+*Le détail qui compte* : si la couverture de l'analyse est partielle, un bandeau
+**« COUVERTURE PARTIELLE »** est répété **sur chaque page**. Une page imprimée seule,
+détachée du rapport, continue donc d'annoncer ses limites.
+
+*Déterminisme* : deux générations sur les mêmes données donnent deux fichiers
+identiques octet pour octet. On peut donc prouver qu'un rapport n'a pas été retouché :
+
+```powershell
+Get-FileHash .\output\scans\demo\rapport.pdf
+agenticsbom report --scan-json .\output\scans\demo\scan.json
+Get-FileHash .\output\scans\demo\rapport.pdf     # la meme empreinte
+```
 
 ---
 
@@ -177,19 +194,30 @@ vulnérabilités avec leur notation CVSS, et l'**état VEX** de chacune.
 ```
 
 *Ce que ça fait* : démarre le tableau de bord Streamlit et ouvre le navigateur sur
-`http://localhost:8501`. Il lit les scans déjà produits : **il n'exécute aucun scan et
-n'appelle aucun modèle** — c'est une règle d'architecture vérifiée par un test.
+`http://localhost:8501`. Il s'affiche en **thème sombre** ; le thème clair reste
+accessible par le menu ⋮ → *Settings* → *Appearance*.
+
+*La règle d'architecture* : le tableau de bord **n'exécute jamais le graphe dans son
+propre processus** et **ne contient aucun client de modèle de langage**. Lancer une
+analyse depuis l'interface reste possible : elle démarre un **processus séparé**, et
+affiche la commande exacte qu'elle exécute. De même, elle ne fabrique pas le PDF, elle
+le **demande** au même exécutable. Un test d'imports vérifie ces deux points.
 
 *Parcours conseillé (2 minutes)* :
 
 | Page | Ce qu'on y montre |
 |---|---|
+| **Analyser un projet** | Saisir un dossier, lancer l'analyse ; montrer la commande affichée et le refus d'un nom contenant `..` |
 | **Vue d'ensemble** | Les 5 indicateurs, dont « alertes par présence » contre « alertes à examiner » |
 | **SBOM** | La qualité calculée et ses limites, la table des composants |
 | **Vulnérabilités** | Le filtre par atteignabilité ; montrer que « Non démontré » est **visible par défaut** |
 | **Atteignabilité** | Sélectionner un résultat : son statut, sa preuve `fichier:ligne`, son périmètre analysé et ses limites |
 | **Remédiation** | Les règles de priorité ; la commande est affichée **en lecture seule** |
 | **Traçabilité** | Les sources interrogées, celles qui ne le sont pas, les compteurs |
+
+*Dans la barre de gauche* : les quatre fichiers produits sont téléchargeables — rapport
+PDF, rapport HTML, SBOM CycloneDX et données brutes. Si une analyse ancienne n'a pas de
+PDF, un bouton le demande au moteur.
 
 *Pour arrêter* : `Ctrl+C` dans PowerShell.
 
@@ -273,7 +301,7 @@ Et dans tous les cas, les résultats de l'évaluation sont déjà enregistrés d
 ## 9 bis. Montrer NVD (optionnel)
 
 ```powershell
-.\.venv\Scriptsgenticsbom.exe scan --path .\evaluation\corpus\cleanproj --allow-any-path --scan-id nvd --nvd --nvd-max 4
+.\.venv\Scripts\agenticsbom.exe scan --path .\evaluation\corpus\cleanproj --allow-any-path --scan-id nvd --nvd --nvd-max 4
 ```
 
 *Ce que ça fait* : ajoute l'interrogation de **NVD** (la base du NIST) en plus d'OSV.

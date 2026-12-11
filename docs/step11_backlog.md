@@ -184,7 +184,7 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 | E7-02 | cli.py : commande scan et ses options, avec câblage de la Toolbox réelle | E7-01, E2-08, E3-08, E5-05 | M | P0 | **fait** : `agenticsbom scan`, point d'entrée déclaré, exécuté sur 3 projets |
 | E7-03 | storage : modèles, WAL, délai de verrou, schema_version | E0-01 | L | P1 | lecture concurrente sans erreur de verrou |
 | E7-04 | storage : repositories (écriture) et queries (lecture, revalidation, état incompatible) | E7-03 | L | P1 | un scan à schéma périmé donne l'état incompatible, sans plantage |
-| E7-05 | worker : run, resume, battement de cœur, ScanService (Windows) | E7-04, E6-03 | L | P1 | scan lancé et suivi sans bloquer l'interface |
+| E7-05 | worker : run, resume, battement de cœur, ScanService (Windows) | E7-04, E6-03 | L | P1 | **partiellement fait le 2026-12-11** : `worker/service.py` lance un scan en sous-processus depuis le tableau de bord, 41 tests. Restent la reprise, le battement de cœur et la file d'attente : le scan est aujourd'hui **synchrone** |
 | E7-06 | générateur de fixtures de scans synthétiques pour tous les états | E7-04 | L | P1 | un scénario par état |
 | E7-07 | worker/wiring.py : Toolbox réelle | E7-05 | M | P1 | exécution réelle sur un projet de démonstration |
 
@@ -201,17 +201,17 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
 | E9-01 | dashboard : squelette, navigation, état, bandeaux, badges | E8-02, E7-04 | M | P1 | les 9 états du §4 s'affichent |
-| E9-02 | page Scans et formulaire validé | E9-01, E7-05, E0-05 | M | P1 | chemins et fichiers invalides refusés |
+| E9-02 | page Scans et formulaire validé | E9-01, E7-05, E0-05 | M | P1 | **fait le 2026-12-11** : page « Analyser un projet » ; chemin introuvable et identifiant dangereux (`..`, séparateurs, trop long) refusés **avant** tout lancement, vérifié par `AppTest` |
 | E9-03 | page Overview | E9-01, E8-01 | M | P1 | KPI égaux au recalcul indépendant |
 | E9-04 | page SBOM and Coverage | E9-01 | M | P1 | statut et limites affichés |
 | E9-05 | page Vulnerabilities : tableau et détail | E9-01 | L | P1 | tous les scores et la provenance visibles |
 | E9-06 | page Reachability | E9-01 | M | P1 | niveau d'analyse toujours affiché |
 | E9-07 | page Dependency Graph (Plotly) | E9-01, E8-03 | L | P1 | sélection possible sans clic ; légende sans vert |
 | E9-08 | page Remediation | E9-01 | M | P1 | commandes en copie seule |
-| E9-09 | page Reports and Exports | E9-01, E10-06 | M | P1 | SHA-256 affiché ; export partiel marqué |
+| E9-09 | page Reports and Exports | E9-01, E10-06 | M | P1 | **partiellement fait le 2026-12-11** : les 4 artefacts se téléchargent depuis la barre latérale, et un PDF manquant se demande au moteur. Le SHA-256 n'est pas encore affiché à l'écran |
 | E9-10 | page Audit Trail | E9-01 | M | P1 | événements et compteurs affichés |
 | E9-11 | page Review | E9-01, E6-07 | M | P2 | décisions écrites en base |
-| E9-12 | suite AppTest des critères d'acceptation A à H | E9-03, E9-04, E9-05, E9-06, E9-08, E9-10 | L | P1 | aucun mot interdit sur aucune page ni dans aucun état |
+| E9-12 | suite AppTest des critères d'acceptation A à H | E9-03, E9-04, E9-05, E9-06, E9-08, E9-10 | L | P1 | **partiellement fait le 2026-12-11** : 27 tests `AppTest` exécutent l'application — chaque page, les bandeaux de statut, le dossier vide, le fichier illisible, le formulaire et ses refus. Le balayage exhaustif des mots interdits sur tous les états reste à écrire |
 | E9-13 | pages avancées : Compare Scans, Evaluation, Settings | E9-12 | L | P3 | selon l'étape 8 |
 
 ### E10 · Rapport PDF  *(conception : étape 9)*
@@ -219,10 +219,10 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
 | E10-01 | gabarits supplémentaires et lexique de formulations rassurantes dans le validateur | E8-02 | M | P1 | tests sur les nouvelles règles |
-| E10-02 | reporting : primitives, safe_text, corpus hostile | E0-04 | M | P1 | 0 image et 0 lien sur le corpus hostile |
+| E10-02 | reporting : primitives, safe_text, corpus hostile | E0-04 | M | P1 | **fait le 2026-12-11** : `reporting/primitives.py` est le seul constructeur de paragraphes, règle vérifiée par le test d'architecture ; 13 tests, dont l'image locale, le lien sortant, la balise non fermée et le faux statut rassurant |
 | E10-03 | reporting : ReportModel et constructeurs de sections | E7-04, E8-01, E10-01 | L | P1 | chiffres égaux aux contrats |
-| E10-04 | rendu ReportLab : signets, Page x sur y, bande de couverture partielle, déterminisme | E10-02, E10-03 | L | P1 | deux générations donnent le même SHA-256 |
-| E10-05 | histogrammes natifs | E10-04 | M | P1 | étiquettes textuelles, aucun vert |
+| E10-04 | rendu ReportLab : signets, Page x sur y, bande de couverture partielle, déterminisme | E10-02, E10-03 | L | P1 | **fait le 2026-12-11** : `reporting/pdf_report.py` ; 33 tests relisent le PDF produit ; deux générations donnent deux fichiers identiques octet pour octet ; bandeau partiel vérifié sur **chaque** page |
+| E10-05 | histogrammes natifs | E10-04 | M | P1 | **fait le 2026-12-11** : barres dessinées en tableau, valeur écrite en texte au bout de chaque barre, aucune teinte verte |
 | E10-06 | nœuds a5 (faits, rédaction, validation, export) et enregistrement des artefacts | E10-04, E6-03 | L | P1 | rapport complet sans LLM |
 | E10-07 | résumé exécutif par LLM avec repli sur gabarit | E1-04, E10-06 | M | P2 | sortie inventant un chiffre rejetée |
 | E10-08 | diagramme de chemins, sommaire imprimé, signature détachée | E10-04 | L | P3 | selon l'étape 9 |

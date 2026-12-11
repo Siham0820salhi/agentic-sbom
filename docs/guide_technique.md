@@ -4,7 +4,7 @@ Ce document explique **ce que fait chaque fichier, pourquoi il existe, et ce qu'
 en retenir**. Il est écrit pour qu'on puisse défendre le projet sans l'avoir
 entièrement en tête.
 
-Le code fait **6 910 lignes** réparties en 39 modules, et les tests **6 522 lignes**.
+Le code fait **7 874 lignes** réparties en 43 modules, et les tests **7 438 lignes**.
 Ce rapport presque un pour un n'est pas un hasard : dans ce projet, les tests ne
 vérifient pas seulement que le code marche, ils vérifient qu'il reste honnête.
 
@@ -442,22 +442,75 @@ Les figures en SVG, sans bibliothèque de tracé. Deux règles : **aucun vert** 
 figure de sécurité, et **chaque barre porte sa valeur en texte** — la figure reste
 lisible en noir et blanc.
 
-#### `dashboard/main.py` — 309 lignes
+#### `reporting/primitives.py` — 53 lignes, **le fichier à comprendre avant le PDF**
 
-Six pages, en **lecture seule**. Le fichier ne contient aucun client de modèle de
-langage et n'exécute aucun scan : il lit les JSON. C'est une règle d'architecture,
-vérifiée par un test.
+Le **seul** endroit du projet autorisé à construire un paragraphe PDF. Deux fonctions :
+`para()` échappe tout — c'est le défaut pour une donnée externe — et `rich()` n'échappe
+rien, réservé au balisage écrit en dur dans le code.
+
+Pourquoi une règle aussi stricte, vérifiée par le test d'architecture : ReportLab
+interprète un sous-jeu de balises. Un texte d'avis laissé brut permettait d'**embarquer
+une image du disque local** dans le document, d'y **créer un lien sortant**, d'**arrêter
+la génération** avec une balise mal fermée, et d'**afficher en grand et en rouge un faux
+statut rassurant**. Concentrer la construction ici réduit l'audit à un seul fichier.
+
+#### `reporting/pdf_report.py` — 502 lignes
+
+Le document que l'on transmet. Ce qu'il ajoute au HTML : une page de garde, un plan
+cliquable, une pagination « Page x sur y », des tableaux plafonnés qui **nomment leur
+critère de tri** quand ils tronquent, et un bandeau « COUVERTURE PARTIELLE » répété
+**sur chaque page** — une page imprimée seule reste honnête.
+
+Deux fonctions à distinguer : `_story()` construit le contenu, `render()` fait **deux
+passes**. La première compte les pages, la seconde écrit le total. Le contenu est
+**reconstruit** entre les deux : un objet de mise en page ReportLab garde l'état de sa
+dernière pagination, et le rejouer faisait échouer la génération sur certains rapports.
+
+Le document est **déterministe** (`invariant=1`, aucune horloge dans le contenu) : deux
+générations sur les mêmes données donnent deux fichiers identiques octet pour octet.
+
+#### `worker/service.py` — 185 lignes
+
+Le pont entre l'interface et l'exécution. `ScanService.start()` lance
+`python -m agenticsbom.cli scan` dans un **sous-processus** ; `build_reports()` demande
+la régénération des rapports d'un scan existant.
+
+Trois raisons à ce sous-processus, et elles sont vérifiables : Streamlit rejoue son
+script à chaque interaction, donc un scan lancé dans ce processus serait relancé ou
+interrompu à la moindre action ; un scan doit survivre à un rafraîchissement du
+navigateur ; un plantage du scan ne doit pas emporter l'interface.
+
+Deux garde-fous : la commande est construite en **liste** — jamais une chaîne remise à
+un interpréteur de commandes — et l'identifiant de scan, qui devient un nom de dossier,
+est validé avant tout lancement (`..` et les séparateurs sont refusés). Un échec est une
+**valeur de retour**, jamais une exception.
+
+#### `dashboard/main.py` — 493 lignes
+
+Sept pages. Le fichier ne contient aucun client de modèle de langage et **n'exécute
+jamais le graphe dans son processus** : il lit les JSON. C'est une règle d'architecture,
+vérifiée par un test — le tableau de bord n'a d'ailleurs le droit d'importer qu'un seul
+fichier du paquet `worker`, et la couche `reporting` ne lui est pas accessible. Il ne
+fabrique donc pas le PDF : il le **demande**.
 
 Les textes externes passent par `st.text` ou `st.code`, jamais `st.markdown`, qui
 interpréterait liens et images distantes.
 
-#### `cli.py` — 488 lignes, **le câblage**
+Le thème sombre et sa variante claire sont décrits dans `.streamlit/config.toml`.
+Aucune couleur n'est écrite dans une balise — le projet n'en produit pas — et les
+seules teintes choisies dans le code sont celles des graphiques, qui suivent le thème
+actif via `palette()`. Aucune n'est verte.
+
+#### `cli.py` — 528 lignes, **le câblage**
 
 La classe `RealNodes` implémente les 19 nœuds avec les vrais outils. C'est le fichier à
 lire pour voir le pipeline en entier.
 
 Les nœuds de parallélisme sont enveloppés par `isolated_node()` ; les autres non, pour
 que leur échec se propage.
+
+Deux commandes : `scan` exécute le pipeline, `report` régénère les rapports à partir
+d'un `scan.json` déjà écrit — sans rejouer l'analyse, donc sans changer un seul chiffre.
 
 ---
 
@@ -469,7 +522,10 @@ que leur échec se propage.
 | Changer une règle de priorité | `services/remediation.py` → `priority()` |
 | Ajouter un alias de nom d'import | `services/names.py` → `IMPORT_ALIASES` |
 | Supporter un nouveau format de dépendances | `tools/lockfiles.py` → `parse()` et `FILE_PRIORITY` |
-| Changer ce qui apparaît dans le rapport | `reporting/html_report.py` → `render()` |
+| Changer ce qui apparaît dans le rapport HTML | `reporting/html_report.py` → `render()` |
+| Changer ce qui apparaît dans le rapport PDF | `reporting/pdf_report.py` → `_story()` |
+| Afficher une donnée externe dans le PDF | `reporting/primitives.py` → `para()`, jamais `rich()` |
+| Changer les couleurs du tableau de bord | `.streamlit/config.toml`, et `PALETTES` pour les graphiques |
 | Ajouter une page au tableau de bord | `dashboard/main.py` → `PAGES` |
 | Ajouter un nœud au graphe | `routing.py` (`Node`), puis `graph.py`, puis `cli.py` |
 | Ajouter un réglage | `config.py` → `Settings` et `from_env()` |
@@ -492,12 +548,14 @@ Ils sont documentés parce qu'ils reviendront.
 | **Point final Windows** | Windows supprime les points finaux : le fichier atterrit ailleurs | Composant refusé |
 | **Trojan source** | J'ai collé des caractères invisibles dans le code | Test qui les interdit dans nos sources |
 | **CVSS v3.0 ou v3.1 ?** | Le champ `type` d'OSV ne les distingue pas | Version lue dans le vecteur |
+| **Graphique sans série** | Un scan hors ligne n'a aucune priorité ; Streamlit refuse une couleur imposée sur un graphique vide, et la page plantait | Préparation des séries isolée en fonction pure, testée |
+| **Flowables rejoués** | La seconde passe du PDF réutilisait les objets de la première ; la pagination échouait, et seulement sur certains rapports | Le contenu est reconstruit à chaque passe |
 
 ---
 
 ## 7. Les tests
 
-6 522 lignes, organisées comme le code.
+7 438 lignes, organisées comme le code.
 
 | Dossier | Tests | Ce qui est vérifié |
 |---|---|---|
@@ -509,7 +567,9 @@ Ils sont documentés parce qu'ils reviendront.
 | `tests/services/` | 77 | SBOM, atteignabilité, remédiation |
 | `tests/config/` | 72 | Réglages et secrets |
 | `tests/architecture/` | 44 | Règles d'import et interdits |
-| `tests/reporting/` | 14 | CycloneDX |
+| `tests/dashboard/` | 64 | Graphiques, thème, et **27 tests qui exécutent l'application** |
+| `tests/reporting/` | 56 | CycloneDX, PDF produit et relu, constructeur de paragraphes |
+| `tests/worker/` | 41 | Lancement en sous-processus, refus des identifiants dangereux |
 
 Deux fichiers partagés : `tests/helpers.py` (constructeurs d'objets valides) et
 `tests/fake_nodes.py` (les 19 nœuds factices, qui permettent d'exécuter le graphe sans

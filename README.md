@@ -24,7 +24,7 @@ mesurer expérimentalement ; elles ne sont pas démontrées à ce jour.
 données OSV, sans aucun appel à un modèle de langage :
 
 ```powershell
-agenticsbom scan --path C:\cheminers\le\projet --allow-any-path
+agenticsbom scan --path C:\chemin\vers\le\projet --allow-any-path
 ```
 
 ```
@@ -66,19 +66,19 @@ examiné. Les `UNKNOWN` comptent toujours du côté du travail à faire.
 
 | Fait et testé | Non implémenté |
 |---|---|
-| Contrats Pydantic des 5 agents, graphe LangGraph, ports et `Toolbox` | Dashboard Streamlit, rapport PDF, stockage SQLite, worker |
+| Contrats Pydantic des 5 agents, graphe LangGraph, ports et `Toolbox` | Agents pilotés par un modèle de langage ; affinage itératif de l'atteignabilité |
 | Source OSV, score CVSS v3.x, PEP 440 | NVD, GHSA, Grype, EPSS, KEV, CVSS 4.0 |
 | Atteignabilité au **niveau paquet** | Niveau fonction : `REACHABLE` n'est jamais produit |
 | Mode déterministe complet | Appels LLM (les 5 prompts existent, aucun n'est exécuté) |
 | Export **SBOM CycloneDX 1.5** avec graphe et états VEX | Syft, Grype, npm, Debian, Docker |
 | Source **NVD** (option `--nvd`) : CVSS du NIST et correspondances CPE | GHSA, EPSS, KEV |
-| **Rapport HTML** généré à chaque scan, **tableau de bord** 6 pages | Rapport PDF natif, stockage SQLite, worker |
+| **Rapports HTML et PDF** générés à chaque scan, **tableau de bord** 7 pages en thème sombre, scan lançable depuis l'interface | Stockage SQLite, file d'attente de scans, worker permanent |
 | Portes de sécurité, configuration, masquage des secrets | Vérité terrain indépendante (donc ni précision ni rappel) |
 
 Toutes les limites sont écrites dans [`docs/limitations.md`](docs/limitations.md), et
 l'état exact de chaque fonctionnalité avec sa preuve dans [`FEATURES.md`](FEATURES.md).
 
-Suite de tests actuelle : **1088 tests** (1087 réussis, 1 ignoré avec son motif).
+Suite de tests actuelle : **1232 tests** (1231 réussis, 1 ignoré avec son motif).
 
 ### Pour la démonstration
 
@@ -90,13 +90,10 @@ fait, ce que vous devez voir, un mode hors ligne de secours et les questions pro
 du jury avec leur réponse.
 
 ```powershell
-.\scripts
-un_scan.ps1 -Path .\evaluation\corpus\webapp -ScanId demo  # analyse réelle
-start .\output\scans\demo
-apport.html                                # rapport généré
-.\scripts
-un_dashboard.ps1                                            # tableau de bord
-start .\RAPPORT.html                                                     # rapport de projet
+.\scripts\run_scan.ps1 -Path .\evaluation\corpus\webapp -ScanId demo  # analyse réelle
+start .\output\scans\demo\rapport.pdf                                 # rapport généré
+.\scripts\run_dashboard.ps1                                           # tableau de bord
+start .\RAPPORT.docx                                                  # rapport de projet
 ```
 
 ---
@@ -176,8 +173,15 @@ python evaluation/run_evaluation.py
 ```
 
 Le resultat JSON contient le SBOM, les vulnerabilites, les findings d'atteignabilite, le
-plan de remediation et les metriques de comparaison. Il est ecrit par defaut dans
-`output\scans\<scan-id>\scan.json`, accompagné du SBOM CycloneDX `sbom.cdx.json`.
+plan de remediation et les metriques de comparaison. Chaque analyse ecrit quatre
+fichiers dans `output\scans\<scan-id>\` : les donnees completes (`scan.json`), le
+SBOM CycloneDX (`sbom.cdx.json`), le rapport a l'ecran (`rapport.html`) et le rapport a
+transmettre (`rapport.pdf`).
+
+```powershell
+# regenerer les rapports d'une analyse deja faite, sans la rejouer
+agenticsbom report --scan-json .\output\scans\demo\scan.json
+```
 
 ---
 
