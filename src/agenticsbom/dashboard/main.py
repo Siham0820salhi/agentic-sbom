@@ -1,9 +1,13 @@
-"""Dashboard Streamlit : lecture seule sur les scans déjà produits.
+"""Tableau de bord Streamlit.
 
 Règles d'architecture respectées ici, et vérifiées par le test d'imports :
 
-- le dashboard **n'exécute jamais** le graphe dans son processus et **ne contient aucun
-  client LLM** : il lit des fichiers JSON écrits par `agenticsbom scan` ;
+- le tableau de bord **n'exécute jamais** le graphe dans son processus et **ne contient
+  aucun client LLM** : il lit des fichiers JSON écrits par `agenticsbom scan`. Lancer une
+  analyse depuis l'interface reste possible, mais passe par `worker.service`, qui
+  démarre un **sous-processus** — seul import autorisé du paquet `worker` ;
+- il ne produit pas non plus les rapports : la couche `reporting` ne lui est pas
+  accessible. Un PDF manquant est **demandé** au même exécutable, jamais fabriqué ici ;
 - il n'affiche **aucun contenu externe en markdown** : les textes d'avis, noms de
   paquets et chemins passent par `st.text`, `st.code` ou `st.dataframe`, jamais par
   `st.markdown`, qui interpréterait liens et images distantes ;
@@ -12,6 +16,11 @@ Règles d'architecture respectées ici, et vérifiées par le test d'imports :
 Vocabulaire (étape 8 §2) : aucun « Safe », aucun « Not affected », **aucun vert** dans
 une colonne de sécurité, et les lignes « Non démontré » et « Inconnu » sont visibles par
 défaut.
+
+Apparence : le thème sombre est défini dans `.streamlit/config.toml`, avec sa variante
+claire. Aucune couleur n'est écrite en dur dans une balise — le projet n'en produit
+pas — et les seules teintes choisies ici sont celles des graphiques, qui s'adaptent au
+thème actif.
 """
 from __future__ import annotations
 
@@ -20,6 +29,8 @@ from pathlib import Path
 from typing import Any, Mapping, Optional
 
 import streamlit as st
+
+from agenticsbom.worker.service import ScanService, build_command, is_valid_scan_id
 
 STATUS_FR = {
     "REACHABLE": "Atteignable",
@@ -45,6 +56,30 @@ TOOLTIPS = {
     "Non démontré": "Aucun chemin démontré dans le périmètre analysé. Ce n'est PAS une preuve d'absence de risque.",
     "Inconnu": "Données insuffisantes pour conclure.",
 }
+
+#: Teintes des graphiques, par thème. Jamais de vert : le vert se lit « sans danger »,
+#: et l'analyse ne produit jamais cette conclusion.
+PALETTES = {
+    "dark": {"accent": "#f87171", "warn": "#fbbf24"},
+    "light": {"accent": "#7f1d1d", "warn": "#b45309"},
+}
+
+#: Fichiers téléchargeables depuis l'interface : libellé, nom et type.
+ARTIFACTS = [
+    ("report_pdf", "Rapport PDF", "rapport.pdf", "application/pdf"),
+    ("report_html", "Rapport HTML", "rapport.html", "text/html"),
+    ("sbom_json", "SBOM CycloneDX", "sbom.cdx.json", "application/json"),
+    ("scan_json", "Données brutes", "scan.json", "application/json"),
+]
+
+
+def palette() -> dict[str, str]:
+    """Les couleurs du thème actif. Le thème clair reste accessible via le menu."""
+    try:
+        active = st.context.theme.type
+    except Exception:  # hors exécution Streamlit, ou version sans `context`
+        active = "dark"
+    return PALETTES.get(active or "dark", PALETTES["dark"])
 
 
 @st.cache_data(show_spinner=False)
@@ -91,13 +126,16 @@ def kpi_row(report: dict) -> None:
     metrics = report["metrics"]
     before, after = metrics["alerts_by_presence"], metrics["alerts_after_reachability"]
     columns = st.columns(5)
-    columns[0].metric("Composants", metrics["components"])
-    columns[1].metric("Alertes par présence", before)
-    columns[2].metric("Alertes à examiner", after)
+    columns[0].metric("Composants", metrics["components"], border=True)
+    columns[1].metric("Alertes par présence", before, border=True)
+    columns[2].metric("Alertes à examiner", after,
+                      delta=f"{after - before}" if before else None,
+                      delta_color="inverse", border=True)
     columns[3].metric("Dépriorisé",
-                      f"{100.0 * (before - after) / before:.0f} %" if before else "n/a")
+                      f"{100.0 * (before - after) / before:.0f} %" if before else "n/a",
+                      border=True)
     columns[4].metric("Directes / transitives",
-                      f"{metrics['direct']} / {metrics['transitive']}")
+                      f"{metrics['direct']} / {metrics['transitive']}", border=True)
 
 
 def page_overview(report: dict) -> None:
@@ -108,40 +146,47 @@ def page_overview(report: dict) -> None:
                "le rapport, classée plus bas. Les « Inconnu » comptent du côté du "
                "travail à faire.")
 
-    counts = report["metrics"]["reachability"]
-    st.write("**Atteignabilité**")
-    bar(counts, STATUS_FR, "#b45309",
-        "Aucune vulnérabilité analysée : il n'y a pas de statut à répartir.")
-    for label, tip in TOOLTIPS.items():
-        if counts.get([k for k, v in STATUS_FR.items() if v == label][0], 0):
-            st.caption(f"{label} — {tip}")
+    colours = palette()
+    left, right = st.columns(2)
+    with left.container(border=True):
+        st.write("**Atteignabilité**")
+        counts = report["metrics"]["reachability"]
+        bar(counts, STATUS_FR, colours["warn"],
+            "Aucune vulnérabilité analysée : il n'y a pas de statut à répartir.")
+        for label, tip in TOOLTIPS.items():
+            if counts.get([k for k, v in STATUS_FR.items() if v == label][0], 0):
+                st.caption(f"{label} — {tip}")
 
-    st.write("**Priorité de remédiation**")
-    bar(report["metrics"].get("priority", {}), PRIORITY_FR, "#7f1d1d",
-        "Aucun élément de remédiation : aucune vulnérabilité n'a été retenue.")
+    with right.container(border=True):
+        st.write("**Priorité de remédiation**")
+        bar(report["metrics"].get("priority", {}), PRIORITY_FR, colours["accent"],
+            "Aucun élément de remédiation : aucune vulnérabilité n'a été retenue.")
 
     wins = report["metrics"].get("quick_wins") or []
     if wins:
-        st.write("**Premières mises à jour** — une correction, plusieurs avis")
-        st.dataframe([{"Paquet": w["purl"].split("/")[-1], "Version": w["version"],
-                       "Avis corrigés": w["fixes"]} for w in wins[:10]],
-                     hide_index=True, width="stretch")
+        with st.container(border=True):
+            st.write("**Premières mises à jour** — une correction, plusieurs avis")
+            st.dataframe([{"Paquet": w["purl"].split("/")[-1], "Version": w["version"],
+                           "Avis corrigés": w["fixes"]} for w in wins[:10]],
+                         hide_index=True, width="stretch")
 
 
 def page_sbom(report: dict) -> None:
     st.subheader("Inventaire des dépendances")
     quality = report["sbom"]["quality"]
     columns = st.columns(4)
-    columns[0].metric("Qualité du SBOM", QUALITY_FR.get(quality["status"]))
-    columns[1].metric("Composants", quality["n_components"])
+    columns[0].metric("Qualité du SBOM", QUALITY_FR.get(quality["status"]), border=True)
+    columns[1].metric("Composants", quality["n_components"], border=True)
     columns[2].metric("Versions exactes",
-                      f'{quality["n_exact_versions"]} / {quality["n_components"]}')
-    columns[3].metric("Versions inconnues", quality["n_unknown_versions"])
-    st.text(quality["justification"])
-    if quality.get("limitations"):
-        st.write("**Limites de l'inventaire**")
-        for limit in quality["limitations"]:
-            st.text(f"• {limit}")
+                      f'{quality["n_exact_versions"]} / {quality["n_components"]}',
+                      border=True)
+    columns[3].metric("Versions inconnues", quality["n_unknown_versions"], border=True)
+    with st.container(border=True):
+        st.text(quality["justification"])
+        if quality.get("limitations"):
+            st.write("**Limites de l'inventaire**")
+            for limit in quality["limitations"]:
+                st.text(f"• {limit}")
     st.dataframe(
         [{"Paquet": c["name"], "Version": c.get("version") or "inconnue",
           "Type": {"DIRECT": "Directe", "TRANSITIVE": "Transitive"}.get(
@@ -210,18 +255,19 @@ def page_reachability(report: dict) -> None:
     if selected != "(aucun)":
         finding = next(f for f in findings
                        if f'{f["vuln_id"]} — {f["purl"]}' == selected)
-        st.write(f"**Statut** : {STATUS_FR.get(finding['status'])} "
-                 f"({TOOLTIPS.get(STATUS_FR.get(finding['status']), '')})")
-        st.write(f"**Confiance** : {finding['confidence']}")
-        st.text(finding["confidence_justification"])
-        if finding.get("analyzed_scope"):
-            st.write("**Périmètre analysé**")
-            for scope in finding["analyzed_scope"]:
-                st.text(f"• {scope}")
-        if finding.get("limitations"):
-            st.write("**Limites**")
-            for limit in finding["limitations"]:
-                st.text(f"• {limit}")
+        with st.container(border=True):
+            st.write(f"**Statut** : {STATUS_FR.get(finding['status'])} "
+                     f"({TOOLTIPS.get(STATUS_FR.get(finding['status']), '')})")
+            st.write(f"**Confiance** : {finding['confidence']}")
+            st.text(finding["confidence_justification"])
+            if finding.get("analyzed_scope"):
+                st.write("**Périmètre analysé**")
+                for scope in finding["analyzed_scope"]:
+                    st.text(f"• {scope}")
+            if finding.get("limitations"):
+                st.write("**Limites**")
+                for limit in finding["limitations"]:
+                    st.text(f"• {limit}")
 
 
 def page_remediation(report: dict) -> None:
@@ -245,23 +291,25 @@ def page_remediation(report: dict) -> None:
                                             for i in items if i.get("proposed_commands")])
     if selected != "(aucune)":
         item = next(i for i in items if f'{i["vuln_id"]} — {i["purl"]}' == selected)
-        st.code("\n".join(item["proposed_commands"]), language="powershell")
-        st.text(item["justification"])
-        st.write("**Pourquoi une validation humaine est demandée**")
-        for reason in item.get("human_validation_reasons") or []:
-            st.text(f"• {reason}")
+        with st.container(border=True):
+            st.code("\n".join(item["proposed_commands"]), language="powershell")
+            st.text(item["justification"])
+            st.write("**Pourquoi une validation humaine est demandée**")
+            for reason in item.get("human_validation_reasons") or []:
+                st.text(f"• {reason}")
 
 
 def page_audit(report: dict) -> None:
     st.subheader("Traçabilité")
     coverage = report["coverage"]
-    st.write("**Couverture de cette analyse**")
-    st.text(f"Sources interrogées      : {', '.join(coverage['sources_queried'])}")
-    st.text(f"Sources non implémentées : {', '.join(coverage['sources_not_implemented'])}")
-    st.text(f"Niveau d'atteignabilité  : {coverage['reachability_level']}")
-    st.text(f"Modèle de langage        : {'utilisé' if coverage['llm_used'] else 'aucun'}")
-    for note in coverage.get("notes") or []:
-        st.text(f"• {note}")
+    with st.container(border=True):
+        st.write("**Couverture de cette analyse**")
+        st.text(f"Sources interrogées      : {', '.join(coverage['sources_queried'])}")
+        st.text(f"Sources non implémentées : {', '.join(coverage['sources_not_implemented'])}")
+        st.text(f"Niveau d'atteignabilité  : {coverage['reachability_level']}")
+        st.text(f"Modèle de langage        : {'utilisé' if coverage['llm_used'] else 'aucun'}")
+        for note in coverage.get("notes") or []:
+            st.text(f"• {note}")
 
     st.write("**Compteurs d'exécution**")
     st.dataframe([{"Indicateur": key, "Valeur": value}
@@ -278,6 +326,100 @@ def page_audit(report: dict) -> None:
         st.text("Aucune erreur enregistrée.")
 
 
+# ------------------------------------------------------------- nouveau scan
+
+def scan_form(directory: str) -> None:
+    """Analyser un projet depuis l'interface.
+
+    L'analyse tourne dans un **sous-processus** : Streamlit rejoue son script à chaque
+    interaction, et un scan lancé ici serait relancé ou interrompu à la moindre action.
+    """
+    st.subheader("Analyser un projet")
+    st.caption("Indiquez le dossier du projet à examiner. L'analyse interroge OSV.dev "
+               "et n'envoie que des noms et des versions de paquets — jamais votre code.")
+
+    service = ScanService(Path(directory))
+    with st.form("nouveau_scan"):
+        path = st.text_input("Dossier du projet", placeholder=r"C:\chemin\du\projet")
+        scan_id = st.text_input("Nom de l'analyse", value="mon-projet",
+                                help="Il devient le nom du dossier de résultats : "
+                                     "lettres, chiffres, tiret, point.")
+        columns = st.columns(2)
+        use_nvd = columns[0].toggle(
+            "Enrichir avec NVD", value=False,
+            help="Ajoute les scores CVSS manquants. Sans clé d'API, NVD limite à "
+                 "5 requêtes par 30 secondes : l'analyse devient nettement plus lente.")
+        nvd_max = columns[1].number_input("Avis enrichis au maximum", 1, 100, 10,
+                                          disabled=not use_nvd)
+        submitted = st.form_submit_button("Lancer l'analyse", type="primary")
+
+    if not submitted:
+        st.caption("La même analyse en ligne de commande :")
+        st.code("agenticsbom scan --path C:\\chemin\\du\\projet --scan-id mon-projet "
+                "--allow-any-path", language="powershell")
+        return
+
+    if not path.strip():
+        st.error("Indiquez d'abord le dossier du projet à analyser.")
+        return
+    if not is_valid_scan_id(scan_id):
+        st.error("Nom d'analyse refusé : lettres, chiffres, tiret, tiret bas et point "
+                 "uniquement, 64 caractères au plus. Il devient un nom de dossier.")
+        return
+    if not Path(path).is_dir():
+        st.error("Ce dossier est introuvable depuis ce poste.")
+        return
+
+    st.code(" ".join(build_command(path, scan_id, use_nvd=use_nvd, nvd_max=nvd_max)),
+            language="powershell")
+    with st.status("Analyse en cours — SBOM, OSV.dev, atteignabilité, remédiation…",
+                   expanded=False) as status:
+        outcome = service.start(path, scan_id, use_nvd=use_nvd, nvd_max=int(nvd_max))
+        st.text(outcome.output[-4000:] or "(aucune sortie)")
+        status.update(
+            label=f"Analyse terminée en {outcome.duration_s:.0f} s"
+            if outcome.ok else "L'analyse n'a pas abouti",
+            state="complete" if outcome.ok else "error")
+
+    if not outcome.ok:
+        st.error("Aucun résultat n'a été produit. Le détail de la sortie est ci-dessus.")
+        return
+
+    load_scans.clear()
+    st.success(f"Résultats écrits dans « {Path(directory) / scan_id} ». "
+               "Sélectionnez cette analyse dans le menu de gauche pour la consulter.")
+
+
+def downloads(directory: str, scan_id: str) -> None:
+    """Les fichiers produits, téléchargeables. Le PDF manquant est demandé, pas fabriqué."""
+    if not is_valid_scan_id(scan_id):
+        return  # nom venu d'un fichier hors convention : aucun dossier à ouvrir
+    service = ScanService(Path(directory))
+    found = service.artifacts(scan_id)
+    if not any(found.values()):
+        return
+    st.sidebar.write("**Rapports**")
+
+    if found["report_pdf"] is None and found["scan_json"] is not None:
+        st.sidebar.caption("Aucun PDF pour cette analyse.")
+        if st.sidebar.button("Générer le rapport PDF", width="stretch"):
+            with st.spinner("Mise en forme du rapport…"):
+                outcome = service.build_reports(scan_id)
+            if outcome.report_pdf is None:
+                st.sidebar.error("La mise en forme a échoué.")
+                st.sidebar.text(outcome.output[-500:])
+                return
+            found = service.artifacts(scan_id)
+
+    for key, label, filename, mime in ARTIFACTS:
+        path = found.get(key)
+        if path is None:
+            continue
+        st.sidebar.download_button(
+            label, data=path.read_bytes(), file_name=f"{scan_id}-{filename}",
+            mime=mime, width="stretch")
+
+
 PAGES = {
     "Vue d'ensemble": page_overview,
     "SBOM": page_sbom,
@@ -287,28 +429,10 @@ PAGES = {
     "Traçabilité": page_audit,
 }
 
+NEW_SCAN = "Analyser un projet"
 
-def run(scans_directory: str = "output/scans") -> None:
-    st.set_page_config(page_title="AgenticSBOM", page_icon="🛡", layout="wide")
-    st.title("AgenticSBOM")
-    st.caption("Analyse de la chaîne d'approvisionnement logicielle — lecture seule. "
-               "Ce tableau de bord n'exécute aucun scan et n'appelle aucun modèle.")
 
-    directory = st.sidebar.text_input("Dossier des scans", scans_directory)
-    scans = load_scans(directory)
-    if not scans:
-        st.warning(f"Aucun scan trouvé dans « {directory} ».")
-        st.write("Lancez d'abord une analyse :")
-        st.code("agenticsbom scan --path C:\\chemin\\du\\projet --allow-any-path",
-                language="powershell")
-        return
-
-    name = st.sidebar.selectbox("Scan", sorted(scans))
-    report = scans[name]
-    if not report:
-        st.error("Ce fichier n'a pas pu être relu (format incompatible).")
-        return
-
+def status_banner(report: dict) -> None:
     status = report["status"]
     label = RUN_STATUS_FR.get(status, status)
     if status == "COMPLETED_PARTIAL":
@@ -318,9 +442,50 @@ def run(scans_directory: str = "output/scans") -> None:
         st.error(f"**{label}**")
     else:
         st.info(f"**{label}**")
-    st.sidebar.text(f"Cible :\n{report['target']}")
 
-    page = st.sidebar.radio("Page", list(PAGES))
+
+def run(scans_directory: str = "output/scans") -> None:
+    st.set_page_config(page_title="AgenticSBOM", page_icon="🛡", layout="wide",
+                       initial_sidebar_state="expanded")
+    st.title("AgenticSBOM")
+    st.caption("Risque réel des dépendances transitives — SBOM, vulnérabilités, "
+               "atteignabilité, remédiation.")
+    badges = st.columns(4)
+    badges[0].badge("Aucun modèle de langage", icon=":material/smart_toy:", color="gray")
+    badges[1].badge("Atteignabilité niveau paquet", icon=":material/layers:", color="gray")
+    badges[2].badge("Source : OSV.dev", icon=":material/database:", color="gray")
+    badges[3].badge("Commandes proposées, jamais exécutées",
+                    icon=":material/terminal:", color="gray")
+    st.divider()
+
+    directory = st.sidebar.text_input("Dossier des scans", scans_directory)
+    scans = load_scans(directory)
+
+    # Analyser passe en premier : sur un poste neuf, il n'y a encore rien à lire.
+    page = st.sidebar.radio("Page", [NEW_SCAN] + list(PAGES),
+                            index=1 if scans else 0)
+
+    if page == NEW_SCAN:
+        scan_form(directory)
+        return
+
+    if not scans:
+        st.warning(f"Aucune analyse trouvée dans « {directory} ».")
+        st.write(f"Utilisez « {NEW_SCAN} » dans le menu de gauche, ou la ligne de "
+                 "commande :")
+        st.code("agenticsbom scan --path C:\\chemin\\du\\projet --allow-any-path",
+                language="powershell")
+        return
+
+    name = st.sidebar.selectbox("Analyse", sorted(scans))
+    report = scans[name]
+    if not report:
+        st.error("Ce fichier n'a pas pu être relu (format incompatible).")
+        return
+
+    status_banner(report)
+    st.sidebar.text(f"Cible :\n{report['target']}")
+    downloads(directory, name)
     PAGES[page](report)
 
 

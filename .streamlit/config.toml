@@ -6,5 +6,58 @@ gatherUsageStats = false
 [server]
 headless = true
 
+# ----------------------------------------------------------------- apparence
+#
+# Le mode sombre est le mode par defaut. Les deux themes sont definis, donc le
+# menu (triple point) > Settings > Appearance bascule de l'un a l'autre sans
+# relancer l'application.
+#
+# Choix des couleurs : la palette reste dans les rouges, ambres et gris. Le vert
+# est volontairement exclu des series de graphiques (regle de vocabulaire de
+# l'etape 8 : aucun vert dans une colonne de securite, car le vert se lit comme
+# "sans danger" et le projet ne produit jamais cette conclusion).
+#
+# Les polices restent celles du systeme : charger une police distante ferait
+# sortir une requete du poste pendant l'analyse.
 [theme]
-base = "light"
+base = "dark"
+font = "sans-serif"
+headingFont = "sans-serif"
+codeFont = "monospace"
+baseRadius = "large"
+buttonRadius = "full"
+showWidgetBorder = true
+showSidebarBorder = true
+chartCategoricalColors = [
+    "#f87171", "#fbbf24", "#a78bfa", "#60a5fa", "#9ca3af",
+    "#fb923c", "#f472b6", "#38bdf8",
+]
+
+[theme.dark]
+primaryColor = "#f87171"
+backgroundColor = "#0e1117"
+secondaryBackgroundColor = "#171b24"
+textColor = "#e5e7eb"
+linkColor = "#fbbf24"
+borderColor = "#2b313e"
+codeBackgroundColor = "#11151d"
+dataframeHeaderBackgroundColor = "#1d2230"
+
+[theme.dark.sidebar]
+backgroundColor = "#11151d"
+secondaryBackgroundColor = "#1b2130"
+borderColor = "#2b313e"
+
+[theme.light]
+primaryColor = "#7f1d1d"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f4f6"
+textColor = "#1f2937"
+linkColor = "#b45309"
+borderColor = "#d1d5db"
+dataframeHeaderBackgroundColor = "#e5e7eb"
+
+[theme.light.sidebar]
+backgroundColor = "#f8f9fb"
+secondaryBackgroundColor = "#eef0f4"
+borderColor = "#d1d5db"
