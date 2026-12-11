@@ -460,9 +460,9 @@ def slides(d: dict[str, Any]) -> list[dict[str, Any]]:
                 f"**Pas de vérité terrain indépendante** : les {reduction:.0f} % "
                 "mesurent un changement de priorisation, pas une élimination de faux "
                 "positifs. Ni précision ni rappel ne peuvent être calculés.",
-                f"**Corpus construit pour l'expérience** : {projects} projets, pas des "
-                "dépôts publics. Leur composition favorise mécaniquement une forte "
-                "dépriorisation.",
+                f"**Corpus en requirements.txt** : les {projects} projets n'exposent "
+                "aucun graphe transitif. **Zéro dépendance transitive analysée**, alors "
+                "que la question porte sur elles : l'hypothèse H2 n'est pas testée ici.",
                 "**Analyse statique** : imports dynamiques, réflexion et chargement de "
                 "greffons échappent à l'analyse — principale source de faux négatifs.",
                 "**Syft et Grype ne sont pas intégrés** : aucune comparaison avec une "
@@ -475,6 +475,14 @@ def slides(d: dict[str, Any]) -> list[dict[str, Any]]:
                 "NE PAS SURVOLER. C'est la partie qui fait la différence devant un jury.\n\n"
                 "Prendre le ton de quelqu'un qui connaît son travail, pas de quelqu'un "
                 "qui s'excuse.\n\n"
+                "LA DEUXIÈME LIGNE EST LA PLUS DANGEREUSE EN QUESTION. Si on demande "
+                "« avez-vous mesuré sur des dépendances transitives ? », la réponse est "
+                "NON, et il faut la donner telle quelle : le mécanisme existe et il est "
+                "testé, mais le corpus est décrit par des fichiers requirements, qui ne "
+                "portent pas de graphe transitif. Ce qui est mesuré est l'effet de "
+                "l'atteignabilité sur des dépendances DIRECTES. Un mécanisme testé n'est "
+                "pas un résultat expérimental. C'est pour cela que le corpus avec "
+                "fichiers de verrouillage est en tête des travaux futurs.\n\n"
                 "La quatrième ligne est l'écart le plus visible au sujet : l'annoncer "
                 "soi-même vaut infiniment mieux que de la subir en question. Enchaîner "
                 "immédiatement avec ce qu'elle coûte : sans Grype, aucune comparaison "

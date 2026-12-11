@@ -895,12 +895,19 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
          "montre que cette information est discriminante et non un artefact de la "
          "méthode."),
         ("p",
-         "L'hypothèse H2, portant sur les chemins de dépendances, est soutenue plus "
-         "faiblement. Le mécanisme fonctionne et il est testé : un paquet transitif dont "
-         "un parent est importé est remonté comme potentiellement utilisé, avec son chemin "
-         "en preuve. Mais les projets du corpus, décrits par des fichiers requirements, "
-         "n'exposent pas de graphe transitif. La démonstration complète demanderait des "
-         "projets décrits par des fichiers de verrouillage."),
+         "L'hypothèse H2, portant sur les chemins de dépendances, **n'est pas testée par "
+         "ce corpus**, et il faut le dire sans détour : les quatre projets sont décrits "
+         "par des fichiers requirements, qui ne portent aucun graphe transitif. Les "
+         "quatre analyses publiées comptent donc zéro dépendance transitive, alors même "
+         "que la question de recherche porte sur elles. Ce qui est mesuré est l'effet de "
+         "l'atteignabilité sur des dépendances directes."),
+        ("p",
+         "Le mécanisme lui-même existe et il est couvert par des tests : un paquet "
+         "transitif dont un parent est importé est remonté comme potentiellement "
+         "utilisé, avec son chemin de dépendance en preuve. Mais un mécanisme testé "
+         "n'est pas un résultat expérimental. La démonstration demanderait un corpus de "
+         "projets décrits par des fichiers de verrouillage, ce qui figure en tête des "
+         "travaux futurs."),
         ("p",
          "L'hypothèse H3 n'est pas testée au sens strict. Le système produit bien une "
          "priorisation informée par l'atteignabilité, et cette priorisation est auditable, "

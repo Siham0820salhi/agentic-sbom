@@ -16,6 +16,7 @@ Usage :  python scripts/build_report_docx.py
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from datetime import date
@@ -203,16 +204,35 @@ def style_document(document: Document) -> None:
 
 def paragraph(document, text, *, italic=False, size=None, align=None, colour=None,
               bold=False):
+    """Un paragraphe, en interpretant `**gras**`.
+
+    Le gras est ecrit dans le texte plutot que passe en parametre : une phrase dont
+    seuls quelques mots portent la charge doit pouvoir les signaler sans couper la
+    phrase en trois appels.
+    """
     item = document.add_paragraph()
-    run = item.add_run(text)
-    run.italic = italic
-    run.bold = bold
-    if size:
-        run.font.size = Pt(size)
-    if colour:
-        run.font.color.rgb = colour
+    for morceau, fort in decoupe_gras(text):
+        run = item.add_run(morceau)
+        run.italic = italic
+        run.bold = bold or fort
+        if size:
+            run.font.size = Pt(size)
+        if colour:
+            run.font.color.rgb = colour
     item.alignment = align if align else WD_ALIGN_PARAGRAPH.JUSTIFY
     return item
+
+
+def decoupe_gras(text: str) -> list[tuple[str, bool]]:
+    morceaux = []
+    for part in re.split(r"(\*\*[^*]+\*\*)", text):
+        if not part:
+            continue
+        if part.startswith("**") and part.endswith("**"):
+            morceaux.append((part[2:-2], True))
+        else:
+            morceaux.append((part, False))
+    return morceaux or [(text, False)]
 
 
 def caption(document, text):
