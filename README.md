@@ -270,7 +270,6 @@ faux, ce qui permettra d'exécuter le graphe entier sans réseau, sans LLM et sa
 | [docs/guide_technique.md](docs/guide_technique.md) | **comprendre le code fichier par fichier** : rôle, règles encodées, où modifier quoi |
 | [docs/architecture.md](docs/architecture.md) | synthèse de l'architecture réellement implémentée, ADR |
 | [docs/threat_model.md](docs/threat_model.md) | modèle de menace STRIDE, menaces acceptées |
-| [docs/prompt_maitre.md](docs/prompt_maitre.md) | contexte complet du projet, pour reprendre le travail |
 
 Restent à écrire : `architecture.md`, `threat_model.md`, `limitations.md` et le dossier
 `adr/` (tâches E12-02 et E12-03).

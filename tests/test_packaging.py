@@ -97,7 +97,7 @@ class TestReadme:
 
     @pytest.mark.parametrize("name", [
         "FEATURES.md", "docs/step11_backlog.md", "docs/step10_project_structure.md",
-        "docs/prompt_maitre.md", "scripts/setup.ps1", "scripts/run_tests.ps1",
+        "scripts/setup.ps1", "scripts/run_tests.ps1",
     ])
     def test_every_file_the_readme_names_exists(self, name):
         assert name in self.README.replace("\\", "/")
