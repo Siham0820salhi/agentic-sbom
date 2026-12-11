@@ -36,9 +36,9 @@ est tenu à jour dans **[FEATURES.md](FEATURES.md)**, avec sa preuve et ses limi
 **Aucun scan n'est possible aujourd'hui.** `scripts\run_scan.ps1` et
 `scripts\run_dashboard.ps1` existent, le disent clairement et indiquent les tâches
 manquantes. Le plan de travail complet est dans
-**[docs/step11_backlog.md](docs/step11_backlog.md)** : 100 tâches, dont 10 terminées.
+**[docs/step11_backlog.md](docs/step11_backlog.md)** : 100 tâches, dont 11 terminées.
 
-Suite de tests actuelle : **846 tests** (845 réussis, 1 ignoré avec son motif).
+Suite de tests actuelle : **885 tests** (884 réussis, 1 ignoré avec son motif).
 
 ---
 
