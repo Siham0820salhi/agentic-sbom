@@ -128,6 +128,36 @@ def dependency_split(reports: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def distinct_table(reports: list[dict]) -> str:
+    """Avis rapportes contre vulnerabilites distinctes.
+
+    OSV rapporte une meme faille sous `GHSA-...` et sous `PYSEC-...`. Compter les avis
+    revient donc a compter certaines failles deux fois. Les deux chiffres sont publies ;
+    aucun ne remplace l'autre, et le taux de depriorisation n'en depend pas, puisqu'il
+    est un rapport entre deux comptages de la meme nature.
+    """
+    lines = ["| Project | Advisory records | Distinct vulnerabilities | Duplicates |",
+             "|---|---:|---:|---:|"]
+    total_r = total_d = 0
+    for report in reports:
+        entry = report["metrics"].get("distinct_vulnerabilities")
+        if not entry:
+            continue
+        total_r += entry["reported"]
+        total_d += entry["distinct"]
+        lines.append(f"| {report['scan_id']} | {entry['reported']} | "
+                     f"{entry['distinct']} | {entry['duplicate_records']} |")
+    lines.append(f"| **total** | **{total_r}** | **{total_d}** | "
+                 f"**{total_r - total_d}** |")
+    if total_r:
+        lines.append("")
+        lines.append(f"- {percentage(total_r - total_d, total_r)} of the advisory "
+                     "records describe a vulnerability already reported under another "
+                     "namespace. The figure is published, not corrected away: both "
+                     "counts answer different questions.")
+    return "\n".join(lines)
+
+
 def priorities(reports: list[dict]) -> str:
     order = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]
     lines = ["| Project | " + " | ".join(order) + " |",
@@ -191,6 +221,8 @@ def main(argv=None) -> int:
         "`requirements.txt` carries no dependency graph: its transitive count is an "
         "absence of data, not a result, and the Graph column says so.",
         dependency_split(reports),
+        "## Advisory records against distinct vulnerabilities",
+        distinct_table(reports),
         "## Risk priority after the rules",
         priorities(reports),
         "## How to read this",

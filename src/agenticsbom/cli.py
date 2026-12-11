@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -37,7 +38,7 @@ from agenticsbom.services import cvss as cvss_service
 from agenticsbom.services import metrics as metrics_service
 from agenticsbom.services import reachability, remediation, sbom_builder
 from agenticsbom.services.report_validator import fallback_section
-from agenticsbom.tools import lockfiles, python_imports, syft
+from agenticsbom.tools import grype, lockfiles, python_imports, syft
 from agenticsbom.tools.http import HttpClient
 from agenticsbom.tools.nvd import DEFAULT_MAX_CVES, NvdClient, merge_scores
 from agenticsbom.tools.osv import OsvClient
@@ -105,6 +106,26 @@ class RealNodes:
         return {}
 
     def a2_query_source(self, payload):
+        """Interroge **la** source que le routeur a confiee a cette tache.
+
+        Le routeur cree une tache par source activee. Lire `payload["source"]` n'est
+        donc pas un detail : sans cela, chaque tache interrogeait OSV, et activer une
+        seconde source ne faisait qu'interroger OSV deux fois. Mesure a l'appui dans
+        `tests/orchestration/test_source_fanout.py`.
+
+        NVD n'est pas interrogee ici : elle s'interroge par identifiant CVE, donc apres
+        que `a2_merge` a reecrit les alias. Elle est reportee, pas ignoree.
+        """
+        source = payload.get("source", "OSV")
+        if source != "OSV":
+            detail = ("interrogee a l'etape d'enrichissement, apres la reecriture des "
+                      "alias CVE" if source == "NVD" else "non implementee")
+            return {"source_results": {source: SourceRawResult(
+                        source=source, status="SKIPPED",
+                        queried_at=datetime.now(timezone.utc))},
+                    "availability": {source: SourceAvailability(
+                        source=source, status="SKIPPED", detail=detail)}}
+
         packages = [{"name": component.name, "version": component.version}
                     for component in (self.sbom.components if self.sbom else [])
                     if component.version]
@@ -412,6 +433,11 @@ def build_report(scan_id: str, root: Path, state: dict) -> dict:
             # transitive ne se traitent pas de la meme facon.
             "by_dependency_type": by_type,
             "dependency_graph_observed": metrics_service.has_graph(by_type),
+            # OSV rapporte la meme faille sous GHSA et sous PYSEC : compter les avis
+            # revient a compter certaines failles deux fois. Les deux chiffres sont
+            # publies, aucun ne remplace l'autre.
+            "distinct_vulnerabilities": metrics_service.distinct_vulnerabilities(
+                vulnerabilities_json),
         },
         "errors": [e.model_dump(mode="json") for e in (state.get("errors") or [])],
         "counters": state.get("counters") or {},
@@ -436,9 +462,26 @@ def syft_section(root: Path, components: list[dict]) -> dict:
     return section
 
 
+def grype_section(sbom_path: Path, vulnerabilities: list[dict]) -> dict:
+    """Grype comme troisieme source et comme reference externe.
+
+    Il analyse **notre** SBOM, pas le dossier du projet : les deux analyses portent
+    alors sur exactement les memes composants, et un ecart de resultats ne peut pas
+    venir d'un ecart d'inventaire. Aucun avis n'est supprime d'aucun cote.
+    """
+    result = grype.scan_sbom(sbom_path)
+    section = {"queried": True, "available": result.available,
+               "tool_version": result.tool_version,
+               "duration_s": result.duration_s, "error": result.error,
+               "n_matches": len(result.matches)}
+    if result.ok:
+        section["comparison"] = grype.compare(vulnerabilities, result.matches)
+    return section
+
+
 def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
              use_nvd: bool = False, nvd_max: int = DEFAULT_MAX_CVES,
-             use_syft: bool = False) -> dict:
+             use_syft: bool = False, use_grype: bool = False) -> dict:
     target = AnalysisTarget(target_type="REPOSITORY", location=str(root))
     sources = ["OSV", "NVD"] if use_nvd else ["OSV"]
     config = RunConfig(enabled_sources=sources, interactive=False)
@@ -455,6 +498,20 @@ def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
     # n'influence aucun resultat d'analyse.
     report["syft"] = (syft_section(root, report["sbom"]["components"]) if use_syft
                       else {"queried": False})
+    # Grype analyse le SBOM que l'on vient de produire. Il est ecrit dans un fichier
+    # temporaire plutot que d'attendre l'ecriture finale : run_scan reste ainsi
+    # utilisable seul, notamment par le script d'evaluation.
+    report["grype"] = {"queried": False}
+    if use_grype:
+        document = report.get("cyclonedx")
+        if document is None:
+            report["grype"] = {"queried": True, "available": grype.available(),
+                               "error": "aucun SBOM n'a ete produit par cette analyse"}
+        else:
+            with tempfile.TemporaryDirectory(prefix="agenticsbom-grype-") as dossier:
+                chemin = Path(dossier) / "sbom.cdx.json"
+                chemin.write_text(cyclonedx.dumps(document), encoding="utf-8")
+                report["grype"] = grype_section(chemin, report["vulnerabilities"])
     return report
 
 
@@ -497,6 +554,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                       help="enrichir avec NVD (lent sans cle: 5 requetes / 30 s)")
     scan.add_argument("--nvd-max", type=int, default=DEFAULT_MAX_CVES,
                       help=f"nombre maximum d'avis enrichis par NVD (defaut {DEFAULT_MAX_CVES})")
+    scan.add_argument("--grype", action="store_true",
+                      help="analyser le SBOM produit avec Grype : troisieme source et "
+                           "reference externe. Grype doit etre installe")
     scan.add_argument("--syft", action="store_true",
                       help="demander a Syft un second avis sur l'inventaire ; sans "
                            "effet sur les resultats d'analyse. Syft doit etre installe")
@@ -529,7 +589,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 2
 
     report = run_scan(root, settings, scan_id=args.scan_id,
-                      use_nvd=args.nvd, nvd_max=args.nvd_max, use_syft=args.syft)
+                      use_nvd=args.nvd, nvd_max=args.nvd_max, use_syft=args.syft,
+                      use_grype=args.grype)
 
     ensure_directories(settings)
     destination = Path(args.output) if args.output else settings.scan_dir(args.scan_id) / "scan.json"
@@ -566,6 +627,22 @@ def main(argv: Optional[list[str]] = None) -> int:
                   f"{c['n_only_syft']} seulement chez syft")
         else:
             print(f"syft              : indisponible ({section.get('error')})")
+
+    distinct = report["metrics"].get("distinct_vulnerabilities") or {}
+    if distinct.get("duplicate_records"):
+        print(f"avis distincts    : {distinct['distinct']} vulnerabilites derriere "
+              f"{distinct['reported']} avis "
+              f"({distinct['duplicate_records']} rapportes deux fois par OSV)")
+
+    section = report.get("grype") or {}
+    if section.get("queried"):
+        if section.get("comparison"):
+            c = section["comparison"]
+            print(f"grype {section.get('tool_version')} : {c['grype']} avis, "
+                  f"{c['n_only_grype']} que nous n'avons pas, "
+                  f"{c['n_only_ours']} que grype n'a pas")
+        else:
+            print(f"grype             : indisponible ({section.get('error')})")
     return 0
 
 

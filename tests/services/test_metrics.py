@@ -163,3 +163,56 @@ def test_deux_appels_donnent_le_meme_resultat():
     composants = [comp("a"), comp("b", dependency_type="TRANSITIVE")]
     avis = [vuln("CVE-1", composants[1]["purl"])]
     assert metrics.breakdown(composants, avis, {}) == metrics.breakdown(composants, avis, {})
+
+
+# ------------------------------------------- vulnérabilités distinctes
+
+def advisory(vuln_id, purl="pkg:pypi/a@1", aliases=()):
+    return {"vuln_id": vuln_id, "purl": purl, "aliases": list(aliases)}
+
+
+def test_sans_alias_chaque_avis_est_une_vulnerabilite():
+    result = metrics.distinct_vulnerabilities([advisory("GHSA-1"), advisory("GHSA-2")])
+    assert result["reported"] == 2 and result["distinct"] == 2
+    assert result["duplicate_records"] == 0
+
+
+def test_deux_avis_alias_l_un_de_l_autre_comptent_pour_un():
+    """OSV rapporte la même faille sous GHSA et sous PYSEC."""
+    result = metrics.distinct_vulnerabilities(
+        [advisory("GHSA-1", aliases=["PYSEC-1"]), advisory("PYSEC-1", aliases=["GHSA-1"])])
+    assert result["reported"] == 2 and result["distinct"] == 1
+    assert result["duplicate_records"] == 1
+
+
+def test_une_chaine_d_alias_est_regroupee_entierement():
+    result = metrics.distinct_vulnerabilities(
+        [advisory("A", aliases=["B"]), advisory("B", aliases=["C"]), advisory("C")])
+    assert result["distinct"] == 1
+
+
+def test_un_alias_declare_d_un_seul_cote_suffit():
+    """Le rapprochement n'exige pas que les deux se déclarent mutuellement."""
+    result = metrics.distinct_vulnerabilities([advisory("A", aliases=["B"]), advisory("B")])
+    assert result["distinct"] == 1
+
+
+def test_le_meme_avis_sur_deux_paquets_reste_deux_elements_de_travail():
+    """Il faudra corriger les deux paquets : les fusionner masquerait du travail."""
+    result = metrics.distinct_vulnerabilities(
+        [advisory("GHSA-1", purl="pkg:pypi/a@1"), advisory("GHSA-1", purl="pkg:pypi/b@2")])
+    assert result["distinct"] == 2
+
+
+def test_un_alias_vers_un_avis_absent_ne_cree_pas_de_vulnerabilite():
+    result = metrics.distinct_vulnerabilities([advisory("A", aliases=["Z-jamais-rapporte"])])
+    assert result["distinct"] == 1
+
+
+def test_aucun_avis_donne_zero():
+    result = metrics.distinct_vulnerabilities([])
+    assert result["reported"] == 0 and result["distinct"] == 0
+
+
+def test_la_note_dit_que_les_deux_comptages_sont_publies():
+    assert "aucun ne remplace l'autre" in metrics.distinct_vulnerabilities([])["note"]

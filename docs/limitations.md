@@ -158,7 +158,7 @@ de niveau contrat et de nettoyage de texte sont vérifiées.
 | **Stockage SQLite** (`storage/`) | Le paquet n'existe pas. Les analyses sont des fichiers dans `output/scans/`. Aucun historique, aucune comparaison entre deux analyses d'un même projet. |
 | **Worker permanent et file d'attente** | `worker/service.py` lance une analyse à la demande, en sous-processus, et **attend sa fin** : l'interface est bloquée pendant l'analyse. Ni file d'attente, ni suivi d'avancement, ni reprise après interruption. |
 | **Sous-graphe A3 en boucle** | L'affinage itératif de l'atteignabilité est conçu (`docs/step7`) et non implémenté. Le graphe, ses routeurs, ses interruptions et ses points de reprise le sont. |
-| **Connecteurs GHSA, Grype, EPSS, KEV** | Non implémentés. Ce sont eux qui empêchent un scan d'atteindre `COMPLETED`. Syft, lui, est intégré depuis le 2026-12-11. |
+| **Connecteurs GHSA, EPSS, KEV** | Non implémentés. Ce sont eux qui empêchent désormais un scan d'atteindre `COMPLETED`. Syft et Grype sont intégrés depuis le 2026-12-11. |
 | **Empreinte SHA-256 affichée** | Le rapport PDF est déterministe et son empreinte est vérifiable à la main, mais l'interface ne l'affiche pas. |
 | **Pages avancées du tableau de bord** | Comparaison de deux analyses, page d'évaluation, réglages : conçues (`docs/step8`), non implémentées. |
 
@@ -181,6 +181,49 @@ pas arbitré.
 
 Le processus fils reçoit un **environnement épuré** : il ne voit aucune clé d'API. En
 revanche il n'est **pas isolé du réseau** — sous Windows cela demanderait un conteneur.
+
+## 8 ter. Grype : troisième source et référence externe
+
+Grype est intégré (`--grype`), **désactivé par défaut**. Il analyse le SBOM CycloneDX
+**que le projet vient de produire**, et non le dossier du projet : les deux analyses
+portent ainsi sur exactement les mêmes composants, et un écart de résultats ne peut pas
+venir d'un écart d'inventaire.
+
+Sur `corpus_locked/webapp` (Grype 0.122.1) :
+
+| | Avis |
+|---|---:|
+| Rapportés par le projet (OSV) | 87 |
+| Vulnérabilités distinctes derrière ces 87 | **46** |
+| Rapportés par Grype | 50 |
+| Que Grype voit et pas nous | **1** |
+| Que nous voyons et pas Grype | **1** |
+
+**Aucun avis n'est supprimé d'aucun côté.** Le rapprochement se fait sur les
+identifiants et leurs alias, jamais sur le nom du paquet : deux avis sur le même paquet
+ne sont pas le même avis.
+
+Limite importante : **ce n'est pas une mesure de précision ni de rappel.** Grype n'est
+pas une vérité terrain ; c'est un second outil, qui interroge en partie les mêmes bases.
+Un avis vu par les deux n'a pas été établi deux fois.
+
+## 8 quater. Le comptage des avis contenait 45 % de doublons
+
+Découvert en branchant Grype. OSV rapporte une même faille sous `GHSA-…` **et** sous
+`PYSEC-…`, chacune se déclarant alias de l'autre. Compter les avis revient donc à
+compter certaines failles deux fois.
+
+| Corpus | Avis rapportés | Vulnérabilités distinctes | Doublons |
+|---|---:|---:|---:|
+| Référence | 609 | **333** | 276 (45 %) |
+| Verrouillé | 679 | **368** | 311 (46 %) |
+
+Les deux comptages sont publiés, **aucun n'est corrigé en silence**. Le chiffre de 609
+reste exact pour ce qu'il mesure : des enregistrements d'avis. Il ne doit simplement pas
+être lu comme 609 failles.
+
+**Le taux de dépriorisation n'est pas affecté** : c'est un rapport entre deux comptages
+de même nature, et les doublons figurent des deux côtés.
 
 ## 9. Ce qui est implémenté mais vérifié de façon incomplète
 

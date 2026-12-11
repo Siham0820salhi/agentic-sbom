@@ -160,5 +160,18 @@ consignés ici, avec leur preuve.
 | 2026-12-11 | **Rang 1 — 0 dépendance transitive analysée** | Second corpus `evaluation/corpus_locked`, décrit par `uv.lock`, avec graphe réel jusqu'à la profondeur 4. Le corpus de référence et ses chiffres publiés sont inchangés. | `evaluation/results_locked/RESULTS.md` ; `services/metrics.py` et ses 20 tests. Résultat : l'atteignabilité dépriorise les directes à 78 % et les transitives à 49 % |
 | 2026-12-11 | **Rang 2 — Syft non intégré** | `tools/runner.py` (porte d'exécution d'outils externes, prévue par l'architecture depuis l'étape 10) et `tools/syft.py` ; option `--syft`, désactivée par défaut | `tests/tools/test_runner.py` (50 tests), `tests/tools/test_syft.py` (24 tests), 2 tests `live` contre Syft 1.57.2, scan réel `output/scans/syft-essai/` : **18 composants sur 18 confirmés** |
 
-Restent ouverts : **Grype** (rang 3), **validation CycloneDX** (rang 4) et
-**l'anomalie §3.1** (rang 5), qui sera mesurée avant d'être corrigée.
+| 2026-12-11 | **Rang 3 — Grype non intégré** | `tools/grype.py` ; option `--grype`, désactivée par défaut. Grype analyse le SBOM produit par le projet, pas le dossier, de sorte que les deux analyses portent sur les mêmes composants | `tests/tools/test_grype.py` (25 tests + 1 `live`), scan réel `output/scans/trois-sources/` : 87 avis chez nous, 50 chez Grype, **1 de chaque côté seulement** |
+| 2026-12-11 | **Rang 5 — anomalie §3.1** | **Confirmée par la mesure**, puis corrigée. `a2_query_source` ne lisait pas son `payload` : avec `--nvd`, OSV était interrogée deux fois | `tests/orchestration/test_source_fanout.py` : 3 tests exécutant le graphe complet, écrits **avant** le correctif et rouges à ce moment-là |
+
+### Découvert en traitant le rang 3
+
+Brancher Grype a mis au jour un défaut de comptage que personne n'avait vu : **45 % des
+609 avis du corpus de référence sont la même faille rapportée deux fois**, une fois sous
+`GHSA-…` et une fois sous `PYSEC-…`. Il y a **333 vulnérabilités distinctes** derrière
+les 609 avis.
+
+Les deux comptages sont désormais publiés. Le chiffre de 609 n'est pas corrigé : il
+reste exact pour ce qu'il mesure, des enregistrements d'avis. Le taux de dépriorisation
+de 80 % n'est pas affecté, les doublons figurant des deux côtés du rapport.
+
+Reste ouvert : **validation CycloneDX contre le schéma officiel** (rang 4).

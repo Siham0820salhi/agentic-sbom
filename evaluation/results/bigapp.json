@@ -52477,7 +52477,13 @@
         "max_depth": null
       }
     },
-    "dependency_graph_observed": false
+    "dependency_graph_observed": false,
+    "distinct_vulnerabilities": {
+      "reported": 352,
+      "distinct": 194,
+      "duplicate_records": 158,
+      "note": "Un avis rapporté sous deux espaces de noms (GHSA et PYSEC par exemple) décrit une seule vulnérabilité. Les deux comptages sont publiés : aucun ne remplace l'autre."
+    }
   },
   "errors": [],
   "counters": {

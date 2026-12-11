@@ -36,6 +36,18 @@ This is the question the project asks. A project described by a `requirements.tx
 - **Direct**: 609 alerts, 123 still to look at, deprioritised 80 %.
 - **Transitive**: 0 alerts, 0 still to look at, deprioritised n/a.
 
+## Advisory records against distinct vulnerabilities
+
+| Project | Advisory records | Distinct vulnerabilities | Duplicates |
+|---|---:|---:|---:|
+| bigapp | 352 | 194 | 158 |
+| cleanproj | 4 | 2 | 2 |
+| dataproc | 176 | 96 | 80 |
+| webapp | 77 | 41 | 36 |
+| **total** | **609** | **333** | **276** |
+
+- 45 % of the advisory records describe a vulnerability already reported under another namespace. The figure is published, not corrected away: both counts answer different questions.
+
 ## Risk priority after the rules
 
 | Project | CRITICAL | HIGH | MEDIUM | LOW | UNKNOWN |
