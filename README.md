@@ -262,6 +262,9 @@ faux, ce qui permettra d'exécuter le graphe entier sans réseau, sans LLM et sa
 | [docs/step10_project_structure.md](docs/step10_project_structure.md) | arborescence, couches, ADR 001 à 012 |
 | [docs/step11_backlog.md](docs/step11_backlog.md) | les 100 tâches, dépendances, priorités |
 | [docs/audit_v1_to_v2.md](docs/audit_v1_to_v2.md) | ce que la consolidation des contrats a corrigé |
+| [docs/guide_technique.md](docs/guide_technique.md) | **comprendre le code fichier par fichier** : rôle, règles encodées, où modifier quoi |
+| [docs/architecture.md](docs/architecture.md) | synthèse de l'architecture réellement implémentée, ADR |
+| [docs/threat_model.md](docs/threat_model.md) | modèle de menace STRIDE, menaces acceptées |
 | [docs/prompt_maitre.md](docs/prompt_maitre.md) | contexte complet du projet, pour reprendre le travail |
 
 Restent à écrire : `architecture.md`, `threat_model.md`, `limitations.md` et le dossier
