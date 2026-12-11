@@ -31,7 +31,7 @@ from agenticsbom.schemas import (
     A2Reconciliation, A5Section, AnalysisTarget, FactSheet, ReachabilityStatus,
     ReportFact, SourceAvailability, SourceRecord, VulnerabilityResult,
 )
-from agenticsbom.reporting import cyclonedx, html_report
+from agenticsbom.reporting import cyclonedx, html_report, pdf_report
 from agenticsbom.security.paths import PathNotAllowed, check_shape, resolve_under_roots
 from agenticsbom.services import cvss as cvss_service
 from agenticsbom.services import reachability, remediation, sbom_builder
@@ -425,11 +425,35 @@ def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
     return report
 
 
+def rerender(scan_json: Path) -> dict[str, Path]:
+    """Régénère les rapports à partir d'un `scan.json` déjà écrit.
+
+    Utile pour deux cas : un scan produit avant l'arrivée du PDF, et la demande de
+    rapport depuis le tableau de bord — qui n'a pas le droit de produire le document
+    lui-même, la couche `reporting` ne lui étant pas accessible.
+
+    Le scan n'est **pas** rejoué : les chiffres restent exactement ceux du scan d'origine.
+    """
+    report = json.loads(scan_json.read_text(encoding="utf-8"))
+    produced = {
+        "html": scan_json.with_name("rapport.html"),
+        "pdf": pdf_report.render(report, scan_json.with_name("rapport.pdf")),
+    }
+    produced["html"].write_text(html_report.render(report), encoding="utf-8")
+    return produced
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="agenticsbom",
         description="Analyse a Python project: SBOM, vulnerabilities, reachability.")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    render = sub.add_parser(
+        "report", help="regenerate the HTML and PDF reports from an existing scan.json")
+    render.add_argument("--scan-json", required=True,
+                        help="path of the scan.json to re-render")
+
     scan = sub.add_parser("scan", help="scan a project directory")
     scan.add_argument("--path", required=True, help="directory of the project to analyse")
     scan.add_argument("--output", help="where to write the JSON result")
@@ -443,6 +467,20 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     args = parser.parse_args(argv)
     settings = load_settings()
+
+    if args.command == "report":
+        source = Path(args.scan_json)
+        if not source.is_file():
+            print(f"not a file: {source}", file=sys.stderr)
+            return 2
+        try:
+            produced = rerender(source)
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"rapport impossible : {exc}", file=sys.stderr)
+            return 2
+        for label, path in produced.items():
+            print(f"rapport {label.upper():<5}: {path}")
+        return 0
 
     try:
         root = (check_shape(args.path) if args.allow_any_path
@@ -468,6 +506,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         sbom_path.write_text(cyclonedx.dumps(document), encoding="utf-8")
     html_path = destination.with_name("rapport.html")
     html_path.write_text(html_report.render(report), encoding="utf-8")
+    pdf_path = pdf_report.render(report, destination.with_name("rapport.pdf"))
 
     metrics = report["metrics"]
     print(f"status            : {report['status']}")
@@ -481,6 +520,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if document is not None:
         print(f"CycloneDX SBOM    : {sbom_path}")
     print(f"rapport HTML      : {html_path}")
+    print(f"rapport PDF       : {pdf_path}")
     return 0
 
 
