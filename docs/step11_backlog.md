@@ -101,7 +101,7 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
-| E1-01 | tools/http.py : délais, retries avec backoff, 429 et Retry-After, taille maximale, pas de redirection hors hôte | E0-03 | M | P0 | tests avec transport simulé pour chaque cas |
+| E1-01 | tools/http.py : délais, retries avec backoff, 429 et Retry-After, taille maximale, pas de redirection hors hôte | E0-03 | M | P0 | **fait** : tools/http.py, 31 tests sur transport simulé (429 et Retry-After, backoff, taille max, redirection hors hôte refusée, mode hors ligne) |
 | E1-02 | tools/ratelimit.py (limiteur global par API) et tools/cache.py (cache disque) | E1-01 | M | P0 | limite respectée sous concurrence ; le cache rejoue sans réseau |
 | E1-03 | tools/runner.py : liste blanche d'exécutables, environnement épuré, délai, sortie bornée | E0-03, E0-04 | M | P1 | tests avec faux exécutables |
 | E1-04 | tools/llm/ : client, chaîne de repli, budget, cache, validation JSON | E0-02, E1-01, E1-02 | L | P2 | faux fournisseur ; JSON invalide : 2 réessais puis repli |
@@ -111,14 +111,14 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
-| E2-01 | lockfiles : requirements.txt (versions épinglées) | E0-05 | S | P0 | versions exactes et inconnues distinguées |
-| E2-02 | lockfiles : uv.lock avec arêtes | E0-05 | M | P0 | graphe transitif correct sur un verrou réel |
-| E2-03 | lockfiles : poetry.lock | E0-05 | M | P1 | idem |
+| E2-01 | lockfiles : requirements.txt (versions épinglées) | E0-05 | S | P0 | **fait** : requirements.txt, versions épinglées distinguées des contraintes |
+| E2-02 | lockfiles : uv.lock avec arêtes | E0-05 | M | P0 | **fait** : uv.lock avec arêtes et profondeurs, vérifié sur un verrou réel |
+| E2-03 | lockfiles : poetry.lock | E0-05 | M | P1 | **fait** : poetry.lock (la distinction direct/transitif reste inconnue sans pyproject) |
 | E2-04 | lockfiles : Pipfile.lock | E0-05 | S | P2 | idem |
-| E2-05 | mode manifeste seul (pyproject) : versions inconnues conservées | E0-05 | M | P0 | aucune dépendance transitive inventée |
-| E2-06 | construction du graphe et rapport de qualité : SBOMResult | E2-01, E2-02, E2-05 | M | P0 | COMPLETE, PARTIAL, INSUFFICIENT_DATA justifiés ; compteurs cohérents |
+| E2-05 | mode manifeste seul (pyproject) : versions inconnues conservées | E0-05 | M | P0 | **fait** : pyproject.toml, aucune dépendance transitive inventée |
+| E2-06 | construction du graphe et rapport de qualité : SBOMResult | E2-01, E2-02, E2-05 | M | P0 | **fait** : SBOMResult complet, qualité calculée (COMPLETE exige preuve) |
 | E2-07 | export CycloneDX (bibliothèque ou JSON manuel, à décider) et validation de schéma | E2-06 | M | P0 | fichier valide selon le schéma officiel |
-| E2-08 | sélection déterministe des fichiers (A1Choice, rangs) et nœud a1_sbom | E2-06, E0-02 | M | P0 | un choix reproductible ; arbitrage LLM facultatif |
+| E2-08 | sélection déterministe des fichiers (A1Choice, rangs) et nœud a1_sbom | E2-06, E0-02 | M | P0 | **partiel** : sélection déterministe du meilleur fichier (best_file) ; les objets A1Choice ne sont pas construits |
 | E2-09 | adaptateur Syft (repli sans verrou) | E1-03, E2-06 | M | P2 | sortie validée par Pydantic |
 | E2-10 | verrous npm | E2-06 | L | P3 | graphe npm correct |
 | E2-11 | arbitrage LLM de l'agent 1 | E1-04, E2-08 | S | P3 | choix limité aux rangs optimaux |
@@ -127,14 +127,14 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
-| E3-01 | osv.py : querybatch, détail, analyse vers les contrats (plages à événements, alias, vecteurs de sévérité) | E1-01, E1-02, E1-05 | L | P0 | tests sur réponses réelles enregistrées ; un test live exécuté par l'auteur |
-| E3-02 | scores CVSS calculés depuis les vecteurs (v3.x ; v4 à vérifier) | E3-01 | S | P0 | scores identiques à des valeurs de référence connues |
-| E3-03 | services/vulnerability_verifier.py : normalisation, dédoublonnage, provenance, version_check | E3-01, E3-02 | L | P0 | origines amont conservées ; contradictions signalées ; jamais de score de confiance par comptage |
+| E3-01 | osv.py : querybatch, détail, analyse vers les contrats (plages à événements, alias, vecteurs de sévérité) | E1-01, E1-02, E1-05 | L | P0 | **fait** : osv.py, querybatch paginé + détail, 257 avis réels traités ; fixtures enregistrées non versionnées (D7 ouverte) |
+| E3-02 | scores CVSS calculés depuis les vecteurs (v3.x ; v4 à vérifier) | E3-01 | S | P0 | **fait** : services/cvss.py, v3.0 et v3.1 depuis le vecteur, 5 références publiées ; **v4.0 renvoie None** |
+| E3-03 | services/vulnerability_verifier.py : normalisation, dédoublonnage, provenance, version_check | E3-01, E3-02 | L | P0 | **partiel** : normalisation, alias et version_check dans osv.parse ; pas de dédoublonnage multi-sources (une seule source) |
 | E3-04 | nvd.py : recherche par CVE, limiteur, statut des correspondances CPE | E1-02, E3-03 | L | P1 | 429 géré ; CPE incertain marqué à vérifier |
 | E3-05 | ghsa.py | E1-02, E3-03 | M | P2 | provenance conservée |
 | E3-06 | grype.py : lecture de la sortie JSON | E1-03 | M | P1 | utilisable comme référence de l'évaluation |
 | E3-07 | epss.py et kev.py | E1-02 | M | P1 | donnée absente distincte de « non listée » |
-| E3-08 | nœud a2 : fan-out en deux étapes, disponibilité des sources, couverture partielle | E3-03, E0-02 | L | P0 | une source en échec n'arrête pas les autres |
+| E3-08 | nœud a2 : fan-out en deux étapes, disponibilité des sources, couverture partielle | E3-03, E0-02 | L | P0 | **fait** : nœud a2 avec fan-out et disponibilité par source ; enrichissements marqués SKIPPED |
 | E3-09 | réconciliation LLM des divergences | E1-04, E3-08 | S | P2 | identifiants vérifiés contre l'entrée |
 | E3-10 | tests de dégradation : source en échec, 429, zéro vulnérabilité conclusive ou non | E3-08 | M | P0 | les cas du §3 de l'étape 8 sont couverts |
 
@@ -142,11 +142,11 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
-| E4-01 | python_imports.py : extraction AST des imports (alias, relatifs, conditionnels) | E0-05 | M | P0 | corpus de cas d'import |
-| E4-02 | correspondance nom de paquet et nom d'import : table d'alias et normalisation | E4-01 | M | P0 | PyYAML donne yaml, Pillow donne PIL ; sinon UNKNOWN |
-| E4-03 | chemins de dépendance et scope à partir du graphe A1 | E2-06 | M | P0 | chemins corrects sur graphes de test |
-| E4-04 | services/reachability_validator.py et constructeur de findings au niveau paquet | E4-01, E4-02, E4-03, E0-01, E11-02 | L | P0 | règles de preuve des contrats respectées ; vérité terrain gelée avant exécution |
-| E4-05 | nœud a3 : enveloppe Send par vulnérabilité, isolement des erreurs | E4-04, E0-02 | M | P0 | une erreur donne un UNKNOWN avec limite, sans arrêter les autres |
+| E4-01 | python_imports.py : extraction AST des imports (alias, relatifs, conditionnels) | E0-05 | M | P0 | **fait** : python_imports.py, AST, imports relatifs exclus, .venv ignoré |
+| E4-02 | correspondance nom de paquet et nom d'import : table d'alias et normalisation | E4-01 | M | P0 | **fait** : services/names.py, table d'alias + convention **marquée comme telle** |
+| E4-03 | chemins de dépendance et scope à partir du graphe A1 | E2-06 | M | P0 | **fait** : chemins de dépendance depuis le graphe A1 |
+| E4-04 | services/reachability_validator.py et constructeur de findings au niveau paquet | E4-01, E4-02, E4-03, E0-01, E11-02 | L | P0 | **fait** : services/reachability.py, 4 statuts ; **REACHABLE jamais produit** au niveau paquet |
+| E4-05 | nœud a3 : enveloppe Send par vulnérabilité, isolement des erreurs | E4-04, E0-02 | M | P0 | **fait** : nœud a3 enveloppé, une analyse qui plante donne UNKNOWN sans arrêter les autres |
 | E4-06 | lecture facultative des métadonnées de site-packages sans exécution | E4-02 | M | P2 | aucun code du projet analysé n'est exécuté |
 | E4-07 | niveau fonction : symboles déclarés, existence par AST, recherche d'appels | E4-04 | XL | P2 | symbole validé seulement avec les deux vérifications techniques |
 | E4-08 | boucle LLM de symboles (sous-graphe, 3 essais) | E4-07, E1-04 | L | P3 | hypothèses rejetées conservées avec leur raison |
@@ -155,11 +155,11 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
-| E5-01 | services/risk_engine.py : règles ordinales, registre de descriptions françaises | E0-01 | L | P0 | chaque règle testée ; NOT_DEMONSTRATED jamais à poids nul |
-| E5-02 | constructeur d'options : versions corrigées, contraintes, type de mise à jour, correctif vérifié | E3-03, E2-06 | L | P0 | options vérifiées par version_matcher |
-| E5-03 | constructeur de commandes et tests recommandés | E5-02 | S | P0 | toute commande passe la liste blanche |
-| E5-04 | services/remediation_validator.py | E5-02 | M | P0 | incohérences de versions rejetées |
-| E5-05 | nœud a4 et consolidation par paquet | E5-01, E5-03, E5-04, E4-05 | M | P0 | quick wins calculés |
+| E5-01 | services/risk_engine.py : règles ordinales, registre de descriptions françaises | E0-01 | L | P0 | **fait** : 8 règles ordinales, chaque item porte sa règle et ses entrées |
+| E5-02 | constructeur d'options : versions corrigées, contraintes, type de mise à jour, correctif vérifié | E3-03, E2-06 | L | P0 | **fait** : plus petite version corrigée confirmée par version_matcher |
+| E5-03 | constructeur de commandes et tests recommandés | E5-02 | S | P0 | **fait** : commandes proposées, liste blanche vérifiée par le contrat |
+| E5-04 | services/remediation_validator.py | E5-02 | M | P0 | **partiel** : cohérences vérifiées par le contrat RemediationItem ; pas de module de validation séparé |
+| E5-05 | nœud a4 et consolidation par paquet | E5-01, E5-03, E5-04, E4-05 | M | P0 | **fait** : nœud a4 et quick wins |
 | E5-06 | choix LLM d'une option | E1-04, E5-05 | S | P3 | choix limité aux options du code |
 | E5-07 | analyse de sensibilité des règles | E5-01 | M | P3 | effet des changements documenté |
 
@@ -172,7 +172,7 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 | E6-03 | orchestration/graph.py : nœuds, Send, max_concurrency, plafonds, avec nœuds factices d'abord | E6-02, E0-02 | L | P0 | **fait le 2026-12-11** : 31 tests. Le graphe s'exécute de bout en bout avec `tests/fake_nodes.py` (23 exécutions de nœuds, statut `COMPLETED`). `langgraph==1.3.2` et `langgraph-checkpoint-sqlite==3.2.0` fixés dans `pyproject.toml` et vérifiés par un test. Contrainte découverte au câblage : un nœud atteint par `Send` ne reçoit que sa charge utile, les planificateurs construisent donc des tâches autonomes |
 | E6-04 | orchestration/serde.py : allow-list générée et test d'avertissement | E6-01 | S | P0 | **fait le 2026-12-11** : 23 tests. Allow-list générée (71 types : 54 de `schemas`, 17 de `runtime.contracts`). Deux tests encadrent la preuve : le sérialiseur par défaut **émet** bien des avertissements « unregistered type », le nôtre n'en émet **aucun**. Découverte mesurée : en mode strict sans allow-list, un contrat revient en `dict` silencieusement, ce qui est pire qu'une erreur |
 | E6-05 | enveloppe safe_node, NodeError, calcul du statut final | E6-03 | M | P0 | **fait le 2026-12-11** : 39 tests. Règle `COMPLETED_PARTIAL` testée sur ses quatre motifs (source en échec, SBOM non COMPLETE, erreur de nœud, `UNKNOWN` dû à une erreur) et sur leur cumul. Preuve dans le vrai graphe : une analyse sur trois plante, les deux autres finissent, la plantée devient `UNKNOWN` avec sa limite, le rapport est produit |
-| E6-06 | test d'intégration du graphe complet avec outils et LLM factices (llm_mode=off) | E6-03, E6-05 | L | P0 | tous les états du §4 de l'étape 8 atteignables |
+| E6-06 | test d'intégration du graphe complet avec outils et LLM factices (llm_mode=off) | E6-03, E6-05 | L | P0 | **fait le 2026-12-11** : 23 tests. Une table `STATUS_COVERAGE` associe chaque `RunStatus` à son scénario, et un test échoue si un statut n'y figure pas. Couverts : QUEUED, RUNNING (observé en flux), WAITING_HUMAN (`interrupt()` réel, reprise par `Command(resume=...)`), COMPLETED, COMPLETED_PARTIAL, STOPPED_INSUFFICIENT_DATA, FAILED, CANCELLED. Vérifié aussi : aucun appel LLM en `llm_mode=off`, repli sur gabarit quand la réponse est inutilisable, rejeu sans doublon, aucun secret dans l'état, aucune écriture hors du checkpoint, aucun avertissement journalisé |
 | E6-07 | checkpointer, human_review, reprise après redémarrage | E6-03, E7-05 | L | P2 | reprise avec nouvelle connexion ; corps du nœud idempotent |
 | E6-08 | stop_after et modes de RunConfig | E6-03 | S | P1 | arrêt propre après A1, A2, A3 ou A4 |
 
@@ -180,8 +180,8 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
-| E7-01 | écriture provisoire des résultats en JSON par scan (avant SQLite) | E6-06 | S | P0 | fichiers revalidables par les contrats |
-| E7-02 | cli.py : commande scan et ses options, avec câblage de la Toolbox réelle | E7-01, E2-08, E3-08, E5-05 | M | P0 | scan d'un projet de bout en bout depuis PowerShell |
+| E7-01 | écriture provisoire des résultats en JSON par scan (avant SQLite) | E6-06 | S | P0 | **fait** : export JSON par scan, revalidable par les contrats |
+| E7-02 | cli.py : commande scan et ses options, avec câblage de la Toolbox réelle | E7-01, E2-08, E3-08, E5-05 | M | P0 | **fait** : `agenticsbom scan`, point d'entrée déclaré, exécuté sur 3 projets |
 | E7-03 | storage : modèles, WAL, délai de verrou, schema_version | E0-01 | L | P1 | lecture concurrente sans erreur de verrou |
 | E7-04 | storage : repositories (écriture) et queries (lecture, revalidation, état incompatible) | E7-03 | L | P1 | un scan à schéma périmé donne l'état incompatible, sans plantage |
 | E7-05 | worker : run, resume, battement de cœur, ScanService (Windows) | E7-04, E6-03 | L | P1 | scan lancé et suivi sans bloquer l'interface |
@@ -231,11 +231,11 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
-| E11-01 | corpus de projets de test avec verrous réels | E2-02 | L | P0 | 6 à 8 projets couvrant les cas de l'évaluation |
+| E11-01 | corpus de projets de test avec verrous réels | E2-02 | L | P0 | **partiel** : 3 projets construits pour l'exercice, pas 6 à 8 projets réels |
 | E11-02 | vérité terrain : détection vérifiée sur sources officielles, atteignabilité par construction, gelée avant E4-04 | E11-01 | M | P0 | fichier versionné, écrit avant l'exécution du pipeline |
-| E11-03 | exécuteur d'évaluation et métriques : alertes avant et après, rappel sur les composants utilisés, part d'UNKNOWN, temps, appels | E6-06, E11-02 | L | P0 | métriques recalculables à la main sur un cas |
+| E11-03 | exécuteur d'évaluation et métriques : alertes avant et après, rappel sur les composants utilisés, part d'UNKNOWN, temps, appels | E6-06, E11-02 | L | P0 | **fait** : evaluation/run_evaluation.py, tableaux A contre B |
 | E11-04 | référence : Grype seul sur le corpus | E3-06, E11-01 | M | P1 | résultats comparables au pipeline |
-| E11-05 | exécution complète du vrai pipeline sur le corpus, tableaux, figures, analyse des échecs | E11-03, E7-02 | M | P0 | résultats honnêtes, limites écrites |
+| E11-05 | exécution complète du vrai pipeline sur le corpus, tableaux, figures, analyse des échecs | E11-03, E7-02 | M | P0 | **fait** : exécution complète sur le corpus, evaluation/results/RESULTS.md |
 | E11-06 | tests d'injection de prompt avec un vrai LLM | E1-04 | M | P2 | résultats consignés, y compris les échecs |
 
 ### E12 · Documentation et livraison  *(conception : étapes 10, 14)*
@@ -243,7 +243,7 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
 | E12-01 | README complet | – | M | P0 | installation et lancement depuis zéro |
-| E12-02 | architecture.md, threat_model.md, limitations.md | – | M | P0 | relus contre le code réel |
+| E12-02 | architecture.md, threat_model.md, limitations.md | – | M | P0 | **partiel** : docs/limitations.md écrit ; architecture.md et threat_model.md restent à faire |
 | E12-03 | registre des décisions d'architecture (ADR 001 à 012) | – | S | P1 | chaque ADR a un statut |
 | E12-04 | FEATURES.md tenu à jour en continu | – | S | P0 | chaque ligne TESTED a son test |
 | E12-05 | rapport académique | E11-05 | XL | P0 | structure du sujet respectée ; limites assumées |

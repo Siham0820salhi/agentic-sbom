@@ -12,6 +12,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Mapping
 
+from langgraph.types import interrupt
+
+from agenticsbom.orchestration.errors import finalize_update
 from agenticsbom.orchestration.routing import REQUIRED_SECTIONS, Node
 from agenticsbom.orchestration.state import item_key
 from agenticsbom.runtime.contracts import (
@@ -43,12 +46,18 @@ class FakeNodes:
         failing_sources: tuple[str, ...] = (),
         review_items: int = 0,
         narration_attempts_needed: int = 1,
+        interrupt_on_review: bool = False,
+        crash_in: str = "",
+        toolbox=None,
     ):
         self.vulnerability_count = vulnerabilities
         self.sbom_status = sbom_status
         self.failing_sources = set(failing_sources)
         self.review_items = review_items
         self.narration_attempts_needed = narration_attempts_needed
+        self.interrupt_on_review = interrupt_on_review
+        self.crash_in = crash_in
+        self.toolbox = toolbox
         self.calls: list[str] = []
         self.payloads: dict[str, list[Mapping[str, Any]]] = {}
 
@@ -56,6 +65,8 @@ class FakeNodes:
     def _record(self, name: str, payload: Any = None) -> None:
         self.calls.append(name)
         self.payloads.setdefault(name, []).append(payload if isinstance(payload, Mapping) else {})
+        if name == self.crash_in:
+            raise RuntimeError(f"fake node: {name} was asked to fail")
 
     def count(self, name: str) -> int:
         return self.calls.count(name)
@@ -87,7 +98,8 @@ class FakeNodes:
             files=[InventoryFile(path="uv.lock", status="PARSED", ecosystem="pypi")],
             n_files_scanned=12,
         )
-        return {"inventory": inventory, "a1_choices": [], "counters": {"files_seen": 12}}
+        return {"inventory": inventory, "a1_choices": [], "run_status": RunStatus.RUNNING,
+                "counters": {"files_seen": 12}}
 
     def a1_choose(self, state):
         self._record(Node.A1_CHOOSE)
@@ -190,8 +202,14 @@ class FakeNodes:
         return {}
 
     def human_review(self, state):
+        """Everything is computed BEFORE interrupt(): after a resume the node body runs
+        again from the start, so anything done before must be repeatable."""
         self._record(Node.HUMAN_REVIEW)
-        return {"human_decisions": {"x-0": "ACKNOWLEDGED"}}
+        queue = state.get("review_queue") or []
+        if self.interrupt_on_review:
+            answers = interrupt({"items": [item.item_id for item in queue]})
+            return {"human_decisions": dict(answers or {})}
+        return {"human_decisions": {item.item_id: "ACKNOWLEDGED" for item in queue}}
 
     # ---------------------------------------------------------------- agent 5
     def a5_facts(self, state):
@@ -214,6 +232,11 @@ class FakeNodes:
         self._record(Node.A5_NARRATE)
         attempt = self.count(Node.A5_NARRATE)
         update: dict[str, Any] = {"counters": {"a5_narrate_attempts": 1}}
+        if self.toolbox is not None and getattr(state.get("run_config"), "uses_llm", False):
+            answer = self.toolbox.llm.complete_json("a5_report_narrator", {})
+            update["counters"]["llm_calls"] = 1
+            if not answer.usable:  # deterministic fallback: the normal path
+                update["counters"]["llm_fallbacks"] = 1
         if attempt >= self.narration_attempts_needed:
             update["sections"] = {
                 name: A5Section(section_id=name, text_fr="Texte de gabarit.",
@@ -232,15 +255,10 @@ class FakeNodes:
 
     # --------------------------------------------------------------- the end
     def finalize(self, state):
+        """Uses the real rule of task E6-05, not a fake one: the integration test must
+        exercise the production decision, not a copy of it."""
         self._record(Node.FINALIZE)
-        sbom_status = getattr(getattr(state.get("sbom"), "quality", None), "status", None)
-        if sbom_status is not None and sbom_status.value == "INSUFFICIENT_DATA":
-            return {"run_status": RunStatus.STOPPED_INSUFFICIENT_DATA}
-        failed = [a for a in (state.get("availability") or {}).values()
-                  if a.status.value != "OK"]
-        if failed or (state.get("errors") or []):
-            return {"run_status": RunStatus.COMPLETED_PARTIAL}
-        return {"run_status": RunStatus.COMPLETED}
+        return finalize_update(state)
 
     # ------------------------------------------------------------------ build
     def mapping(self) -> dict[str, Any]:

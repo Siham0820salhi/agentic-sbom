@@ -18,27 +18,57 @@ mesurer expérimentalement ; elles ne sont pas démontrées à ce jour.
 
 ---
 
-## État du projet
+## Ce que le projet fait aujourd'hui
 
-Ce dépôt est un projet en cours de construction. L'état exact de chaque fonctionnalité
-est tenu à jour dans **[FEATURES.md](FEATURES.md)**, avec sa preuve et ses limites.
+**Le pipeline fonctionne de bout en bout sur un vrai projet Python**, avec de vraies
+données OSV, sans aucun appel à un modèle de langage :
 
-| Ce qui existe et est testé | Ce qui n'existe pas encore |
+```powershell
+agenticsbom scan --path C:\cheminers\le\projet --allow-any-path
+```
+
+```
+status            : COMPLETED_PARTIAL
+components        : 6 (6 direct, 0 transitive)
+alerts by presence: 77
+after reachability: 10
+reachability      : {'REACHABLE': 0, 'NOT_DEMONSTRATED': 67, 'UNKNOWN': 0, 'POTENTIALLY_USED': 10}
+priority          : {'CRITICAL': 1, 'HIGH': 3, 'MEDIUM': 1, 'LOW': 45, 'UNKNOWN': 27}
+```
+
+Les cinq agents sont orchestrés par un graphe LangGraph : A1 lit les dépendances et
+construit le SBOM, A2 interroge OSV et vérifie les versions avec PEP 440, A3 analyse les
+imports du code par AST, A4 construit les options de correction et applique les règles de
+priorité, A5 produit les faits et l'export JSON.
+
+### Résultat de l'évaluation
+
+Sur un corpus de 3 projets, **257 alertes par présence de paquet** deviennent
+**36 alertes à examiner** une fois l'atteignabilité prise en compte, soit **86 % de
+dépriorisation**. Le projet témoin, dont l'unique dépendance est utilisée, donne **0 %** :
+la méthode ne réduit pas aveuglément.
+
+Tableaux complets : [`evaluation/results/RESULTS.md`](evaluation/results/RESULTS.md).
+Reproduire : `python evaluation/run_evaluation.py`.
+
+**Déprioriser n'est pas écarter.** Une alerte `NOT_DEMONSTRATED` reste dans le rapport ;
+elle est classée plus bas parce qu'aucun chemin d'usage n'a été démontré dans le périmètre
+examiné. Les `UNKNOWN` comptent toujours du côté du travail à faire.
+
+### Ce qui n'existe pas
+
+| Fait et testé | Non implémenté |
 |---|---|
-| Les contrats Pydantic des 5 agents (`schemas.py`) | Les 5 agents eux-mêmes (le graphe tourne, mais avec des nœuds factices) |
-| Les contrats d'exécution et les 7 ports (`runtime/`) | Les connecteurs OSV, NVD, GHSA, EPSS, KEV |
-| La configuration et les secrets (`config.py`) | Le stockage, le worker, la ligne de commande |
-| Les portes de sécurité (`security/`) | Le dashboard Streamlit et le rapport PDF |
-| La comparaison de versions PEP 440 et les plages OSV | L'évaluation expérimentale |
-| Le graphe LangGraph, exécutable **avec des nœuds factices** | — |
-| Le test d'architecture des couches | — |
+| Contrats Pydantic des 5 agents, graphe LangGraph, ports et `Toolbox` | Dashboard Streamlit, rapport PDF, stockage SQLite, worker |
+| Source OSV, score CVSS v3.x, PEP 440 | NVD, GHSA, Grype, EPSS, KEV, CVSS 4.0 |
+| Atteignabilité au **niveau paquet** | Niveau fonction : `REACHABLE` n'est jamais produit |
+| Mode déterministe complet | Appels LLM (les 5 prompts existent, aucun n'est exécuté) |
+| Portes de sécurité, configuration, masquage des secrets | npm, Debian, Docker, export CycloneDX |
 
-**Aucun scan n'est possible aujourd'hui.** `scripts\run_scan.ps1` et
-`scripts\run_dashboard.ps1` existent, le disent clairement et indiquent les tâches
-manquantes. Le plan de travail complet est dans
-**[docs/step11_backlog.md](docs/step11_backlog.md)** : 100 tâches, dont 11 terminées.
+Toutes les limites sont écrites dans [`docs/limitations.md`](docs/limitations.md), et
+l'état exact de chaque fonctionnalité avec sa preuve dans [`FEATURES.md`](FEATURES.md).
 
-Suite de tests actuelle : **885 tests** (884 réussis, 1 ignoré avec son motif).
+Suite de tests actuelle : **1053 tests** (1052 réussis, 1 ignoré avec son motif).
 
 ---
 
@@ -99,6 +129,26 @@ packaging 26.4, pytest 9.2.0.
 ```
 
 Les tests marqués `live` touchent un service réel ; ils sont **exclus par défaut**.
+
+---
+
+## Utiliser le scanner
+
+```powershell
+# analyser un projet (chemin libre, usage local)
+agenticsbom scan --path C:\projects\mon-projet --allow-any-path
+
+# ou en restreignant aux racines autorisees
+$env:AGENTICSBOM_ALLOWED_SCAN_ROOTS = "C:\projects"
+agenticsbom scan --path C:\projects\mon-projet
+
+# relancer l'evaluation sur le corpus
+python evaluation/run_evaluation.py
+```
+
+Le resultat JSON contient le SBOM, les vulnerabilites, les findings d'atteignabilite, le
+plan de remediation et les metriques de comparaison. Il est ecrit par defaut dans
+`output\scans\<scan-id>\scan.json`.
 
 ---
 

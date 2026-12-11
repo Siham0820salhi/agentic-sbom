@@ -1,0 +1,709 @@
+{
+  "scan_id": "cleanproj",
+  "target": "C:\\Users\\REDIA\\agentic-sbom\\evaluation\\corpus\\cleanproj",
+  "status": "COMPLETED_PARTIAL",
+  "tool_version": "0.1.0",
+  "coverage": {
+    "sources_queried": [
+      "OSV"
+    ],
+    "sources_not_implemented": [
+      "NVD",
+      "GHSA",
+      "GRYPE",
+      "EPSS",
+      "KEV"
+    ],
+    "reachability_level": "PACKAGE_LEVEL",
+    "llm_used": false,
+    "notes": [
+      "single source: OSV. NVD, GHSA and Grype are not queried in this scope.",
+      "the number of databases that returned a vulnerability is not a number of independent confirmations."
+    ]
+  },
+  "sbom": {
+    "quality": {
+      "status": "PARTIAL",
+      "justification": "Inventory read from requirements.txt: no transitive dependency available.",
+      "files_detected": [
+        "C:\\Users\\REDIA\\agentic-sbom\\evaluation\\corpus\\cleanproj\\requirements.txt"
+      ],
+      "files_missing": [],
+      "lockfile_present": false,
+      "n_components": 1,
+      "n_direct": 1,
+      "n_transitive": 0,
+      "n_unknown_dependency_type": 0,
+      "n_exact_versions": 1,
+      "n_unknown_versions": 0,
+      "n_uncertain_provenance": 0,
+      "completeness_evidence": [],
+      "limitations": [
+        "requirements.txt lists no transitive dependency: the graph is incomplete"
+      ]
+    },
+    "components": [
+      {
+        "purl": "pkg:pypi/requests@2.32.3",
+        "name": "requests",
+        "version": "2.32.3",
+        "version_exact": true,
+        "ecosystem": "pypi",
+        "dependency_type": "DIRECT",
+        "scope": "RUNTIME",
+        "parent_purls": [],
+        "depth": 1,
+        "origin_file": "C:\\Users\\REDIA\\agentic-sbom\\evaluation\\corpus\\cleanproj\\requirements.txt",
+        "uncertain_provenance": false
+      }
+    ],
+    "edges": [
+      [
+        "root",
+        "pkg:pypi/requests@2.32.3"
+      ]
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "vuln_id": "GHSA-9hjg-9r4m-mvj7",
+      "cve_id": "CVE-2024-47081",
+      "ghsa_id": "GHSA-9hjg-9r4m-mvj7",
+      "osv_id": "GHSA-9hjg-9r4m-mvj7",
+      "aliases": [
+        "CVE-2024-47081",
+        "PYSEC-2026-1872"
+      ],
+      "purl": "pkg:pypi/requests@2.32.3",
+      "package": "requests",
+      "ecosystem": "pypi",
+      "installed_version": "2.32.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-9hjg-9r4m-mvj7",
+          "aliases": [
+            "CVE-2024-47081",
+            "PYSEC-2026-1872"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/psf/requests/security/advisories/GHSA-9hjg-9r4m-mvj7",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-47081",
+            "https://github.com/psf/requests/pull/6965",
+            "https://github.com/psf/requests/commit/96ba401c1296ab1dda74a2365ef36d88f7d144ef",
+            "https://github.com/advisories/GHSA-9hjg-9r4m-mvj7",
+            "https://github.com/psf/requests",
+            "https://github.com/psf/requests/releases/tag/v2.32.4",
+            "https://github.com/pypa/advisory-database/tree/main/vulns/requests/PYSEC-2026-1872.yaml",
+            "https://pypi.org/project/requests",
+            "https://requests.readthedocs.io/en/latest/api/#requests.Session.trust_env"
+          ],
+          "retrieved_at": "2026-12-11T03:23:14.183856Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.32.4"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.32.4",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.3,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T03:23:14.183856Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "GHSA-gc5v-m9x4-r6x2",
+      "cve_id": "CVE-2026-25645",
+      "ghsa_id": "GHSA-gc5v-m9x4-r6x2",
+      "osv_id": "GHSA-gc5v-m9x4-r6x2",
+      "aliases": [
+        "CVE-2026-25645",
+        "PYSEC-2026-2275"
+      ],
+      "purl": "pkg:pypi/requests@2.32.3",
+      "package": "requests",
+      "ecosystem": "pypi",
+      "installed_version": "2.32.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-gc5v-m9x4-r6x2",
+          "aliases": [
+            "CVE-2026-25645",
+            "PYSEC-2026-2275"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/psf/requests/security/advisories/GHSA-gc5v-m9x4-r6x2",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-25645",
+            "https://github.com/psf/requests/commit/66d21cb07bd6255b1280291c4fafb71803cdb3b7",
+            "https://github.com/psf/requests",
+            "https://github.com/psf/requests/releases/tag/v2.33.0"
+          ],
+          "retrieved_at": "2026-12-11T03:23:14.395703Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.33.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.33.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 4.4,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:H/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T03:23:14.395703Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-1872",
+      "cve_id": "CVE-2024-47081",
+      "ghsa_id": "GHSA-9hjg-9r4m-mvj7",
+      "osv_id": "PYSEC-2026-1872",
+      "aliases": [
+        "CVE-2024-47081",
+        "GHSA-9hjg-9r4m-mvj7"
+      ],
+      "purl": "pkg:pypi/requests@2.32.3",
+      "package": "requests",
+      "ecosystem": "pypi",
+      "installed_version": "2.32.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-1872",
+          "aliases": [
+            "CVE-2024-47081",
+            "GHSA-9hjg-9r4m-mvj7"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/psf/requests/security/advisories/GHSA-9hjg-9r4m-mvj7",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-47081",
+            "https://github.com/psf/requests/pull/6965",
+            "https://github.com/psf/requests/commit/96ba401c1296ab1dda74a2365ef36d88f7d144ef",
+            "https://github.com/psf/requests",
+            "https://requests.readthedocs.io/en/latest/api/#requests.Session.trust_env",
+            "https://seclists.org/fulldisclosure/2025/Jun/2",
+            "http://seclists.org/fulldisclosure/2025/Jun/2",
+            "http://www.openwall.com/lists/oss-security/2025/06/03/11",
+            "http://www.openwall.com/lists/oss-security/2025/06/03/9"
+          ],
+          "retrieved_at": "2026-12-11T03:23:14.598678Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.32.4"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.32.4",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.3,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T03:23:14.598678Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-2275",
+      "cve_id": "CVE-2026-25645",
+      "ghsa_id": "GHSA-gc5v-m9x4-r6x2",
+      "osv_id": "PYSEC-2026-2275",
+      "aliases": [
+        "CVE-2026-25645",
+        "GHSA-gc5v-m9x4-r6x2"
+      ],
+      "purl": "pkg:pypi/requests@2.32.3",
+      "package": "requests",
+      "ecosystem": "pypi",
+      "installed_version": "2.32.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-2275",
+          "aliases": [
+            "CVE-2026-25645",
+            "GHSA-gc5v-m9x4-r6x2"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/psf/requests/releases/tag/v2.33.0",
+            "https://github.com/psf/requests/security/advisories/GHSA-gc5v-m9x4-r6x2",
+            "https://github.com/psf/requests/commit/66d21cb07bd6255b1280291c4fafb71803cdb3b7"
+          ],
+          "retrieved_at": "2026-12-11T03:23:14.823465Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.33.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.33.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.5,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T03:23:14.823465Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    }
+  ],
+  "findings": {
+    "GHSA-9hjg-9r4m-mvj7|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "GHSA-9hjg-9r4m-mvj7",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "dependency_type": "DIRECT",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported by the analysed code"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "The package is imported; the call of the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "GHSA-gc5v-m9x4-r6x2|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "GHSA-gc5v-m9x4-r6x2",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "dependency_type": "DIRECT",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported by the analysed code"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "The package is imported; the call of the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-1872|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "PYSEC-2026-1872",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "dependency_type": "DIRECT",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported by the analysed code"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "The package is imported; the call of the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-2275|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "PYSEC-2026-2275",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "dependency_type": "DIRECT",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported by the analysed code"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "The package is imported; the call of the vulnerable code is not established.",
+      "llm_assisted": false
+    }
+  },
+  "remediation": {
+    "GHSA-9hjg-9r4m-mvj7|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "GHSA-9hjg-9r4m-mvj7",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "ecosystem": "pypi",
+      "current_version": "2.32.3",
+      "recommended_version": "2.32.4",
+      "update_type": "PATCH",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install requests==2.32.4"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.3,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: PATCH"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.32.4 leaves every affected range declared for requests.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "GHSA-gc5v-m9x4-r6x2|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "GHSA-gc5v-m9x4-r6x2",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "ecosystem": "pypi",
+      "current_version": "2.32.3",
+      "recommended_version": "2.33.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install requests==2.33.0"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 4.4,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.33.0 leaves every affected range declared for requests.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-1872|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "PYSEC-2026-1872",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "ecosystem": "pypi",
+      "current_version": "2.32.3",
+      "recommended_version": "2.32.4",
+      "update_type": "PATCH",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install requests==2.32.4"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.3,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: PATCH"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.32.4 leaves every affected range declared for requests.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-2275|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "PYSEC-2026-2275",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "ecosystem": "pypi",
+      "current_version": "2.32.3",
+      "recommended_version": "2.33.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install requests==2.33.0"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.5,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.33.0 leaves every affected range declared for requests.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    }
+  },
+  "metrics": {
+    "components": 1,
+    "direct": 1,
+    "transitive": 0,
+    "alerts_by_presence": 4,
+    "alerts_after_reachability": 4,
+    "reachability": {
+      "REACHABLE": 0,
+      "NOT_DEMONSTRATED": 0,
+      "UNKNOWN": 0,
+      "POTENTIALLY_USED": 4
+    },
+    "severity": {
+      "MEDIUM": 4
+    },
+    "priority": {
+      "MEDIUM": 4
+    },
+    "quick_wins": [
+      {
+        "purl": "pkg:pypi/requests",
+        "version": "2.32.4",
+        "fixes": 2
+      },
+      {
+        "purl": "pkg:pypi/requests",
+        "version": "2.33.0",
+        "fixes": 2
+      }
+    ],
+    "duration_s": 2.2
+  },
+  "errors": [],
+  "counters": {
+    "python_files": 1,
+    "imports_found": 1,
+    "api_calls": 5,
+    "a5_narrate_attempts": 1,
+    "partial_reasons": 1
+  }
+}

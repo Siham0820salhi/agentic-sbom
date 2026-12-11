@@ -103,9 +103,17 @@ class TestReadme:
         assert name in self.README.replace("\\", "/")
         assert (ROOT / name).exists()
 
-    def test_readme_states_that_no_scan_is_possible_yet(self):
-        """Honesty rule: a reader must not believe the pipeline runs."""
-        assert "Aucun scan n'est possible" in self.README
+    def test_readme_states_what_is_not_implemented(self):
+        """Honesty rule: a reader must not believe the coverage is complete."""
+        assert "Ce qui n'existe pas" in self.README
+        assert "limitations.md" in self.README
+
+    def test_readme_does_not_claim_reachable(self):
+        """Package-level analysis never produces REACHABLE; the README must say so."""
+        assert "`REACHABLE` n'est jamais produit" in self.README
+
+    def test_readme_says_deprioritising_is_not_dismissing(self):
+        assert "Déprioriser n'est pas écarter" in self.README
 
     def test_readme_does_not_promise_an_api_key(self):
         assert "Aucune clé d'API n'est nécessaire" in self.README
