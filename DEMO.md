@@ -9,6 +9,21 @@ devez voir à l'écran. Prévoir **environ 10 minutes** pour la démonstration c
 
 ---
 
+## Les quatre fichiers à avoir ouverts
+
+| Fichier | Rôle |
+|---|---|
+| `PRESENTATION.pptx` | Les 19 diapositives + 6 annexes. **Mode Présentateur** : les notes donnent la phrase d'attaque, la phrase de sortie et les réponses aux questions attendues. |
+| `RAPPORT.docx` | Le rapport de projet, 14 chapitres |
+| Navigateur sur `http://localhost:8501` | Le tableau de bord, déjà démarré |
+| PowerShell dans le dépôt | Pour la démonstration |
+
+Régénérer la présentation après un nouveau scan : `python scripts/build_presentation.py`.
+Les chiffres des diapositives sont relus dans `evaluation/results/` — ils ne sont jamais
+saisis à la main.
+
+---
+
 ## Avant de commencer
 
 Ouvrir **PowerShell** et se placer dans le dépôt :
