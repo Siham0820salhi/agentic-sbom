@@ -127,8 +127,46 @@ def collect_tests() -> tuple[int, list[tuple[str, str, str]]]:
     return len(noeuds), lignes
 
 
+def load_locked() -> list[dict]:
+    """Les resultats du corpus verrouille, s'ils existent.
+
+    Ce corpus est le seul a porter un graphe transitif : sans lui, le rapport ne peut
+    rien dire du risque transitif, qui est pourtant sa question.
+    """
+    dossier = ROOT / "evaluation" / "results_locked"
+    if not dossier.is_dir():
+        return []
+    return [json.loads(f.read_text(encoding="utf-8"))
+            for f in sorted(dossier.glob("*.json"))]
+
+
+def families(reports: list[dict]) -> dict:
+    """Avis et travail restant, par famille de dependance."""
+    totals = {"DIRECT": [0, 0], "TRANSITIVE": [0, 0]}
+    for report in reports:
+        split = report["metrics"].get("by_dependency_type") or {}
+        for family in totals:
+            entry = split.get(family) or {}
+            totals[family][0] += entry.get("alerts", 0)
+            totals[family][1] += entry.get("still_to_examine", 0)
+    return {family: {"alerts": a, "remaining": r,
+                     "reduction": 100.0 * (a - r) / a if a else 0.0}
+            for family, (a, r) in totals.items()}
+
+
+def distinct_totals(reports: list[dict]) -> dict:
+    reported = sum((r["metrics"].get("distinct_vulnerabilities") or {}).get("reported", 0)
+                   for r in reports)
+    distinct = sum((r["metrics"].get("distinct_vulnerabilities") or {}).get("distinct", 0)
+                   for r in reports)
+    return {"reported": reported, "distinct": distinct,
+            "duplicates": reported - distinct,
+            "share": 100.0 * (reported - distinct) / reported if reported else 0.0}
+
+
 def gather() -> tuple[dict, list[dict]]:
     reports = load_results()
+    locked = load_locked()
     nombre_tests, repartition = collect_tests()
     before = sum(r["metrics"]["alerts_by_presence"] for r in reports)
     after = sum(r["metrics"]["alerts_after_reachability"] for r in reports)
@@ -150,6 +188,15 @@ def gather() -> tuple[dict, list[dict]]:
         "modules": len([p for p in (ROOT / "src" / "agenticsbom").rglob("*.py")
                         if p.name != "__init__.py"]),
         "totals": totals, "priorities": priorities,
+        # Le corpus verrouille : le seul qui porte un graphe transitif.
+        "locked": {
+            "projects": len(locked),
+            "before": sum(r["metrics"]["alerts_by_presence"] for r in locked),
+            "after": sum(r["metrics"]["alerts_after_reachability"] for r in locked),
+            "families": families(locked),
+            "distinct": distinct_totals(locked),
+        } if locked else None,
+        "distinct": distinct_totals(reports),
     }
     return data, reports
 

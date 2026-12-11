@@ -26,6 +26,8 @@ def slides(d: dict[str, Any]) -> list[dict[str, Any]]:
     reduction = d["reduction"]
     projects, tests, modules = d["projects"], d["tests"], d["modules"]
     webapp = d["webapp"]
+    locked = d["locked"]
+    distinct = d["distinct"]
 
     return [
         # ------------------------------------------------------------ 1
@@ -136,7 +138,7 @@ def slides(d: dict[str, Any]) -> list[dict[str, Any]]:
                  "Niveau paquet seulement : ne démontre pas l'appel de la fonction"],
             ],
             "widths": [2.6, 3.4, 4.4],
-            "minutes": 0.75,
+            "minutes": 0.5,
             "notes": (
                 "Ne pas lire le tableau. Dire les trois lignes en une phrase chacune.\n\n"
                 "Le point à faire passer est sur la deuxième ligne : quand un outil "
@@ -351,7 +353,7 @@ def slides(d: dict[str, Any]) -> list[dict[str, Any]]:
                 ("4", "Le SBOM CycloneDX",
                  "tous les états VEX restent « en cours de triage »"),
             ],
-            "minutes": 3.0,
+            "minutes": 2.5,
             "notes": (
                 "TROIS MINUTES. Chronométrer. Ne pas improviser.\n\n"
                 "AVANT LA SOUTENANCE : lancer une fois l'analyse pour chauffer le cache "
@@ -451,6 +453,44 @@ def slides(d: dict[str, Any]) -> list[dict[str, Any]]:
                 "nombreuses. »"
             ),
         },
+        # ------------------------------------------------------------ 15 bis
+        {
+            "kind": "stat",
+            "title": "Directes contre transitives",
+            "stat": f"{locked['transitive_reduction']:.0f} %",
+            "stat_label": "des avis transitifs sont dépriorisés, contre "
+                          f"{locked['direct_reduction']:.0f} % des directes",
+            "bullets": [
+                "Le corpus de référence est en requirements.txt : **aucun graphe "
+                "transitif**. Un second corpus a été construit avec de vrais fichiers "
+                "de verrouillage.",
+                f"**{locked['direct_alerts']} avis directs** → "
+                f"{locked['direct_remaining']} à examiner.",
+                f"**{locked['transitive_alerts']} avis transitifs** → "
+                f"{locked['transitive_remaining']} à examiner.",
+                "Une transitive dont le parent est importé remonte comme "
+                "potentiellement utilisée, **par son chemin de dépendance**.",
+                "La méthode **conserve davantage ce qu'elle connaît le moins bien**.",
+            ],
+            "minutes": 1.25,
+            "notes": (
+                "C'EST LA DIAPOSITIVE QUI REPOND A LA QUESTION DE RECHERCHE. Ralentir.\n\n"
+                "ATTAQUE : « Jusqu'ici je vous ai parlé de dépendances directes. "
+                "La question porte sur les transitives. Les voici. »\n\n"
+                "Dire l'écart, puis l'expliquer : le système ne déclasse pas une "
+                "transitive sous prétexte que le code du projet ne l'importe pas "
+                "directement. Si son parent est utilisé, elle remonte avec son "
+                "chemin de dépendance en preuve.\n\n"
+                "LE POINT A FAIRE PASSER : c'est le comportement prudent qu'on "
+                "attend d'un outil de sécurité. La méthode ne coupe pas, elle "
+                "raisonne.\n\n"
+                "SI ON DEMANDE pourquoi pas sur le corpus principal : ses quatre "
+                "projets sont en requirements.txt, qui ne portent aucun graphe. Et "
+                "ces fichiers déclaraient urllib3, idna et certifi, qui sont les "
+                "dépendances de requests : le graphe avait été aplati à la main.\n\n"
+                "SORTIE : « Cela dit, ce chiffre a lui aussi ses limites. »"
+            ),
+        },
         # ------------------------------------------------------------ 16
         {
             "kind": "bullets",
@@ -460,15 +500,18 @@ def slides(d: dict[str, Any]) -> list[dict[str, Any]]:
                 f"**Pas de vérité terrain indépendante** : les {reduction:.0f} % "
                 "mesurent un changement de priorisation, pas une élimination de faux "
                 "positifs. Ni précision ni rappel ne peuvent être calculés.",
-                f"**Corpus en requirements.txt** : les {projects} projets n'exposent "
-                "aucun graphe transitif. **Zéro dépendance transitive analysée**, alors "
-                "que la question porte sur elles : l'hypothèse H2 n'est pas testée ici.",
+                f"**Corpus construit pour l'exercice** : {projects} projets, pas des "
+                "dépôts publics annotés. H2 est **soutenue, non démontrée**.",
+                f"**{distinct['share']:.0f} % des avis sont des doublons** : OSV "
+                f"rapporte la même faille sous GHSA et sous PYSEC. "
+                f"{distinct['reported']} avis = {distinct['distinct']} vulnérabilités "
+                "distinctes. Trouvé en branchant Grype.",
                 "**Analyse statique** : imports dynamiques, réflexion et chargement de "
                 "greffons échappent à l'analyse — principale source de faux négatifs.",
-                "**Syft et Grype ne sont pas intégrés** : aucune comparaison avec une "
-                "référence externe n'a pu être produite.",
-                "**Une seule source principale** (OSV) : toute analyse se termine donc "
-                "en « couverture partielle », par refus de se déclarer complète.",
+                "**Grype n'est pas une vérité terrain** : il interroge en partie les "
+                "mêmes bases qu'OSV. GHSA, EPSS et KEV restent non interrogées, d'où "
+                "le statut « couverture partielle » de toute analyse.",
+
             ],
             "minutes": 1.25,
             "notes": (

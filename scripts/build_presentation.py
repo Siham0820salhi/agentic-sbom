@@ -77,7 +77,41 @@ def gather() -> dict:
         "webapp": {"before": webapp["metrics"]["alerts_by_presence"],
                    "after": webapp["metrics"]["alerts_after_reachability"],
                    "components": webapp["metrics"]["components"]},
+        "locked": locked_figures(),
+        "distinct": distinct_figures(reports),
     }
+
+
+def locked_figures() -> dict:
+    """Les chiffres du corpus verrouille : le seul a porter un graphe transitif."""
+    dossier = ROOT / "evaluation" / "results_locked"
+    rapports = ([json.loads(f.read_text(encoding="utf-8"))
+                 for f in sorted(dossier.glob("*.json"))] if dossier.is_dir() else [])
+    totaux = {"DIRECT": [0, 0], "TRANSITIVE": [0, 0]}
+    for rapport in rapports:
+        split = rapport["metrics"].get("by_dependency_type") or {}
+        for famille in totaux:
+            entree = split.get(famille) or {}
+            totaux[famille][0] += entree.get("alerts", 0)
+            totaux[famille][1] += entree.get("still_to_examine", 0)
+    chiffres = {"projects": len(rapports)}
+    for famille, prefixe in (("DIRECT", "direct"), ("TRANSITIVE", "transitive")):
+        alertes, restant = totaux[famille]
+        chiffres[f"{prefixe}_alerts"] = alertes
+        chiffres[f"{prefixe}_remaining"] = restant
+        chiffres[f"{prefixe}_reduction"] = (100.0 * (alertes - restant) / alertes
+                                            if alertes else 0.0)
+    return chiffres
+
+
+def distinct_figures(reports: list[dict]) -> dict:
+    """Avis rapportes contre vulnerabilites distinctes."""
+    rapportes = sum((r["metrics"].get("distinct_vulnerabilities") or {}).get("reported", 0)
+                    for r in reports)
+    distincts = sum((r["metrics"].get("distinct_vulnerabilities") or {}).get("distinct", 0)
+                    for r in reports)
+    return {"reported": rapportes, "distinct": distincts,
+            "share": 100.0 * (rapportes - distincts) / rapportes if rapportes else 0.0}
 
 
 def count_tests() -> int:

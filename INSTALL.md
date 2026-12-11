@@ -148,10 +148,10 @@ Pour sortir : `deactivate`.
 pytest -q
 ```
 
-*Ce que ça fait* : exécute les **1232 tests**. Les tests marqués `live`, qui appellent un
+*Ce que ça fait* : exécute les **1384 tests**. Les tests marqués `live`, qui appellent un
 service réseau réel, sont exclus par défaut — aucun appel ne part par accident.
 
-*Attendu* : `1231 passed, 1 skipped`. Le test ignoré indique son motif : créer un lien
+*Attendu* : `1380 passed, 1 skipped, 3 deselected`. Les 3 écartés sont marqués `live` : ils lancent Syft et Grype. Le test ignoré indique son motif : créer un lien
 symbolique demande des droits administrateur sous Windows.
 
 Pour voir le détail d'un domaine :

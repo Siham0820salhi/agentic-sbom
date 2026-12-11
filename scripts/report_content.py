@@ -21,6 +21,8 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
     reduction = d["reduction"]
     projects = d["projects"]
     tests, modules = d["tests"], d["modules"]
+    locked = d.get("locked")
+    distinct = d["distinct"]
 
     return [
         # ================================================== INTRODUCTION
@@ -885,6 +887,65 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
 
         ("pagebreak", None),
 
+        ("h2", "11.4 Dépendances directes contre dépendances transitives"),
+        ("p",
+         "Les sections précédentes portent sur le corpus de référence, décrit par des "
+         "fichiers requirements. Ces fichiers ne portent aucun graphe : les analyses "
+         "publiées n'y comptent donc **aucune dépendance transitive**, alors que c'est "
+         "le sujet même de ce travail. Un second corpus a été construit à partir des "
+         "mêmes projets et du même code source, mais décrit par des fichiers de "
+         "verrouillage résolus par un vrai résolveur, qui portent le graphe complet."),
+        ("p",
+         "Ce second jeu ne remplace pas le premier : les chiffres de référence restent "
+         "ceux publiés plus haut. Il permet en revanche de poser la question que le "
+         "corpus de référence ne permettait pas de poser."),
+        ("table", (
+            ["Famille", "Avis", "À examiner", "Dépriorisé"],
+            [("Dépendances directes",
+              str(locked["families"]["DIRECT"]["alerts"]),
+              str(locked["families"]["DIRECT"]["remaining"]),
+              f'{locked["families"]["DIRECT"]["reduction"]:.0f} %'),
+             ("Dépendances transitives",
+              str(locked["families"]["TRANSITIVE"]["alerts"]),
+              str(locked["families"]["TRANSITIVE"]["remaining"]),
+              f'{locked["families"]["TRANSITIVE"]["reduction"]:.0f} %')],
+            "Tableau 11.3 — Effet de l'atteignabilité selon la famille de dépendance, "
+            f"sur les {locked['projects']} projets du corpus verrouillé.",
+            [2.2, 1.2, 1.4, 1.5])) if locked else ("p", ""),
+        ("p",
+         "L'écart est le résultat le plus instructif de ce travail. L'atteignabilité "
+         "**ne traite pas les deux familles de la même façon** : elle conserve "
+         "proportionnellement bien plus d'avis transitifs que d'avis directs. La raison "
+         "tient au mécanisme lui-même : une dépendance transitive dont le parent est "
+         "importé par le code est remontée comme potentiellement utilisée, par son "
+         "chemin de dépendance. Le système ne la déclasse pas sous prétexte que le code "
+         "du projet ne l'importe pas directement."),
+        ("p",
+         "C'est le comportement prudent attendu d'un outil de sécurité, et c'est le "
+         "premier élément de réponse réel à l'hypothèse H2."),
+
+        ("h2", "11.5 Avis rapportés et vulnérabilités distinctes"),
+        ("p",
+         f"Le branchement d'un outil externe a mis au jour un défaut de comptage. La "
+         f"base OSV rapporte une même faille sous deux espaces de noms, une fois en "
+         f"GHSA et une fois en PYSEC, chacune se déclarant alias de l'autre. Compter "
+         f"les avis revient donc à compter certaines failles deux fois : les "
+         f"{distinct['reported']} avis du corpus de référence correspondent à "
+         f"{distinct['distinct']} vulnérabilités distinctes, soit "
+         f"{distinct['share']:.0f} pour cent d'enregistrements redondants."),
+        ("p",
+         "Les deux comptages sont désormais publiés et aucun n'est corrigé en silence. "
+         "Le premier reste exact pour ce qu'il mesure, des enregistrements d'avis ; il "
+         "ne doit simplement pas se lire comme un nombre de failles. Le taux de "
+         "dépriorisation n'en est pas affecté, puisqu'il rapporte deux comptages de même "
+         "nature et que les redondances figurent des deux côtés."),
+        ("p",
+         "Ce constat vaut d'être rapporté pour lui-même : il illustre qu'un chiffre "
+         "produit par une chaîne automatisée peut être exact et malgré tout trompeur, "
+         "et qu'il faut le confronter à une source indépendante pour s'en apercevoir."),
+
+        ("pagebreak", None),
+
         # ================================================== CH 12
         ("h1", "Chapitre 12 — Discussion"),
         ("p",
@@ -896,18 +957,28 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
          "méthode."),
         ("p",
          "L'hypothèse H2, portant sur les chemins de dépendances, **n'est pas testée par "
-         "ce corpus**, et il faut le dire sans détour : les quatre projets sont décrits "
-         "par des fichiers requirements, qui ne portent aucun graphe transitif. Les "
-         "quatre analyses publiées comptent donc zéro dépendance transitive, alors même "
-         "que la question de recherche porte sur elles. Ce qui est mesuré est l'effet de "
-         "l'atteignabilité sur des dépendances directes."),
+         "ce corpus de référence**, et il faut le dire sans détour : ses quatre projets "
+         "sont décrits par des fichiers requirements, qui ne portent aucun graphe "
+         "transitif. Les analyses publiées au début de ce chapitre comptent donc zéro "
+         "dépendance transitive, alors même que la question de recherche porte sur "
+         "elles."),
         ("p",
-         "Le mécanisme lui-même existe et il est couvert par des tests : un paquet "
-         "transitif dont un parent est importé est remonté comme potentiellement "
-         "utilisé, avec son chemin de dépendance en preuve. Mais un mécanisme testé "
-         "n'est pas un résultat expérimental. La démonstration demanderait un corpus de "
-         "projets décrits par des fichiers de verrouillage, ce qui figure en tête des "
-         "travaux futurs."),
+         "Le second corpus, décrit par des fichiers de verrouillage, permet en revanche "
+         "de la mettre à l'épreuve, et le résultat de la section 11.4 est net : "
+         f"l'atteignabilité dépriorise "
+         f"{locked['families']['DIRECT']['reduction']:.0f} pour cent des avis portant "
+         f"sur des dépendances directes, mais seulement "
+         f"{locked['families']['TRANSITIVE']['reduction']:.0f} pour cent des avis "
+         "transitifs. L'information apportée par les chemins de dépendances est donc "
+         "réelle et discriminante, et elle joue dans le sens prudent : le système "
+         "conserve davantage ce qu'il connaît le moins bien." if locked else
+         "Un second corpus décrit par des fichiers de verrouillage reste à produire."),
+        ("p",
+         "Deux réserves tempèrent ce résultat. Les quatre projets du second corpus sont "
+         "construits pour l'exercice, comme ceux du premier. Et les versions de leurs "
+         "dépendances transitives sont celles qu'un résolveur choisit aujourd'hui, non "
+         "celles qu'un projet réel aurait figées à l'époque de ses dépendances "
+         "directes. H2 est donc **soutenue, non démontrée**."),
         ("p",
          "L'hypothèse H3 n'est pas testée au sens strict. Le système produit bien une "
          "priorisation informée par l'atteignabilité, et cette priorisation est auditable, "
@@ -958,15 +1029,18 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
              ("NVD", "Implémenté",
               "Enrichissement par CVE, activable en option ; limité à cinq requêtes par "
               "trente secondes sans clé"),
-             ("Syft", "Non implémenté",
-              "L'inventaire est lu depuis les fichiers de dépendances, sans scanner "
-              "externe"),
-             ("Grype", "Non implémenté",
-              "Aucune comparaison avec une référence externe n'a pu être produite"),
+             ("Syft", "Implémenté, optionnel",
+              "Second avis sur l'inventaire. Sur le projet de démonstration, Syft "
+              "confirme les 18 composants sur 18 produits par le générateur du projet"),
+             ("Grype", "Implémenté, optionnel",
+              "Troisième source et référence externe, appliquée au SBOM produit par le "
+              "projet. Ce n'est pas une vérité terrain : Grype interroge en partie les "
+              "mêmes bases"),
              ("Quatre agents", "Implémentés",
               "Un cinquième agent de restitution a été ajouté"),
-             ("Dépendances transitives", "Mécanisme implémenté et testé",
-              "Non exercé sur le corpus, qui n'expose pas de graphe transitif")],
+             ("Dépendances transitives", "Implémenté, testé et mesuré",
+              "Exercé sur un second corpus décrit par des fichiers de verrouillage. Le "
+              "corpus de référence, en requirements, n'expose aucun graphe")],
             "Tableau 13.1 — Couverture du sujet et conséquences sur les résultats.",
             [1.8, 1.5, 3.1])),
         ("h2", "13.4 Limites fonctionnelles"),
@@ -986,11 +1060,14 @@ def content(d: dict[str, Any]) -> list[tuple[str, Any]]:
              ("Atteignabilité au niveau fonction",
               "Permettrait de produire le statut « atteignable », aujourd'hui "
               "inaccessible, et de distinguer un import d'un appel"),
-             ("Intégration de Syft et Grype",
-              "Compléterait l'inventaire et fournirait la référence externe demandée par "
-              "le sujet"),
              ("Corpus de projets réels avec fichiers de verrouillage",
-              "Testerait réellement l'hypothèse H2 sur les chemins transitifs"),
+              "Les projets du second corpus sont construits pour l'exercice ; des "
+              "dépôts publics annotés donneraient à la mesure transitive une portée "
+              "qu'elle n'a pas encore"),
+             ("Dédoublonnage des avis à la source",
+              "Près de la moitié des avis rapportés décrivent une faille déjà rapportée "
+              "sous un autre espace de noms ; les regrouper dès la collecte éviterait de "
+              "présenter deux fois le même travail"),
              ("Activation des agents à modèle de langage",
               "Permettrait de mesurer la résistance sémantique à l'injection d'invite"),
              ("Stockage et historique des analyses",

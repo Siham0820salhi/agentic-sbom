@@ -4,7 +4,7 @@ Ce document explique **ce que fait chaque fichier, pourquoi il existe, et ce qu'
 en retenir**. Il est écrit pour qu'on puisse défendre le projet sans l'avoir
 entièrement en tête.
 
-Le code fait **7 873 lignes** réparties en 34 modules (43 fichiers, dont 9 `__init__.py`), et les tests **7 438 lignes**.
+Le code fait **8 721 lignes** réparties en 38 modules (47 fichiers, dont 9 `__init__.py`), et les tests **8 668 lignes**.
 Ce rapport presque un pour un n'est pas un hasard : dans ce projet, les tests ne
 vérifient pas seulement que le code marche, ils vérifient qu'il reste honnête.
 
@@ -555,7 +555,7 @@ Ils sont documentés parce qu'ils reviendront.
 
 ## 7. Les tests
 
-7 438 lignes, organisées comme le code.
+8 668 lignes, organisées comme le code.
 
 | Dossier | Tests | Ce qui est vérifié |
 |---|---|---|

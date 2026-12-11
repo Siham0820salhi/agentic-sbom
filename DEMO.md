@@ -77,10 +77,10 @@ Le script est **idempotent** : le relancer ne casse rien.
 .\scripts\run_tests.ps1
 ```
 
-*Ce que ça fait* : exécute les 1232 tests. Les tests marqués `live`, qui appellent un
+*Ce que ça fait* : exécute les 1384 tests. Les tests marqués `live`, qui appellent un
 service réseau réel, sont **exclus par défaut** — aucun appel ne part par accident.
 
-*Ce que vous devez voir* : `1231 passed, 1 skipped`. Le test ignoré indique son motif :
+*Ce que vous devez voir* : `1380 passed, 1 skipped, 3 deselected`. Le test ignoré indique son motif :
 la création d'un lien symbolique demande des droits administrateur.
 
 Pour montrer un domaine précis :
@@ -343,7 +343,7 @@ C'est la démonstration que les deux sources **coexistent** : la note d'OSV n'es
 
 | Question | Réponse courte | Où le montrer |
 |---|---|---|
-| « Pourquoi le statut est-il toujours *partial* ? » | Le système refuse de dire « complet » tant que NVD, GHSA, Grype, EPSS et KEV ne sont pas interrogés. | Page **Traçabilité** du tableau de bord |
+| « Pourquoi le statut est-il toujours *partial* ? » | Le système refuse de dire « complet » tant que GHSA, EPSS et KEV ne sont pas interrogés. OSV, NVD et Grype le sont. | Page **Traçabilité** du tableau de bord |
 | « Pourquoi aucune vulnérabilité *Atteignable* ? » | L'analyse est au niveau du paquet : on voit l'import, pas l'appel de la fonction vulnérable. Affirmer l'atteignabilité serait une surinterprétation. | `docs\limitations.md` §2 |
 | « *Non démontré*, ça veut dire que c'est sûr ? » | Non. Ça veut dire qu'aucun chemin d'usage n'a été démontré **dans le périmètre examiné**. Le statut « non affecté » n'existe pas dans le système. | Page **Atteignabilité**, détail d'un résultat |
 | « Vous avez supprimé 80 % des alertes ? » | Non, déplacé. Toutes les alertes restent dans le rapport, classées par priorité. | Section 5 du rapport généré |

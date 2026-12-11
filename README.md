@@ -67,10 +67,11 @@ examiné. Les `UNKNOWN` comptent toujours du côté du travail à faire.
 | Fait et testé | Non implémenté |
 |---|---|
 | Contrats Pydantic des 5 agents, graphe LangGraph, ports et `Toolbox` | Agents pilotés par un modèle de langage ; affinage itératif de l'atteignabilité |
-| Source OSV, score CVSS v3.x, PEP 440 | NVD, GHSA, Grype, EPSS, KEV, CVSS 4.0 |
-| Atteignabilité au **niveau paquet** | Niveau fonction : `REACHABLE` n'est jamais produit |
+| Sources **OSV**, **NVD** et **Grype**, score CVSS v3.x, PEP 440 | GHSA, EPSS, KEV, CVSS 4.0 |
+| Atteignabilité au **niveau paquet**, sur un vrai **graphe transitif** | Niveau fonction : `REACHABLE` n'est jamais produit |
+| **Syft** en second avis d'inventaire, **Grype** en référence externe (`--syft`, `--grype`) | Vérité terrain indépendante : Grype n'en est pas une |
 | Mode déterministe complet | Appels LLM (les 5 prompts existent, aucun n'est exécuté) |
-| Export **SBOM CycloneDX 1.5** avec graphe et états VEX | Syft, Grype, npm, Debian, Docker |
+| Export **SBOM CycloneDX 1.5** avec graphe et états VEX, **validé contre le schéma officiel** | npm, Debian, Docker |
 | Source **NVD** (option `--nvd`) : CVSS du NIST et correspondances CPE | GHSA, EPSS, KEV |
 | **Rapports HTML et PDF** générés à chaque scan, **tableau de bord** 7 pages en thème sombre, scan lançable depuis l'interface | Stockage SQLite, file d'attente de scans, worker permanent |
 | Portes de sécurité, configuration, masquage des secrets | Vérité terrain indépendante (donc ni précision ni rappel) |
@@ -78,7 +79,7 @@ examiné. Les `UNKNOWN` comptent toujours du côté du travail à faire.
 Toutes les limites sont écrites dans [`docs/limitations.md`](docs/limitations.md), et
 l'état exact de chaque fonctionnalité avec sa preuve dans [`FEATURES.md`](FEATURES.md).
 
-Suite de tests actuelle : **1232 tests** (1231 réussis, 1 ignoré avec son motif).
+Suite de tests actuelle : **1384 tests** (1380 réussis, 1 ignoré avec son motif, 3 marqués `live` et exclus par défaut).
 
 ### Pour la démonstration
 
