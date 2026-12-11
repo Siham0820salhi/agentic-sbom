@@ -89,9 +89,9 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
-| E0-01 | runtime/contracts.py : RunConfig, RunStatus (+QUEUED, CANCELLED), NodeError, TraceEvent, RepoInventory, SourceRawResult, HumanDecision, ReviewItem | – | M | P0 | un test de validation par contrat ; ajoutés à l'allow-list du sérialiseur |
-| E0-02 | runtime/ports.py : 7 interfaces et Toolbox, plus un faux de test par port | E0-01 | S | P0 | faux utilisables ; test d'architecture vert |
-| E0-03 | config.py : Settings, SecretStr, chemins sur D:, limites configurables | – | S | P0 | la valeur d'un secret n'apparaît ni dans repr ni dans un journal ; aucun chemin par défaut sur C: |
+| E0-01 | runtime/contracts.py : RunConfig, RunStatus (+QUEUED, CANCELLED), NodeError, TraceEvent, RepoInventory, SourceRawResult, HumanDecision, ReviewItem | – | M | P0 | **fait le 2026-12-11** : 72 tests, un par contrat et par règle. L'ajout à l'allow-list du sérialiseur reste à faire avec E6-04 |
+| E0-02 | runtime/ports.py : 7 interfaces et Toolbox, plus un faux de test par port | E0-01 | S | P0 | **fait le 2026-12-11** : 48 tests ; `tests/fakes.py` fournit un faux par port et `fake_toolbox()` ; test d'architecture vert |
+| E0-03 | config.py : Settings, SecretStr, chemins et limites configurables | – | S | P0 | **fait le 2026-12-11** : la valeur d'un secret n'apparaît ni dans `repr`, ni dans `str`, ni dans l'export JSON, ni dans `describe()` ; chemins par défaut `<dépôt>\output` et `%LOCALAPPDATA%\agenticsbom\cache`, déplaçables par variable d'environnement |
 | E0-04 | security/untrusted.py et secrets.py : nettoyage, masquage | E0-03 | S | P0 | corpus (NUL, U+202E, caractères de contrôle) ; clés factices masquées |
 | E0-05 | security/paths.py et uploads.py | E0-03 | M | P0 | cas Windows (UNC, CON, .., jonction) ; fichier hors liste blanche refusé |
 | E0-06 | pyproject : extras au fil de l'eau ; scripts PowerShell ; squelette du README | – | S | P0 | installation propre en suivant le README |

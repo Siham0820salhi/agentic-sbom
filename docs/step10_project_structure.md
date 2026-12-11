@@ -19,7 +19,7 @@
 3. **Fonctions pures dans les couches basses** (`services`, `insights`) : testables sans réseau, sans LLM, sans Streamlit.
 4. **Injection de dépendances** : les agents reçoivent leurs outils dans un objet `Toolbox` ; en test on injecte des faux. Le câblage réel se fait uniquement dans `worker` et `cli`.
 5. **Les tests reflètent l'arborescence** ; les 216 tests existants ne bougent pas.
-6. **Tout ce qui est généré va hors du dépôt ou est ignoré par Git**, sur le disque D:.
+6. **Tout ce qui est généré va hors du dépôt ou est ignoré par Git** (voir §6.6 pour les emplacements par défaut).
 
 ## 2. Couches et règles d'import
 
@@ -73,7 +73,7 @@ flowchart TD
 Légende : **[E]** existe et testé · **[7]**, **[8]**, **[9]** conçu à cette étape · **[10]** conçu ici · **[A]** à concevoir au moment de l'implémentation. Niveau : MVP, ADV (avancé).
 
 ```
-D:\AgenticSBOM\
+C:\Users\REDIA\agentic-sbom\
 ├── pyproject.toml                          [E] à étendre par extras (§7)
 ├── README.md                               [10] MVP
 ├── FEATURES.md                             [E]
@@ -228,7 +228,9 @@ Un **filtre de masquage** (`security/secrets.py`) s'applique à tout journal : c
 
 ### 6.6 Données d'exécution
 
-`AGENTICSBOM_HOME` (par défaut `<dépôt>\output`) contient `scans\<scan_id>\` (SBOM, export JSON, PDF, journaux), `app.db`, `checkpoints.db`. Les caches (réponses HTTP et LLM) sont sous `AGENTICSBOM_CACHE_DIR` (par défaut `D:\cache\agenticsbom`). **Aucun chemin par défaut sur C:** (disque système presque plein au départ). Tout est ignoré par Git. Politique de rétention : avancée.
+`AGENTICSBOM_HOME` (par défaut `<dépôt>\output`) contient `scans\<scan_id>\` (SBOM, export JSON, PDF, journaux), `app.db`, `checkpoints.db`. Les caches (réponses HTTP et LLM) sont sous `AGENTICSBOM_CACHE_DIR` (par défaut `%LOCALAPPDATA%\agenticsbom\cache`). Tout est ignoré par Git. Politique de rétention : avancée.
+
+> **Amendement du 2026-12-11.** La règle initiale « aucun chemin par défaut sur C: » venait du premier poste de travail, où le dépôt vivait sur `D:`. Le dépôt de référence est désormais `C:\Users\REDIA\agentic-sbom`. Les deux emplacements restent déplaçables sur n'importe quel disque par `AGENTICSBOM_HOME` et `AGENTICSBOM_CACHE_DIR`, sans toucher au code (implémenté et testé à la tâche E0-03).
 
 ## 7. Dépendances et extras (à ajouter au moment de chaque module, pas maintenant)
 
