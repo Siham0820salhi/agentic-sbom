@@ -45,7 +45,7 @@ vers `.env`, puis lance toute la suite de tests.
 Dépôt : C:\Users\REDIA\agentic-sbom
 Interpréteur : Python 3.11.9
 Installation du projet et de ses outils de test
-1068 passed, 1 skipped
+1087 passed, 1 skipped
 Installation terminée.
 ```
 
@@ -62,10 +62,10 @@ Le script est **idempotent** : le relancer ne casse rien.
 .\scripts\run_tests.ps1
 ```
 
-*Ce que ça fait* : exécute les 1069 tests. Les tests marqués `live`, qui appellent un
+*Ce que ça fait* : exécute les 1088 tests. Les tests marqués `live`, qui appellent un
 service réseau réel, sont **exclus par défaut** — aucun appel ne part par accident.
 
-*Ce que vous devez voir* : `1068 passed, 1 skipped`. Le test ignoré indique son motif :
+*Ce que vous devez voir* : `1087 passed, 1 skipped`. Le test ignoré indique son motif :
 la création d'un lien symbolique demande des droits administrateur.
 
 Pour montrer un domaine précis :
@@ -124,7 +124,8 @@ rapport HTML      : ...\output\scans\demo\rapport.html
 
 **La ligne à expliquer avant qu'on vous la reproche :** `COMPLETED_PARTIAL` n'est pas un
 échec. C'est la règle du système : il refuse de déclarer une analyse complète tant que
-NVD, GHSA, Grype, EPSS et KEV ne sont pas interrogés.
+toutes les sources prévues ne sont pas interrogées. Ici seule OSV l'a été ; NVD peut
+être ajoutée avec `--nvd` (étape 9 bis).
 
 **Et `REACHABLE: 0` est volontaire** : l'analyse est au niveau du paquet. Affirmer
 l'atteignabilité demanderait de démontrer que la fonction vulnérable est appelée.
@@ -269,6 +270,32 @@ Et dans tous les cas, les résultats de l'évaluation sont déjà enregistrés d
 
 ---
 
+## 9 bis. Montrer NVD (optionnel)
+
+```powershell
+.\.venv\Scriptsgenticsbom.exe scan --path .\evaluation\corpus\cleanproj --allow-any-path --scan-id nvd --nvd --nvd-max 4
+```
+
+*Ce que ça fait* : ajoute l'interrogation de **NVD** (la base du NIST) en plus d'OSV.
+Chaque vulnérabilité reçoit alors **deux notations CVSS** — celle d'OSV et celle du
+NIST — et les correspondances CPE.
+
+*Pourquoi ce n'est pas activé par défaut* : sans clé d'API, NVD limite à **5 requêtes
+par 30 secondes**. Enrichir 77 avis prendrait huit minutes. L'option est donc explicite
+et plafonnée, et le rapport dit combien d'avis ont été enrichis sur combien.
+
+*Ce que vous devez pouvoir montrer dans `scan.json`* :
+
+```
+sources de l'avis : ['OSV', 'NVD']
+notations CVSS    : [('OSV', 5.3, '3.1'), ('NVD/...', 5.3, '3.1')]
+```
+
+C'est la démonstration que les deux sources **coexistent** : la note d'OSV n'est jamais
+écrasée par celle de NVD.
+
+---
+
 ## 10. Questions probables du jury, et où est la réponse
 
 | Question | Réponse courte | Où le montrer |
@@ -282,6 +309,8 @@ Et dans tous les cas, les résultats de l'évaluation sont déjà enregistrés d
 | « Comment sait-on que le code est honnête ? » | Les règles sont vérifiées par des tests : statut inexistant, commandes en liste blanche, secrets masqués, couches imposées. | `.\scripts\run_tests.ps1 tests\architecture -Detailed` |
 | « Et si un avis contient une injection de prompt ? » | Les données externes sont nettoyées et encadrées, et la balise de clôture est neutralisée pour qu'un texte ne puisse pas sortir de son cadre. | `.\scripts\run_tests.ps1 tests\security\test_untrusted.py -Detailed` |
 | « Ça marche sur npm ? » | Non. PyPI uniquement. Les autres écosystèmes renvoient « indéterminé », jamais une supposition. | `docs\limitations.md` §1 |
+| « Le sujet demandait Syft et Grype » | Non implémentés, et c'est écrit noir sur blanc dans le rapport (tableau 6) et dans `FEATURES.md`. L'inventaire est lu depuis les fichiers de dépendances ; aucune référence externe n'a pu être produite. | Rapport §8.3 |
+| « Et NVD ? » | Implémenté et testé, activable par `--nvd`. Désactivé par défaut à cause de la limite de 5 requêtes / 30 s sans clé. | Étape 9 bis de ce guide |
 
 ---
 

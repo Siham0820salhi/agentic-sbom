@@ -130,7 +130,7 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 | E3-01 | osv.py : querybatch, détail, analyse vers les contrats (plages à événements, alias, vecteurs de sévérité) | E1-01, E1-02, E1-05 | L | P0 | **fait** : osv.py, querybatch paginé + détail, 257 avis réels traités ; fixtures enregistrées non versionnées (D7 ouverte) |
 | E3-02 | scores CVSS calculés depuis les vecteurs (v3.x ; v4 à vérifier) | E3-01 | S | P0 | **fait** : services/cvss.py, v3.0 et v3.1 depuis le vecteur, 5 références publiées ; **v4.0 renvoie None** |
 | E3-03 | services/vulnerability_verifier.py : normalisation, dédoublonnage, provenance, version_check | E3-01, E3-02 | L | P0 | **partiel** : normalisation, alias et version_check dans osv.parse ; pas de dédoublonnage multi-sources (une seule source) |
-| E3-04 | nvd.py : recherche par CVE, limiteur, statut des correspondances CPE | E1-02, E3-03 | L | P1 | 429 géré ; CPE incertain marqué à vérifier |
+| E3-04 | nvd.py : recherche par CVE, limiteur, statut des correspondances CPE | E1-02, E3-03 | L | P1 | **fait le 2026-12-11** : tools/nvd.py, 19 tests. Interrogation par CVE, notation CVSS du NIST, correspondances CPE avec leur statut, débit respecté (5 req/30 s sans clé) et plafond d'avis. Un échec n'arrête pas les autres. Nécessitait la réécriture des alias CVE par `a2_merge` |
 | E3-05 | ghsa.py | E1-02, E3-03 | M | P2 | provenance conservée |
 | E3-06 | grype.py : lecture de la sortie JSON | E1-03 | M | P1 | utilisable comme référence de l'évaluation |
 | E3-07 | epss.py et kev.py | E1-02 | M | P1 | donnée absente distincte de « non listée » |

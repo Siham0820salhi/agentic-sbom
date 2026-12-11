@@ -29,7 +29,7 @@ from agenticsbom.runtime.contracts import (
 )
 from agenticsbom.schemas import (
     A2Reconciliation, A5Section, AnalysisTarget, FactSheet, ReachabilityStatus,
-    ReportFact, SourceAvailability, VulnerabilityResult,
+    ReportFact, SourceAvailability, SourceRecord, VulnerabilityResult,
 )
 from agenticsbom.reporting import cyclonedx, html_report
 from agenticsbom.security.paths import PathNotAllowed, check_shape, resolve_under_roots
@@ -38,6 +38,7 @@ from agenticsbom.services import reachability, remediation, sbom_builder
 from agenticsbom.services.report_validator import fallback_section
 from agenticsbom.tools import lockfiles, python_imports
 from agenticsbom.tools.http import HttpClient
+from agenticsbom.tools.nvd import DEFAULT_MAX_CVES, NvdClient, merge_scores
 from agenticsbom.tools.osv import OsvClient
 
 UNAVAILABLE_SECTION = ("Section non disponible : aucun gabarit déterministe n'existe "
@@ -52,16 +53,21 @@ class Clock:
 class RealNodes:
     """The 19 nodes, for real. Holds between-node context a `Send` payload cannot carry."""
 
-    def __init__(self, root: Path, settings: Settings, osv: OsvClient):
+    def __init__(self, root: Path, settings: Settings, osv: OsvClient,
+                 nvd: Optional[NvdClient] = None, nvd_max: int = DEFAULT_MAX_CVES):
         self.root = root
         self.settings = settings
         self.osv = osv
+        self.nvd = nvd
+        self.nvd_max = nvd_max
         self.parsed: Optional[lockfiles.ParsedFile] = None
         self.scan: Optional[python_imports.ImportScan] = None
         self.sbom = None
         self.advisory_ids: list[str] = []
         self.notes: list[str] = []
         self.cyclonedx: Optional[dict] = None
+        self.nvd_results: dict = {}
+        self.records: dict = {}
 
     # ---------------------------------------------------------------- agent 1
     def a1_detect(self, state):
@@ -117,45 +123,119 @@ class RealNodes:
                 "counters": {"api_calls": result.attempts}}
 
     def a2_merge(self, state):
-        return {}
+        """Récupère le détail de chaque avis et **réécrit les alias CVE** dans
+        `advisory_ids`.
+
+        C'est le contrat annoncé par `routing.plan_enrichment` : NVD s'interroge par
+        identifiant CVE, or OSV répond en GHSA ou PYSEC. Sans cette réécriture, l'étape
+        d'enrichissement n'aurait rien à enrichir. C'est aussi la raison pour laquelle
+        l'agent 2 compte deux étapes et non une.
+        """
+        calls = 0
+        cve_ids: set[str] = set()
+        for advisory_id in self.advisory_ids:
+            result = self.osv.fetch(advisory_id)
+            calls += result.attempts
+            if not result.ok or not isinstance(result.data, dict):
+                self.notes.append(f"{advisory_id} : détail non récupéré")
+                continue
+            self.records[advisory_id] = result.data
+            for alias in result.data.get("aliases") or []:
+                if isinstance(alias, str) and alias.startswith("CVE-"):
+                    cve_ids.add(alias)
+
+        existing = (state.get("source_results") or {}).get("OSV")
+        if existing is None:
+            return {"counters": {"api_calls": calls}}
+        merged = sorted(set(existing.advisory_ids) | cve_ids)
+        updated = existing.model_copy(update={
+            "advisory_ids": merged,
+            "n_records": max(existing.n_records, len(merged)),
+            "api_calls": existing.api_calls + calls,
+        })
+        return {"source_results": {"OSV": updated}, "counters": {"api_calls": calls}}
 
     def a2_enrich(self, payload):
-        """Not implemented in this scope: the source is marked SKIPPED, never faked."""
+        """NVD quand elle est activée ; les autres enrichissements sont marqués
+        SKIPPED plutôt que simulés."""
         source = payload["source"]
+        if source != "NVD" or self.nvd is None:
+            return {
+                "source_results": {source: SourceRawResult(
+                    source=source, status="SKIPPED",
+                    queried_at=datetime.now(timezone.utc))},
+                "availability": {source: SourceAvailability(
+                    source=source, status="SKIPPED",
+                    detail="non implémenté dans ce périmètre")},
+            }
+
+        cve_ids = list(payload.get("cve_ids") or [])
+        results, notes = self.nvd.enrich(cve_ids, max_cves=self.nvd_max)
+        self.nvd_results.update({r.cve_id: r for r in results if r.ok})
+        self.notes.extend(notes)
+        failed = [r for r in results if not r.ok]
+        status = "OK" if not failed else ("UNAVAILABLE" if len(failed) == len(results)
+                                          else "PARTIAL")
+        raw = SourceRawResult(
+            source="NVD", status=status, queried_at=datetime.now(timezone.utc),
+            n_records=len(self.nvd_results),
+            advisory_ids=sorted(self.nvd_results),
+            api_calls=self.nvd.calls,
+            error=None if status == "OK" else f"{len(failed)} avis non enrichis",
+        )
         return {
-            "source_results": {source: SourceRawResult(
-                source=source, status="SKIPPED",
-                queried_at=datetime.now(timezone.utc))},
-            "availability": {source: SourceAvailability(
-                source=source, status="SKIPPED",
-                detail="not implemented in this scope")},
+            "source_results": {"NVD": raw},
+            "availability": {"NVD": SourceAvailability(
+                source="NVD", status=status, detail=raw.error,
+                n_calls=self.nvd.calls)},
+            "counters": {"api_calls": self.nvd.calls},
         }
 
     def a2_consolidate(self, state):
         installed = {component.purl.split("/")[-1].split("@")[0]: component.version
                      for component in self.sbom.components if component.version}
-        vulnerabilities, calls = [], 0
-        for advisory_id in self.advisory_ids:
-            result = self.osv.fetch(advisory_id)
-            calls += result.attempts
-            if not result.ok or not isinstance(result.data, dict):
-                self.notes.append(f"{advisory_id}: detail not retrieved")
-                continue
-            vulnerabilities.extend(self.osv.parse(result.data, installed))
+        vulnerabilities = []
+        for record in self.records.values():
+            vulnerabilities.extend(self.osv.parse(record, installed))
         vulnerabilities = [v for v in vulnerabilities
                            if v.version_check and v.version_check.status.value == "AFFECTED"]
+        if self.nvd_results:
+            enriched = []
+            for vuln in vulnerabilities:
+                extra = self.nvd_results.get(vuln.cve_id or "")
+                if extra is None:
+                    enriched.append(vuln)
+                    continue
+                enriched.append(vuln.model_copy(update={
+                    "cvss": merge_scores(vuln.cvss, extra.cvss),
+                    "cpe_matches": extra.cpe_matches,
+                    "source_records": vuln.source_records + [SourceRecord(
+                        source="NVD", advisory_id=extra.cve_id,
+                        upstream_origin="NVD",
+                        retrieved_at=datetime.now(timezone.utc))],
+                }))
+            vulnerabilities = enriched
         availability = list((state.get("availability") or {}).values())
         return {"vuln_result": VulnerabilityResult(
             vulnerabilities=vulnerabilities, availability=availability,
-            sbom_quality=self.sbom.quality.status),
-            "counters": {"api_calls": calls}}
+            sbom_quality=self.sbom.quality.status)}
 
     def a2_reconcile(self, state):
-        notes = list(self.notes) + [
-            "single source: OSV. NVD, GHSA and Grype are not queried in this scope.",
-            "the number of databases that returned a vulnerability is not a number of "
-            "independent confirmations.",
-        ]
+        """Les notes de couverture décrivent ce qui a réellement été interrogé."""
+        availability = state.get("availability") or {}
+        queried = sorted(name for name, entry in availability.items()
+                         if entry.status.value != "SKIPPED")
+        skipped = sorted(name for name, entry in availability.items()
+                         if entry.status.value == "SKIPPED")
+        notes = list(self.notes)
+        notes.append("Sources interrogées : " + (", ".join(queried) or "aucune") + ".")
+        absent = [name for name in ("GHSA", "GRYPE") if name not in availability]
+        if skipped or absent:
+            notes.append("Sources non interrogées : "
+                         + ", ".join(sorted(set(skipped) | set(absent))) + ".")
+        notes.append("Le nombre de bases ayant retourné une vulnérabilité n'est pas un "
+                     "nombre de confirmations indépendantes : OSV redistribue des avis "
+                     "GitHub, et les bases se recouvrent.")
         return {"a2_issues": A2Reconciliation(issues=[], coverage_notes=notes)}
 
     # ---------------------------------------------------------------- agent 3
@@ -290,8 +370,14 @@ def build_report(scan_id: str, root: Path, state: dict) -> dict:
         "status": state["run_status"].value,
         "tool_version": "0.1.0",
         "coverage": {
-            "sources_queried": ["OSV"],
-            "sources_not_implemented": ["NVD", "GHSA", "GRYPE", "EPSS", "KEV"],
+            "sources_queried": sorted(
+                name for name, entry in (state.get("availability") or {}).items()
+                if entry.status.value != "SKIPPED"),
+            "sources_not_implemented": sorted(
+                {name for name, entry in (state.get("availability") or {}).items()
+                 if entry.status.value == "SKIPPED"}
+                | {name for name in ("GHSA", "GRYPE")
+                   if name not in (state.get("availability") or {})}),
             "reachability_level": "PACKAGE_LEVEL",
             "llm_used": False,
             "notes": state["a2_issues"].coverage_notes if state.get("a2_issues") else [],
@@ -322,11 +408,15 @@ def build_report(scan_id: str, root: Path, state: dict) -> dict:
 
 
 # ------------------------------------------------------------------------ run
-def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan") -> dict:
+def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
+             use_nvd: bool = False, nvd_max: int = DEFAULT_MAX_CVES) -> dict:
     target = AnalysisTarget(target_type="REPOSITORY", location=str(root))
-    config = RunConfig(enabled_sources=["OSV"], interactive=False)
+    sources = ["OSV", "NVD"] if use_nvd else ["OSV"]
+    config = RunConfig(enabled_sources=sources, interactive=False)
     with HttpClient(settings=settings) as http:
-        nodes = RealNodes(root, settings, OsvClient(http))
+        key = settings.nvd_api_key.get_secret_value() if settings.has_nvd_key else None
+        nvd = NvdClient(http, api_key=key) if use_nvd else None
+        nodes = RealNodes(root, settings, OsvClient(http), nvd=nvd, nvd_max=nvd_max)
         graph = build_scan_graph(nodes.mapping())
         state = graph.invoke(new_state(scan_id, target, config),
                              runnable_config(scan_id, config))
@@ -346,6 +436,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     scan.add_argument("--scan-id", default="scan")
     scan.add_argument("--allow-any-path", action="store_true",
                       help="skip the allowed-roots check (local use only)")
+    scan.add_argument("--nvd", action="store_true",
+                      help="enrichir avec NVD (lent sans cle: 5 requetes / 30 s)")
+    scan.add_argument("--nvd-max", type=int, default=DEFAULT_MAX_CVES,
+                      help=f"nombre maximum d'avis enrichis par NVD (defaut {DEFAULT_MAX_CVES})")
 
     args = parser.parse_args(argv)
     settings = load_settings()
@@ -360,7 +454,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"not a directory: {root}", file=sys.stderr)
         return 2
 
-    report = run_scan(root, settings, scan_id=args.scan_id)
+    report = run_scan(root, settings, scan_id=args.scan_id,
+                      use_nvd=args.nvd, nvd_max=args.nvd_max)
 
     ensure_directories(settings)
     destination = Path(args.output) if args.output else settings.scan_dir(args.scan_id) / "scan.json"

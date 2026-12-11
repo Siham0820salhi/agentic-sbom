@@ -61,8 +61,8 @@ footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 10px;
       Rapport de projet<br>11/12/2026</p>
       <div class="rule"></div>
       <p class="meta" style="font-size:.85rem">
-        609 avis de sécurité réels analysés &middot; 38 modules &middot;
-        1069 tests automatisés
+        609 avis de sécurité réels analysés &middot; 39 modules &middot;
+        1088 tests automatisés
       </p>
     </div><div class="toc"><h1 style="page-break-before:avoid">Sommaire</h1><ol>
       <li>Introduction et question de recherche</li>
@@ -218,7 +218,7 @@ footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 10px;
     méthodologique. L'architecture par contrats rend certaines erreurs
     <em>impossibles à écrire</em> : un statut « non affecté » ne peut pas être produit,
     une commande hors liste blanche ne peut pas être construite, un secret ne peut pas
-    entrer dans un événement de trace. Les 1069 tests du projet ne vérifient pas
+    entrer dans un événement de trace. Les 1088 tests du projet ne vérifient pas
     seulement que le code fonctionne ; ils vérifient qu'il reste honnête.</p><h1>8. Limites et menaces à la validité</h1><h2>8.1 Validité interne</h2><p>La comparaison porte sur deux lectures du <em>même</em> scan, ce qui écarte
     les différences d'implémentation entre outils, mais interdit de parler de précision
     ou de rappel : il n'existe pas de <strong>vérité terrain indépendante</strong>
@@ -246,7 +246,7 @@ footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 10px;
     projet Python de bout en bout : lecture des dépendances, construction du SBOM,
     interrogation d'OSV, analyse d'atteignabilité au niveau du paquet, priorisation par
     règles auditables et export aux formats JSON et CycloneDX. Le système comprend
-    38 modules et 1069 tests automatisés, et son architecture en couches est
+    39 modules et 1088 tests automatisés, et son architecture en couches est
     vérifiée par un test qui analyse le code source.</p><p>Sur un corpus de 4 projets et 609 avis de sécurité réels,
     la prise en compte de l'atteignabilité déplace 80 % des alertes vers une
     priorité inférieure, sans en écarter aucune. Le projet témoin, à 0 %, confirme que ce
