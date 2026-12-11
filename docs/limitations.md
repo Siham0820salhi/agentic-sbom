@@ -88,29 +88,57 @@ mise à jour majeure l'exige également.
 
 ## 7. Portée de l'évaluation
 
-**La limite la plus importante de ce travail.** La question de recherche porte sur les
-dépendances **transitives**. Or les quatre projets du corpus déclarent leurs dépendances
-dans un `requirements.txt`, qui ne porte aucun graphe transitif. Les quatre analyses
-publiées comptent donc **zéro dépendance transitive** :
+### 7.1 Deux corpus, et ce que chacun permet de dire
 
-| Projet | Directes | Transitives |
-|---|---|---|
-| bigapp | 20 | **0** |
-| webapp | 6 | **0** |
-| dataproc | 5 | **0** |
-| cleanproj (témoin) | 1 | **0** |
+L'évaluation porte sur **deux jeux de données**, et il faut savoir lequel on lit.
 
-Le mécanisme de graphe transitif est implémenté et couvert par des tests sur `uv.lock`
-et `poetry.lock`, mais il **n'a pas été exercé par l'évaluation**. L'hypothèse H2, qui
-porte sur les chemins de dépendances, n'est donc **pas testée** par les résultats
-publiés. Ce qui est mesuré est l'effet de l'atteignabilité sur des dépendances
-**directes**.
+| Corpus | Description des dépendances | Graphe transitif | Ce qu'il permet |
+|---|---|---|---|
+| `evaluation/corpus` (référence) | `requirements.txt` | **aucun** | Mesure l'effet de l'atteignabilité sur des dépendances **directes** uniquement |
+| `evaluation/corpus_locked` | `uv.lock` | **oui** | Permet seul de parler du risque **transitif** |
+
+Le corpus de référence et ses chiffres publiés (609 avis, 123 à examiner, 80 %) sont
+**inchangés**. Le second jeu s'ajoute, il ne remplace rien.
+
+### 7.2 Pourquoi le corpus de référence ne porte aucune transitive
+
+Ce n'est pas une limite du code d'analyse : le mécanisme de graphe est implémenté et
+testé. C'est que `requirements.txt` déclare `urllib3`, `idna`, `certifi` et `chardet`,
+qui sont en réalité **les dépendances de `requests`**. Le graphe avait été aplati à la
+main, et le projet se présentait donc lui-même comme n'ayant que des dépendances
+directes.
+
+En reconstruisant le corpus avec un vrai résolveur, un conflit apparaît : `requests==2.19.0`
+exige `urllib3>=1.21.1,<1.24` alors que le corpus épingle `urllib3==1.24.1`. `pip`
+installait cet ensemble sans se plaindre. Les deux épingles retirées pour rendre la
+résolution possible sont consignées dans `evaluation/corpus_locked/locking.json`.
+
+### 7.3 Ce que le corpus verrouillé établit
+
+679 avis, 185 restant à examiner. Mais le chiffre d'ensemble n'est pas le résultat
+intéressant : **l'atteignabilité ne traite pas les deux familles de la même façon.**
+
+| Famille | Avis | À examiner | Dépriorisé |
+|---|---:|---:|---:|
+| Directes | 557 | 123 | **78 %** |
+| Transitives | 122 | 62 | **49 %** |
+
+Une dépendance transitive dont le parent est importé est remontée comme
+*potentiellement utilisée*, par son chemin de dépendance. La méthode **conserve donc
+davantage d'avis transitifs** qu'elle n'en conserve de directs. C'est le comportement
+prudent attendu, et c'est un élément de réponse à l'hypothèse H2 — qui reste mesurée
+sur quatre projets construits pour l'exercice, et non démontrée.
+
+### 7.4 Les limites qui demeurent
 
 Les autres limites de l'évaluation :
 
 - **4 projets** construits pour l'exercice, et non 6 à 8 projets réels annotés comme le
   protocole d'origine le prévoyait. Leur composition — beaucoup de dépendances déclarées,
   peu importées — favorise mécaniquement une forte dépriorisation.
+- Les versions transitives du corpus verrouillé sont celles qu'un résolveur choisit
+  aujourd'hui, et non celles qu'un projet réel aurait figées à l'époque de ses
+  dépendances directes.
 - **Pas de vérité terrain indépendante** : la comparaison porte sur deux lectures du
   même scan (présence contre atteignabilité), pas sur une référence externe. On ne peut
   donc calculer ni précision ni rappel au sens strict.

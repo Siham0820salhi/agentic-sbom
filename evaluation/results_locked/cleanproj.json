@@ -1,0 +1,4395 @@
+{
+  "scan_id": "cleanproj",
+  "target": "evaluation\\corpus_locked\\cleanproj",
+  "status": "COMPLETED_PARTIAL",
+  "tool_version": "0.1.0",
+  "coverage": {
+    "sources_queried": [
+      "OSV"
+    ],
+    "sources_not_implemented": [
+      "EPSS",
+      "GHSA",
+      "GRYPE",
+      "KEV"
+    ],
+    "reachability_level": "PACKAGE_LEVEL",
+    "llm_used": false,
+    "notes": [
+      "Sources interrogées : OSV.",
+      "Sources non interrogées : EPSS, GHSA, GRYPE, KEV.",
+      "Le nombre de bases ayant retourné une vulnérabilité n'est pas un nombre de confirmations indépendantes : OSV redistribue des avis GitHub, et les bases se recouvrent."
+    ]
+  },
+  "sbom": {
+    "quality": {
+      "status": "COMPLETE",
+      "justification": "Every component resolved from uv.lock with an exact version and a known dependency type.",
+      "files_detected": [
+        "evaluation\\corpus_locked\\cleanproj\\uv.lock"
+      ],
+      "files_missing": [],
+      "lockfile_present": true,
+      "n_components": 5,
+      "n_direct": 1,
+      "n_transitive": 4,
+      "n_unknown_dependency_type": 0,
+      "n_exact_versions": 5,
+      "n_unknown_versions": 0,
+      "n_uncertain_provenance": 0,
+      "completeness_evidence": [
+        "uv.lock parsed, all 5 components resolved with an exact version and a known dependency type"
+      ],
+      "limitations": []
+    },
+    "components": [
+      {
+        "purl": "pkg:pypi/certifi@2026.11.20",
+        "name": "certifi",
+        "version": "2026.11.20",
+        "version_exact": true,
+        "ecosystem": "pypi",
+        "dependency_type": "TRANSITIVE",
+        "scope": "RUNTIME",
+        "parent_purls": [
+          "pkg:pypi/requests@2.32.3"
+        ],
+        "depth": 2,
+        "origin_file": "evaluation\\corpus_locked\\cleanproj\\uv.lock",
+        "uncertain_provenance": false
+      },
+      {
+        "purl": "pkg:pypi/charset-normalizer@3.5.3",
+        "name": "charset-normalizer",
+        "version": "3.5.3",
+        "version_exact": true,
+        "ecosystem": "pypi",
+        "dependency_type": "TRANSITIVE",
+        "scope": "RUNTIME",
+        "parent_purls": [
+          "pkg:pypi/requests@2.32.3"
+        ],
+        "depth": 2,
+        "origin_file": "evaluation\\corpus_locked\\cleanproj\\uv.lock",
+        "uncertain_provenance": false
+      },
+      {
+        "purl": "pkg:pypi/idna@3.15",
+        "name": "idna",
+        "version": "3.15",
+        "version_exact": true,
+        "ecosystem": "pypi",
+        "dependency_type": "TRANSITIVE",
+        "scope": "RUNTIME",
+        "parent_purls": [
+          "pkg:pypi/requests@2.32.3"
+        ],
+        "depth": 2,
+        "origin_file": "evaluation\\corpus_locked\\cleanproj\\uv.lock",
+        "uncertain_provenance": false
+      },
+      {
+        "purl": "pkg:pypi/requests@2.32.3",
+        "name": "requests",
+        "version": "2.32.3",
+        "version_exact": true,
+        "ecosystem": "pypi",
+        "dependency_type": "DIRECT",
+        "scope": "RUNTIME",
+        "parent_purls": [],
+        "depth": 1,
+        "origin_file": "evaluation\\corpus_locked\\cleanproj\\uv.lock",
+        "uncertain_provenance": false
+      },
+      {
+        "purl": "pkg:pypi/urllib3@2.2.3",
+        "name": "urllib3",
+        "version": "2.2.3",
+        "version_exact": true,
+        "ecosystem": "pypi",
+        "dependency_type": "TRANSITIVE",
+        "scope": "RUNTIME",
+        "parent_purls": [
+          "pkg:pypi/requests@2.32.3"
+        ],
+        "depth": 2,
+        "origin_file": "evaluation\\corpus_locked\\cleanproj\\uv.lock",
+        "uncertain_provenance": false
+      }
+    ],
+    "edges": [
+      [
+        "pkg:pypi/requests@2.32.3",
+        "pkg:pypi/certifi@2026.11.20"
+      ],
+      [
+        "pkg:pypi/requests@2.32.3",
+        "pkg:pypi/charset-normalizer@3.5.3"
+      ],
+      [
+        "pkg:pypi/requests@2.32.3",
+        "pkg:pypi/idna@3.15"
+      ],
+      [
+        "pkg:pypi/requests@2.32.3",
+        "pkg:pypi/urllib3@2.2.3"
+      ],
+      [
+        "root",
+        "pkg:pypi/requests@2.32.3"
+      ]
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "vuln_id": "GHSA-9hjg-9r4m-mvj7",
+      "cve_id": "CVE-2024-47081",
+      "ghsa_id": "GHSA-9hjg-9r4m-mvj7",
+      "osv_id": "GHSA-9hjg-9r4m-mvj7",
+      "aliases": [
+        "CVE-2024-47081",
+        "PYSEC-2026-1872"
+      ],
+      "purl": "pkg:pypi/requests@2.32.3",
+      "package": "requests",
+      "ecosystem": "pypi",
+      "installed_version": "2.32.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-9hjg-9r4m-mvj7",
+          "aliases": [
+            "CVE-2024-47081",
+            "PYSEC-2026-1872"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/psf/requests/security/advisories/GHSA-9hjg-9r4m-mvj7",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-47081",
+            "https://github.com/psf/requests/pull/6965",
+            "https://github.com/psf/requests/commit/96ba401c1296ab1dda74a2365ef36d88f7d144ef",
+            "https://github.com/advisories/GHSA-9hjg-9r4m-mvj7",
+            "https://github.com/psf/requests",
+            "https://github.com/psf/requests/releases/tag/v2.32.4",
+            "https://github.com/pypa/advisory-database/tree/main/vulns/requests/PYSEC-2026-1872.yaml",
+            "https://pypi.org/project/requests",
+            "https://requests.readthedocs.io/en/latest/api/#requests.Session.trust_env"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.32.4"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.32.4",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.3,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.819937Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "GHSA-gc5v-m9x4-r6x2",
+      "cve_id": "CVE-2026-25645",
+      "ghsa_id": "GHSA-gc5v-m9x4-r6x2",
+      "osv_id": "GHSA-gc5v-m9x4-r6x2",
+      "aliases": [
+        "CVE-2026-25645",
+        "PYSEC-2026-2275"
+      ],
+      "purl": "pkg:pypi/requests@2.32.3",
+      "package": "requests",
+      "ecosystem": "pypi",
+      "installed_version": "2.32.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-gc5v-m9x4-r6x2",
+          "aliases": [
+            "CVE-2026-25645",
+            "PYSEC-2026-2275"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/psf/requests/security/advisories/GHSA-gc5v-m9x4-r6x2",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-25645",
+            "https://github.com/psf/requests/commit/66d21cb07bd6255b1280291c4fafb71803cdb3b7",
+            "https://github.com/psf/requests",
+            "https://github.com/psf/requests/releases/tag/v2.33.0"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.33.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.33.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 4.4,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:H/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-1872",
+      "cve_id": "CVE-2024-47081",
+      "ghsa_id": "GHSA-9hjg-9r4m-mvj7",
+      "osv_id": "PYSEC-2026-1872",
+      "aliases": [
+        "CVE-2024-47081",
+        "GHSA-9hjg-9r4m-mvj7"
+      ],
+      "purl": "pkg:pypi/requests@2.32.3",
+      "package": "requests",
+      "ecosystem": "pypi",
+      "installed_version": "2.32.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-1872",
+          "aliases": [
+            "CVE-2024-47081",
+            "GHSA-9hjg-9r4m-mvj7"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/psf/requests/security/advisories/GHSA-9hjg-9r4m-mvj7",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-47081",
+            "https://github.com/psf/requests/pull/6965",
+            "https://github.com/psf/requests/commit/96ba401c1296ab1dda74a2365ef36d88f7d144ef",
+            "https://github.com/psf/requests",
+            "https://requests.readthedocs.io/en/latest/api/#requests.Session.trust_env",
+            "https://seclists.org/fulldisclosure/2025/Jun/2",
+            "http://seclists.org/fulldisclosure/2025/Jun/2",
+            "http://www.openwall.com/lists/oss-security/2025/06/03/11",
+            "http://www.openwall.com/lists/oss-security/2025/06/03/9"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.32.4"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.32.4",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.3,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-2275",
+      "cve_id": "CVE-2026-25645",
+      "ghsa_id": "GHSA-gc5v-m9x4-r6x2",
+      "osv_id": "PYSEC-2026-2275",
+      "aliases": [
+        "CVE-2026-25645",
+        "GHSA-gc5v-m9x4-r6x2"
+      ],
+      "purl": "pkg:pypi/requests@2.32.3",
+      "package": "requests",
+      "ecosystem": "pypi",
+      "installed_version": "2.32.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-2275",
+          "aliases": [
+            "CVE-2026-25645",
+            "GHSA-gc5v-m9x4-r6x2"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/psf/requests/releases/tag/v2.33.0",
+            "https://github.com/psf/requests/security/advisories/GHSA-gc5v-m9x4-r6x2",
+            "https://github.com/psf/requests/commit/66d21cb07bd6255b1280291c4fafb71803cdb3b7"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.33.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.33.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.5,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "GHSA-2xpw-w6gg-jr37",
+      "cve_id": "CVE-2025-66471",
+      "ghsa_id": "GHSA-2xpw-w6gg-jr37",
+      "osv_id": "GHSA-2xpw-w6gg-jr37",
+      "aliases": [
+        "CVE-2025-66471",
+        "PYSEC-2026-1994"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-2xpw-w6gg-jr37",
+          "aliases": [
+            "CVE-2025-66471",
+            "PYSEC-2026-1994"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-2xpw-w6gg-jr37",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-66471",
+            "https://github.com/urllib3/urllib3/commit/c19571de34c47de3a766541b041637ba5f716ed7",
+            "https://github.com/urllib3/urllib3/commit/d0fde3672e4a4093f7587858dccfc298eb66e46c",
+            "https://github.com/advisories/GHSA-2xpw-w6gg-jr37",
+            "https://github.com/pypa/advisory-database/tree/main/vulns/urllib3/PYSEC-2026-1994.yaml",
+            "https://github.com/urllib3/urllib3",
+            "https://pypi.org/project/urllib3"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.6.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.6.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "GHSA-38jv-5279-wg99",
+      "cve_id": "CVE-2026-21441",
+      "ghsa_id": "GHSA-38jv-5279-wg99",
+      "osv_id": "GHSA-38jv-5279-wg99",
+      "aliases": [
+        "CVE-2026-21441",
+        "PYSEC-2026-1996"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-38jv-5279-wg99",
+          "aliases": [
+            "CVE-2026-21441",
+            "PYSEC-2026-1996"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-38jv-5279-wg99",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-21441",
+            "https://github.com/urllib3/urllib3/commit/8864ac407bba8607950025e0979c4c69bc7abc7b",
+            "https://github.com/urllib3/urllib3",
+            "https://lists.debian.org/debian-lts-announce/2026/01/msg00017.html"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.22"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.6.3"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.6.3",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 7.5,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "GHSA-48p4-8xcf-vxj5",
+      "cve_id": "CVE-2025-50182",
+      "ghsa_id": "GHSA-48p4-8xcf-vxj5",
+      "osv_id": "GHSA-48p4-8xcf-vxj5",
+      "aliases": [
+        "CVE-2025-50182",
+        "PYSEC-2026-1997"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-48p4-8xcf-vxj5",
+          "aliases": [
+            "CVE-2025-50182",
+            "PYSEC-2026-1997"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-48p4-8xcf-vxj5",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-50182",
+            "https://github.com/urllib3/urllib3/commit/7eb4a2aafe49a279c29b6d1f0ed0f42e9736194f",
+            "https://github.com/urllib3/urllib3",
+            "https://github.com/urllib3/urllib3/releases/tag/2.5.0"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "2.2.0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.5.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.5.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.3,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "GHSA-8988-9cw3-xx77",
+      "cve_id": "CVE-2026-97687",
+      "ghsa_id": "GHSA-8988-9cw3-xx77",
+      "osv_id": "GHSA-8988-9cw3-xx77",
+      "aliases": [
+        "CVE-2026-97687",
+        "PYSEC-2026-4175"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-8988-9cw3-xx77",
+          "aliases": [
+            "CVE-2026-97687",
+            "PYSEC-2026-4175"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-8988-9cw3-xx77",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-97687",
+            "https://github.com/urllib3/urllib3/pull/5093",
+            "https://github.com/urllib3/urllib3/commit/07408cec79d1856d81bb42c74a904a24fdb9e465",
+            "https://github.com/urllib3/urllib3/commit/b6447295fff7b38fdffc67e0df9712d60cef3cc3",
+            "https://github.com/urllib3/urllib3",
+            "https://github.com/urllib3/urllib3/releases/tag/2.8.0"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.26.0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.8.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.8.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "GHSA-gm62-xv2j-4w53",
+      "cve_id": "CVE-2025-66418",
+      "ghsa_id": "GHSA-gm62-xv2j-4w53",
+      "osv_id": "GHSA-gm62-xv2j-4w53",
+      "aliases": [
+        "CVE-2025-66418",
+        "PYSEC-2026-1998"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-gm62-xv2j-4w53",
+          "aliases": [
+            "CVE-2025-66418",
+            "PYSEC-2026-1998"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-gm62-xv2j-4w53",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-66418",
+            "https://github.com/urllib3/urllib3/commit/24d7b67eac89f94e11003424bcf0d8f7b72222a8",
+            "https://github.com/urllib3/urllib3"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.24"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.6.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.6.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "GHSA-pq67-6m6q-mj2v",
+      "cve_id": "CVE-2025-50181",
+      "ghsa_id": "GHSA-pq67-6m6q-mj2v",
+      "osv_id": "GHSA-pq67-6m6q-mj2v",
+      "aliases": [
+        "CVE-2025-50181",
+        "PYSEC-2026-1999"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-pq67-6m6q-mj2v",
+          "aliases": [
+            "CVE-2025-50181",
+            "PYSEC-2026-1999"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-pq67-6m6q-mj2v",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-50181",
+            "https://github.com/urllib3/urllib3/commit/f05b1329126d5be6de501f9d1e3e36738bc08857",
+            "https://github.com/urllib3/urllib3",
+            "https://github.com/urllib3/urllib3/releases/tag/2.5.0"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.5.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.5.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.3,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "GHSA-qccp-gfcp-xxvc",
+      "cve_id": "CVE-2026-44431",
+      "ghsa_id": "GHSA-qccp-gfcp-xxvc",
+      "osv_id": "GHSA-qccp-gfcp-xxvc",
+      "aliases": [
+        "CVE-2026-44431",
+        "PYSEC-2026-141"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-qccp-gfcp-xxvc",
+          "aliases": [
+            "CVE-2026-44431",
+            "PYSEC-2026-141"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-qccp-gfcp-xxvc",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-44431",
+            "https://github.com/urllib3/urllib3"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.23"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.7.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.7.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.3,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "GHSA-vxq7-64xx-v4gw",
+      "cve_id": "CVE-2026-97689",
+      "ghsa_id": "GHSA-vxq7-64xx-v4gw",
+      "osv_id": "GHSA-vxq7-64xx-v4gw",
+      "aliases": [
+        "CVE-2026-97689",
+        "PYSEC-2026-4177"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "GHSA-vxq7-64xx-v4gw",
+          "aliases": [
+            "CVE-2026-97689",
+            "PYSEC-2026-4177"
+          ],
+          "upstream_origin": "GHSA",
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-vxq7-64xx-v4gw",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-97689",
+            "https://github.com/urllib3/urllib3/commit/cd770b059b543be29298ea5c52afb0b1b090f5ed",
+            "https://github.com/urllib3/urllib3",
+            "https://github.com/urllib3/urllib3/releases/tag/2.8.0"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.10.3"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.8.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.8.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-141",
+      "cve_id": "CVE-2026-44431",
+      "ghsa_id": "GHSA-qccp-gfcp-xxvc",
+      "osv_id": "PYSEC-2026-141",
+      "aliases": [
+        "CVE-2026-44431",
+        "GHSA-qccp-gfcp-xxvc"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-141",
+          "aliases": [
+            "CVE-2026-44431",
+            "GHSA-qccp-gfcp-xxvc"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-qccp-gfcp-xxvc"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.23"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.7.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.7.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.3,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-1994",
+      "cve_id": "CVE-2025-66471",
+      "ghsa_id": "GHSA-2xpw-w6gg-jr37",
+      "osv_id": "PYSEC-2026-1994",
+      "aliases": [
+        "CVE-2025-66471",
+        "GHSA-2xpw-w6gg-jr37"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-1994",
+          "aliases": [
+            "CVE-2025-66471",
+            "GHSA-2xpw-w6gg-jr37"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-2xpw-w6gg-jr37",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-66471",
+            "https://github.com/urllib3/urllib3/commit/c19571de34c47de3a766541b041637ba5f716ed7",
+            "https://github.com/urllib3/urllib3",
+            "https://pypi.org/project/urllib3",
+            "https://github.com/advisories/GHSA-2xpw-w6gg-jr37"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.6.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.6.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-1996",
+      "cve_id": "CVE-2026-21441",
+      "ghsa_id": "GHSA-38jv-5279-wg99",
+      "osv_id": "PYSEC-2026-1996",
+      "aliases": [
+        "CVE-2026-21441",
+        "GHSA-38jv-5279-wg99"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-1996",
+          "aliases": [
+            "CVE-2026-21441",
+            "GHSA-38jv-5279-wg99"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-38jv-5279-wg99",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-21441",
+            "https://github.com/urllib3/urllib3/commit/8864ac407bba8607950025e0979c4c69bc7abc7b",
+            "https://github.com/urllib3/urllib3",
+            "https://lists.debian.org/debian-lts-announce/2026/01/msg00017.html",
+            "https://pypi.org/project/urllib3",
+            "https://github.com/advisories/GHSA-38jv-5279-wg99"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.22"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.6.3"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.6.3",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 7.5,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-1997",
+      "cve_id": "CVE-2025-50182",
+      "ghsa_id": "GHSA-48p4-8xcf-vxj5",
+      "osv_id": "PYSEC-2026-1997",
+      "aliases": [
+        "CVE-2025-50182",
+        "GHSA-48p4-8xcf-vxj5"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-1997",
+          "aliases": [
+            "CVE-2025-50182",
+            "GHSA-48p4-8xcf-vxj5"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-48p4-8xcf-vxj5",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-50182",
+            "https://github.com/urllib3/urllib3/commit/7eb4a2aafe49a279c29b6d1f0ed0f42e9736194f",
+            "https://github.com/urllib3/urllib3",
+            "https://github.com/urllib3/urllib3/releases/tag/2.5.0",
+            "https://pypi.org/project/urllib3",
+            "https://github.com/advisories/GHSA-48p4-8xcf-vxj5"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "2.2.0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.5.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.5.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.3,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.820946Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-1998",
+      "cve_id": "CVE-2025-66418",
+      "ghsa_id": "GHSA-gm62-xv2j-4w53",
+      "osv_id": "PYSEC-2026-1998",
+      "aliases": [
+        "CVE-2025-66418",
+        "GHSA-gm62-xv2j-4w53"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-1998",
+          "aliases": [
+            "CVE-2025-66418",
+            "GHSA-gm62-xv2j-4w53"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-gm62-xv2j-4w53",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-66418",
+            "https://github.com/urllib3/urllib3/commit/24d7b67eac89f94e11003424bcf0d8f7b72222a8",
+            "https://github.com/urllib3/urllib3",
+            "https://pypi.org/project/urllib3",
+            "https://github.com/advisories/GHSA-gm62-xv2j-4w53"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.821945Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.24"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.6.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.6.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-1999",
+      "cve_id": "CVE-2025-50181",
+      "ghsa_id": "GHSA-pq67-6m6q-mj2v",
+      "osv_id": "PYSEC-2026-1999",
+      "aliases": [
+        "CVE-2025-50181",
+        "GHSA-pq67-6m6q-mj2v"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-1999",
+          "aliases": [
+            "CVE-2025-50181",
+            "GHSA-pq67-6m6q-mj2v"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-pq67-6m6q-mj2v",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-50181",
+            "https://github.com/urllib3/urllib3/commit/f05b1329126d5be6de501f9d1e3e36738bc08857",
+            "https://github.com/urllib3/urllib3",
+            "https://github.com/urllib3/urllib3/releases/tag/2.5.0",
+            "https://pypi.org/project/urllib3",
+            "https://github.com/advisories/GHSA-pq67-6m6q-mj2v"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.821945Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.5.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.5.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [
+        {
+          "score": 5.3,
+          "version": "3.1",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N",
+          "source": "OSV",
+          "retrieved_at": "2026-12-11T16:47:36.821945Z"
+        }
+      ],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-4175",
+      "cve_id": "CVE-2026-97687",
+      "ghsa_id": "GHSA-8988-9cw3-xx77",
+      "osv_id": "PYSEC-2026-4175",
+      "aliases": [
+        "CVE-2026-97687",
+        "GHSA-8988-9cw3-xx77"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-4175",
+          "aliases": [
+            "CVE-2026-97687",
+            "GHSA-8988-9cw3-xx77"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-8988-9cw3-xx77",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-97687",
+            "https://github.com/urllib3/urllib3/pull/5093",
+            "https://github.com/urllib3/urllib3/commit/07408cec79d1856d81bb42c74a904a24fdb9e465",
+            "https://github.com/urllib3/urllib3/commit/b6447295fff7b38fdffc67e0df9712d60cef3cc3",
+            "https://github.com/urllib3/urllib3",
+            "https://github.com/urllib3/urllib3/releases/tag/2.8.0",
+            "https://pypi.org/project/urllib3",
+            "https://github.com/advisories/GHSA-8988-9cw3-xx77"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.821945Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.26.0"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.8.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.8.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    },
+    {
+      "vuln_id": "PYSEC-2026-4177",
+      "cve_id": "CVE-2026-97689",
+      "ghsa_id": "GHSA-vxq7-64xx-v4gw",
+      "osv_id": "PYSEC-2026-4177",
+      "aliases": [
+        "CVE-2026-97689",
+        "GHSA-vxq7-64xx-v4gw"
+      ],
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "package": "urllib3",
+      "ecosystem": "pypi",
+      "installed_version": "2.2.3",
+      "source_records": [
+        {
+          "source": "OSV",
+          "advisory_id": "PYSEC-2026-4177",
+          "aliases": [
+            "CVE-2026-97689",
+            "GHSA-vxq7-64xx-v4gw"
+          ],
+          "upstream_origin": null,
+          "references": [
+            "https://github.com/urllib3/urllib3/security/advisories/GHSA-vxq7-64xx-v4gw",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-97689",
+            "https://github.com/urllib3/urllib3/commit/cd770b059b543be29298ea5c52afb0b1b090f5ed",
+            "https://github.com/urllib3/urllib3",
+            "https://github.com/urllib3/urllib3/releases/tag/2.8.0",
+            "https://pypi.org/project/urllib3",
+            "https://github.com/advisories/GHSA-vxq7-64xx-v4gw"
+          ],
+          "retrieved_at": "2026-12-11T16:47:36.821945Z"
+        }
+      ],
+      "affected_ranges": [
+        {
+          "range_type": "ECOSYSTEM",
+          "events": [
+            {
+              "kind": "introduced",
+              "value": "1.10.3"
+            },
+            {
+              "kind": "fixed",
+              "value": "2.8.0"
+            }
+          ],
+          "source": "OSV",
+          "repo": null
+        }
+      ],
+      "fixed_versions": [
+        {
+          "version": "2.8.0",
+          "source": "OSV",
+          "range_type": "ECOSYSTEM"
+        }
+      ],
+      "cvss": [],
+      "epss": null,
+      "kev": null,
+      "cpe_matches": [],
+      "contradictions": [],
+      "version_check": {
+        "status": "AFFECTED",
+        "method": "pep440 osv events",
+        "detail": "inside an affected ECOSYSTEM range"
+      },
+      "verification_level": "VERIFIED",
+      "missing_info": []
+    }
+  ],
+  "findings": {
+    "GHSA-9hjg-9r4m-mvj7|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "GHSA-9hjg-9r4m-mvj7",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "dependency_type": "DIRECT",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported by the analysed code"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "The package is imported; the call of the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "GHSA-gc5v-m9x4-r6x2|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "GHSA-gc5v-m9x4-r6x2",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "dependency_type": "DIRECT",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported by the analysed code"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "The package is imported; the call of the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-1872|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "PYSEC-2026-1872",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "dependency_type": "DIRECT",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported by the analysed code"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "The package is imported; the call of the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-2275|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "PYSEC-2026-2275",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "dependency_type": "DIRECT",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported by the analysed code"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "The package is imported; the call of the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "GHSA-2xpw-w6gg-jr37|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-2xpw-w6gg-jr37",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "GHSA-38jv-5279-wg99|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-38jv-5279-wg99",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "GHSA-48p4-8xcf-vxj5|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-48p4-8xcf-vxj5",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "GHSA-8988-9cw3-xx77|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-8988-9cw3-xx77",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "GHSA-gm62-xv2j-4w53|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-gm62-xv2j-4w53",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "GHSA-pq67-6m6q-mj2v|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-pq67-6m6q-mj2v",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "GHSA-qccp-gfcp-xxvc|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-qccp-gfcp-xxvc",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "GHSA-vxq7-64xx-v4gw|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-vxq7-64xx-v4gw",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-141|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-141",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-1994|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-1994",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-1996|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-1996",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-1997|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-1997",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-1998|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-1998",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-1999|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-1999",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-4175|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-4175",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    },
+    "PYSEC-2026-4177|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-4177",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "dependency_type": "TRANSITIVE",
+      "status": "POTENTIALLY_USED",
+      "level": "PACKAGE_LEVEL",
+      "candidates": [],
+      "selected_candidate_id": null,
+      "package_wide_advisory": false,
+      "dependency_paths": [
+        [
+          "pkg:pypi/requests@2.32.3",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      ],
+      "evidence": [
+        {
+          "kind": "PARENT_IMPORT",
+          "file": "main.py",
+          "line": 2,
+          "snippet": null,
+          "detail": "requests is imported and depends on urllib3"
+        },
+        {
+          "kind": "DEPENDENCY_PATH",
+          "file": null,
+          "line": null,
+          "snippet": null,
+          "detail": "root -> pkg:pypi/requests@2.32.3 -> pkg:pypi/urllib3@2.2.3"
+        }
+      ],
+      "analyzed_scope": [
+        "1 Python file(s) under the project root"
+      ],
+      "limitations": [
+        "the import name was derived from the package name by convention, not from a verified mapping",
+        "reached through a parent: the analysed code does not import this package directly"
+      ],
+      "confidence": "LOW",
+      "confidence_justification": "A parent package is imported; whether it uses the vulnerable code is not established.",
+      "llm_assisted": false
+    }
+  },
+  "remediation": {
+    "GHSA-9hjg-9r4m-mvj7|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "GHSA-9hjg-9r4m-mvj7",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "ecosystem": "pypi",
+      "current_version": "2.32.3",
+      "recommended_version": "2.32.4",
+      "update_type": "PATCH",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install requests==2.32.4"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.3,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: PATCH"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.32.4 leaves every affected range declared for requests.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "GHSA-gc5v-m9x4-r6x2|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "GHSA-gc5v-m9x4-r6x2",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "ecosystem": "pypi",
+      "current_version": "2.32.3",
+      "recommended_version": "2.33.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install requests==2.33.0"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 4.4,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.33.0 leaves every affected range declared for requests.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-1872|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "PYSEC-2026-1872",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "ecosystem": "pypi",
+      "current_version": "2.32.3",
+      "recommended_version": "2.32.4",
+      "update_type": "PATCH",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install requests==2.32.4"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.3,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: PATCH"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.32.4 leaves every affected range declared for requests.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-2275|pkg:pypi/requests@2.32.3": {
+      "vuln_id": "PYSEC-2026-2275",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "ecosystem": "pypi",
+      "current_version": "2.32.3",
+      "recommended_version": "2.33.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install requests==2.33.0"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.5,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.33.0 leaves every affected range declared for requests.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "GHSA-2xpw-w6gg-jr37|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-2xpw-w6gg-jr37",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.6.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.6.0"
+      ],
+      "executed": false,
+      "risk_priority": "UNKNOWN",
+      "priority_rule": "R8-NO-SCORE",
+      "priority_inputs": {
+        "cvss_max": null,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.6.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "GHSA-38jv-5279-wg99|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-38jv-5279-wg99",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.6.3",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.6.3"
+      ],
+      "executed": false,
+      "risk_priority": "HIGH",
+      "priority_rule": "R2-USED-HIGH",
+      "priority_inputs": {
+        "cvss_max": 7.5,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.6.3 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "GHSA-48p4-8xcf-vxj5|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-48p4-8xcf-vxj5",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.5.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.5.0"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.3,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.5.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "GHSA-8988-9cw3-xx77|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-8988-9cw3-xx77",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.8.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.8.0"
+      ],
+      "executed": false,
+      "risk_priority": "UNKNOWN",
+      "priority_rule": "R8-NO-SCORE",
+      "priority_inputs": {
+        "cvss_max": null,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.8.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "GHSA-gm62-xv2j-4w53|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-gm62-xv2j-4w53",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.6.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.6.0"
+      ],
+      "executed": false,
+      "risk_priority": "UNKNOWN",
+      "priority_rule": "R8-NO-SCORE",
+      "priority_inputs": {
+        "cvss_max": null,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.6.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "GHSA-pq67-6m6q-mj2v|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-pq67-6m6q-mj2v",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.5.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.5.0"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.3,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.5.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "GHSA-qccp-gfcp-xxvc|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-qccp-gfcp-xxvc",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.7.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.7.0"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.3,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.7.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "GHSA-vxq7-64xx-v4gw|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "GHSA-vxq7-64xx-v4gw",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.8.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.8.0"
+      ],
+      "executed": false,
+      "risk_priority": "UNKNOWN",
+      "priority_rule": "R8-NO-SCORE",
+      "priority_inputs": {
+        "cvss_max": null,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.8.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-141|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-141",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.7.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.7.0"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.3,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.7.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-1994|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-1994",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.6.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.6.0"
+      ],
+      "executed": false,
+      "risk_priority": "UNKNOWN",
+      "priority_rule": "R8-NO-SCORE",
+      "priority_inputs": {
+        "cvss_max": null,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.6.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-1996|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-1996",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.6.3",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.6.3"
+      ],
+      "executed": false,
+      "risk_priority": "HIGH",
+      "priority_rule": "R2-USED-HIGH",
+      "priority_inputs": {
+        "cvss_max": 7.5,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.6.3 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-1997|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-1997",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.5.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.5.0"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.3,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.5.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-1998|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-1998",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.6.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.6.0"
+      ],
+      "executed": false,
+      "risk_priority": "UNKNOWN",
+      "priority_rule": "R8-NO-SCORE",
+      "priority_inputs": {
+        "cvss_max": null,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.6.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-1999|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-1999",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.5.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.5.0"
+      ],
+      "executed": false,
+      "risk_priority": "MEDIUM",
+      "priority_rule": "R3-USED",
+      "priority_inputs": {
+        "cvss_max": 5.3,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.5.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-4175|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-4175",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.8.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.8.0"
+      ],
+      "executed": false,
+      "risk_priority": "UNKNOWN",
+      "priority_rule": "R8-NO-SCORE",
+      "priority_inputs": {
+        "cvss_max": null,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.8.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    },
+    "PYSEC-2026-4177|pkg:pypi/urllib3@2.2.3": {
+      "vuln_id": "PYSEC-2026-4177",
+      "purl": "pkg:pypi/urllib3@2.2.3",
+      "ecosystem": "pypi",
+      "current_version": "2.2.3",
+      "recommended_version": "2.8.0",
+      "update_type": "MINOR",
+      "strategy": "UPGRADE_DIRECT",
+      "option_id": "o1",
+      "proposed_commands": [
+        "pip install urllib3==2.8.0"
+      ],
+      "executed": false,
+      "risk_priority": "UNKNOWN",
+      "priority_rule": "R8-NO-SCORE",
+      "priority_inputs": {
+        "cvss_max": null,
+        "epss": null,
+        "kev_listed": null,
+        "reachability": "POTENTIALLY_USED",
+        "scope": "RUNTIME"
+      },
+      "difficulty": "LOW",
+      "difficulty_factors": [
+        "update type: MINOR"
+      ],
+      "fix_verified": true,
+      "constraints_verified": null,
+      "justification": "Version 2.8.0 leaves every affected range declared for urllib3.",
+      "recommended_tests": [
+        "run the project test suite after the update"
+      ],
+      "requires_human_validation": true,
+      "human_validation_reasons": [
+        "the project constraints were not resolved: no resolver is run"
+      ]
+    }
+  },
+  "metrics": {
+    "components": 5,
+    "direct": 1,
+    "transitive": 4,
+    "alerts_by_presence": 20,
+    "alerts_after_reachability": 20,
+    "reachability": {
+      "REACHABLE": 0,
+      "NOT_DEMONSTRATED": 0,
+      "UNKNOWN": 0,
+      "POTENTIALLY_USED": 20
+    },
+    "severity": {
+      "MEDIUM": 10,
+      "UNRATED": 8,
+      "HIGH": 2
+    },
+    "priority": {
+      "MEDIUM": 10,
+      "UNKNOWN": 8,
+      "HIGH": 2
+    },
+    "quick_wins": [
+      {
+        "purl": "pkg:pypi/urllib3",
+        "version": "2.6.0",
+        "fixes": 4
+      },
+      {
+        "purl": "pkg:pypi/urllib3",
+        "version": "2.5.0",
+        "fixes": 4
+      },
+      {
+        "purl": "pkg:pypi/urllib3",
+        "version": "2.8.0",
+        "fixes": 4
+      },
+      {
+        "purl": "pkg:pypi/requests",
+        "version": "2.32.4",
+        "fixes": 2
+      },
+      {
+        "purl": "pkg:pypi/requests",
+        "version": "2.33.0",
+        "fixes": 2
+      },
+      {
+        "purl": "pkg:pypi/urllib3",
+        "version": "2.6.3",
+        "fixes": 2
+      },
+      {
+        "purl": "pkg:pypi/urllib3",
+        "version": "2.7.0",
+        "fixes": 2
+      }
+    ],
+    "duration_s": 5.0,
+    "by_dependency_type": {
+      "DIRECT": {
+        "components": 1,
+        "alerts": 4,
+        "still_to_examine": 4,
+        "reachability": {
+          "POTENTIALLY_USED": 4
+        },
+        "max_depth": 1
+      },
+      "TRANSITIVE": {
+        "components": 4,
+        "alerts": 16,
+        "still_to_examine": 16,
+        "reachability": {
+          "POTENTIALLY_USED": 16
+        },
+        "max_depth": 2
+      },
+      "UNKNOWN": {
+        "components": 0,
+        "alerts": 0,
+        "still_to_examine": 0,
+        "reachability": {},
+        "max_depth": null
+      }
+    },
+    "dependency_graph_observed": true
+  },
+  "errors": [],
+  "counters": {
+    "python_files": 1,
+    "imports_found": 1,
+    "api_calls": 21,
+    "a5_narrate_attempts": 1,
+    "partial_reasons": 1
+  },
+  "cyclonedx": {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "version": 1,
+    "metadata": {
+      "timestamp": "2026-12-11T16:47:36.835448+00:00",
+      "tools": [
+        {
+          "vendor": "agenticsbom",
+          "name": "agenticsbom",
+          "version": "0.1.0"
+        }
+      ],
+      "component": {
+        "type": "application",
+        "bom-ref": "cleanproj@root",
+        "name": "cleanproj"
+      },
+      "properties": [
+        {
+          "name": "agenticsbom:sbom_quality",
+          "value": "COMPLETE"
+        },
+        {
+          "name": "agenticsbom:justification",
+          "value": "Every component resolved from uv.lock with an exact version and a known dependency type."
+        }
+      ]
+    },
+    "components": [
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/certifi@2026.11.20",
+        "name": "certifi",
+        "purl": "pkg:pypi/certifi@2026.11.20",
+        "version": "2026.11.20",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "TRANSITIVE"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "2"
+          }
+        ]
+      },
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/charset-normalizer@3.5.3",
+        "name": "charset-normalizer",
+        "purl": "pkg:pypi/charset-normalizer@3.5.3",
+        "version": "3.5.3",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "TRANSITIVE"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "2"
+          }
+        ]
+      },
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/idna@3.15",
+        "name": "idna",
+        "purl": "pkg:pypi/idna@3.15",
+        "version": "3.15",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "TRANSITIVE"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "2"
+          }
+        ]
+      },
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/requests@2.32.3",
+        "name": "requests",
+        "purl": "pkg:pypi/requests@2.32.3",
+        "version": "2.32.3",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "DIRECT"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/urllib3@2.2.3",
+        "name": "urllib3",
+        "purl": "pkg:pypi/urllib3@2.2.3",
+        "version": "2.2.3",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "TRANSITIVE"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "2"
+          }
+        ]
+      }
+    ],
+    "dependencies": [
+      {
+        "ref": "cleanproj@root",
+        "dependsOn": [
+          "pkg:pypi/requests@2.32.3"
+        ]
+      },
+      {
+        "ref": "pkg:pypi/requests@2.32.3",
+        "dependsOn": [
+          "pkg:pypi/certifi@2026.11.20",
+          "pkg:pypi/charset-normalizer@3.5.3",
+          "pkg:pypi/idna@3.15",
+          "pkg:pypi/urllib3@2.2.3"
+        ]
+      }
+    ],
+    "vulnerabilities": [
+      {
+        "bom-ref": "GHSA-9hjg-9r4m-mvj7|pkg:pypi/requests@2.32.3",
+        "id": "GHSA-9hjg-9r4m-mvj7",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-9hjg-9r4m-mvj7"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.32.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-47081",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1872",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-gc5v-m9x4-r6x2|pkg:pypi/requests@2.32.3",
+        "id": "GHSA-gc5v-m9x4-r6x2",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-gc5v-m9x4-r6x2"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.32.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-25645",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-2275",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 4.4,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:H/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1872|pkg:pypi/requests@2.32.3",
+        "id": "PYSEC-2026-1872",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1872"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.32.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-47081",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-9hjg-9r4m-mvj7",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-2275|pkg:pypi/requests@2.32.3",
+        "id": "PYSEC-2026-2275",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-2275"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.32.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-25645",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-gc5v-m9x4-r6x2",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.5,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-2xpw-w6gg-jr37|pkg:pypi/urllib3@2.2.3",
+        "id": "GHSA-2xpw-w6gg-jr37",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-2xpw-w6gg-jr37"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-66471",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1994",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-38jv-5279-wg99|pkg:pypi/urllib3@2.2.3",
+        "id": "GHSA-38jv-5279-wg99",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-38jv-5279-wg99"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-21441",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1996",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-48p4-8xcf-vxj5|pkg:pypi/urllib3@2.2.3",
+        "id": "GHSA-48p4-8xcf-vxj5",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-48p4-8xcf-vxj5"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-50182",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1997",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-8988-9cw3-xx77|pkg:pypi/urllib3@2.2.3",
+        "id": "GHSA-8988-9cw3-xx77",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-8988-9cw3-xx77"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-97687",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-4175",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-gm62-xv2j-4w53|pkg:pypi/urllib3@2.2.3",
+        "id": "GHSA-gm62-xv2j-4w53",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-gm62-xv2j-4w53"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-66418",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1998",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-pq67-6m6q-mj2v|pkg:pypi/urllib3@2.2.3",
+        "id": "GHSA-pq67-6m6q-mj2v",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-pq67-6m6q-mj2v"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-50181",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1999",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-qccp-gfcp-xxvc|pkg:pypi/urllib3@2.2.3",
+        "id": "GHSA-qccp-gfcp-xxvc",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-qccp-gfcp-xxvc"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-44431",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-141",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-vxq7-64xx-v4gw|pkg:pypi/urllib3@2.2.3",
+        "id": "GHSA-vxq7-64xx-v4gw",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-vxq7-64xx-v4gw"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-97689",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-4177",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-141|pkg:pypi/urllib3@2.2.3",
+        "id": "PYSEC-2026-141",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-141"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-44431",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-qccp-gfcp-xxvc",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1994|pkg:pypi/urllib3@2.2.3",
+        "id": "PYSEC-2026-1994",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1994"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-66471",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-2xpw-w6gg-jr37",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1996|pkg:pypi/urllib3@2.2.3",
+        "id": "PYSEC-2026-1996",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1996"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-21441",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-38jv-5279-wg99",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1997|pkg:pypi/urllib3@2.2.3",
+        "id": "PYSEC-2026-1997",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1997"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-50182",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-48p4-8xcf-vxj5",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1998|pkg:pypi/urllib3@2.2.3",
+        "id": "PYSEC-2026-1998",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1998"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-66418",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-gm62-xv2j-4w53",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1999|pkg:pypi/urllib3@2.2.3",
+        "id": "PYSEC-2026-1999",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1999"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-50181",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-pq67-6m6q-mj2v",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-4175|pkg:pypi/urllib3@2.2.3",
+        "id": "PYSEC-2026-4175",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-4175"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-97687",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-8988-9cw3-xx77",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-4177|pkg:pypi/urllib3@2.2.3",
+        "id": "PYSEC-2026-4177",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-4177"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@2.2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-97689",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-vxq7-64xx-v4gw",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "A parent package is imported; whether it uses the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping; reached through a parent: the analysed code does not import this package directly"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      }
+    ],
+    "serialNumber": "urn:uuid:c77c6fec-4c66-a05d-8090-0fa91bd41a3c"
+  }
+}

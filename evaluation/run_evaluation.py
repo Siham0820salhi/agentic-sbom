@@ -80,7 +80,51 @@ def detail(reports: list[dict]) -> str:
         lines.append(
             f"| {report['scan_id']} | {counts['REACHABLE']} | {counts['POTENTIALLY_USED']} | "
             f"{counts['NOT_DEMONSTRATED']} | {counts['UNKNOWN']} | {report['status']} | "
-            f"{report['metrics']['duration_s']} s |")
+            f"{report['metrics'].get('duration_s', '-')} s |")
+    return "\n".join(lines)
+
+
+def dependency_split(reports: list[dict]) -> str:
+    """Directes contre transitives : le coeur de la question de recherche.
+
+    Un projet decrit par un `requirements.txt` n'expose aucun graphe. La colonne
+    "graph" le dit explicitement, pour qu'un zero transitive se lise comme une absence
+    de donnees et non comme un resultat.
+    """
+    lines = [
+        "| Project | Graph | Direct comp. | Transitive comp. | Max depth | "
+        "Direct alerts | Transitive alerts | Direct still to look at | "
+        "Transitive still to look at |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    totals = {"DIRECT": [0, 0], "TRANSITIVE": [0, 0]}
+    for report in reports:
+        split = report["metrics"].get("by_dependency_type")
+        if not split:
+            continue
+        direct, transitive = split["DIRECT"], split["TRANSITIVE"]
+        for family, entry in (("DIRECT", direct), ("TRANSITIVE", transitive)):
+            totals[family][0] += entry["alerts"]
+            totals[family][1] += entry["still_to_examine"]
+        depth = transitive["max_depth"]
+        lines.append(
+            f"| {report['scan_id']} | "
+            f"{'yes' if report['metrics'].get('dependency_graph_observed') else '**no**'} | "
+            f"{direct['components']} | {transitive['components']} | "
+            f"{depth if depth is not None else '-'} | "
+            f"{direct['alerts']} | {transitive['alerts']} | "
+            f"{direct['still_to_examine']} | {transitive['still_to_examine']} |")
+    lines.append(
+        f"| **total** | | | | | **{totals['DIRECT'][0]}** | "
+        f"**{totals['TRANSITIVE'][0]}** | **{totals['DIRECT'][1]}** | "
+        f"**{totals['TRANSITIVE'][1]}** |")
+
+    lines.append("")
+    for family in ("DIRECT", "TRANSITIVE"):
+        alerts, remaining = totals[family]
+        label = "Direct" if family == "DIRECT" else "Transitive"
+        lines.append(f"- **{label}**: {alerts} alerts, {remaining} still to look at, "
+                     f"deprioritised {percentage(alerts - remaining, alerts)}.")
     return "\n".join(lines)
 
 
@@ -99,6 +143,11 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Run the evaluation over the corpus")
     parser.add_argument("--corpus", default=str(ROOT / "evaluation" / "corpus"))
     parser.add_argument("--output", default=str(ROOT / "evaluation" / "results"))
+    parser.add_argument(
+        "--from-results", action="store_true",
+        help="rebuild the tables from the JSON already in --output, without scanning. "
+             "Use it when only the presentation changed: re-querying OSV would move "
+             "the published figures for no reason.")
     args = parser.parse_args(argv)
 
     corpus = Path(args.corpus)
@@ -106,18 +155,26 @@ def main(argv=None) -> int:
     output.mkdir(parents=True, exist_ok=True)
     settings = Settings.from_env({})
 
-    projects = sorted(p for p in corpus.iterdir() if p.is_dir())
-    if not projects:
-        print(f"no project found in {corpus}", file=sys.stderr)
-        return 2
+    if args.from_results:
+        files = sorted(f for f in output.glob("*.json"))
+        if not files:
+            print(f"no result found in {output}", file=sys.stderr)
+            return 2
+        reports = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+        print(f"rebuilding the tables from {len(reports)} existing result(s)")
+    else:
+        projects = sorted(p for p in corpus.iterdir() if p.is_dir())
+        if not projects:
+            print(f"no project found in {corpus}", file=sys.stderr)
+            return 2
 
-    reports = []
-    for project in projects:
-        print(f"scanning {project.name} ...", flush=True)
-        report = scan_project(project, settings)
-        (output / f"{project.name}.json").write_text(
-            json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-        reports.append(report)
+        reports = []
+        for project in projects:
+            print(f"scanning {project.name} ...", flush=True)
+            report = scan_project(project, settings)
+            (output / f"{project.name}.json").write_text(
+                json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+            reports.append(report)
 
     summary = "\n\n".join([
         "# Evaluation results",
@@ -129,6 +186,11 @@ def main(argv=None) -> int:
         table(reports),
         "## Reachability detail",
         detail(reports),
+        "## Direct against transitive dependencies",
+        "This is the question the project asks. A project described by a "
+        "`requirements.txt` carries no dependency graph: its transitive count is an "
+        "absence of data, not a result, and the Graph column says so.",
+        dependency_split(reports),
         "## Risk priority after the rules",
         priorities(reports),
         "## How to read this",

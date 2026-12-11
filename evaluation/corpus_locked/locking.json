@@ -1,0 +1,40 @@
+{
+  "bigapp": {
+    "declarees": 20,
+    "epingles_retirees": [
+      {
+        "epingle": "urllib3==1.24.1",
+        "raison": "épingle incompatible avec une contrainte d'un paquet parent ; le paquet revient comme dépendance transitive"
+      }
+    ],
+    "resolu": true,
+    "detail": "",
+    "paquets_verrouilles": 51
+  },
+  "cleanproj": {
+    "declarees": 1,
+    "epingles_retirees": [],
+    "resolu": true,
+    "detail": "",
+    "paquets_verrouilles": 10
+  },
+  "dataproc": {
+    "declarees": 5,
+    "epingles_retirees": [],
+    "resolu": true,
+    "detail": "",
+    "paquets_verrouilles": 12
+  },
+  "webapp": {
+    "declarees": 6,
+    "epingles_retirees": [
+      {
+        "epingle": "urllib3==1.24.1",
+        "raison": "épingle incompatible avec une contrainte d'un paquet parent ; le paquet revient comme dépendance transitive"
+      }
+    ],
+    "resolu": true,
+    "detail": "",
+    "paquets_verrouilles": 26
+  }
+}

@@ -21,6 +21,21 @@ Configuration A counts every advisory affecting an installed version, which is w
 | dataproc | 0 | 22 | 154 | 0 | COMPLETED_PARTIAL | 61.5 s |
 | webapp | 0 | 10 | 67 | 0 | COMPLETED_PARTIAL | 28.0 s |
 
+## Direct against transitive dependencies
+
+This is the question the project asks. A project described by a `requirements.txt` carries no dependency graph: its transitive count is an absence of data, not a result, and the Graph column says so.
+
+| Project | Graph | Direct comp. | Transitive comp. | Max depth | Direct alerts | Transitive alerts | Direct still to look at | Transitive still to look at |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| bigapp | **no** | 20 | 0 | - | 352 | 0 | 87 | 0 |
+| cleanproj | **no** | 1 | 0 | - | 4 | 0 | 4 | 0 |
+| dataproc | **no** | 5 | 0 | - | 176 | 0 | 22 | 0 |
+| webapp | **no** | 6 | 0 | - | 77 | 0 | 10 | 0 |
+| **total** | | | | | **609** | **0** | **123** | **0** |
+
+- **Direct**: 609 alerts, 123 still to look at, deprioritised 80 %.
+- **Transitive**: 0 alerts, 0 still to look at, deprioritised n/a.
+
 ## Risk priority after the rules
 
 | Project | CRITICAL | HIGH | MEDIUM | LOW | UNKNOWN |

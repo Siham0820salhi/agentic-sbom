@@ -34,6 +34,7 @@ from agenticsbom.schemas import (
 from agenticsbom.reporting import cyclonedx, html_report, pdf_report
 from agenticsbom.security.paths import PathNotAllowed, check_shape, resolve_under_roots
 from agenticsbom.services import cvss as cvss_service
+from agenticsbom.services import metrics as metrics_service
 from agenticsbom.services import reachability, remediation, sbom_builder
 from agenticsbom.services.report_validator import fallback_section
 from agenticsbom.tools import lockfiles, python_imports
@@ -364,6 +365,12 @@ def build_report(scan_id: str, root: Path, state: dict) -> dict:
     for item in items.values():
         priorities[item.risk_priority.value] = priorities.get(item.risk_priority.value, 0) + 1
 
+    components_json = [c.model_dump(mode="json") for c in sbom.components]
+    vulnerabilities_json = [v.model_dump(mode="json") for v in vulnerabilities]
+    findings_json = {key: f.model_dump(mode="json") for key, f in findings.items()}
+    by_type = metrics_service.breakdown(components_json, vulnerabilities_json,
+                                        findings_json)
+
     return {
         "scan_id": scan_id,
         "target": str(root),
@@ -384,11 +391,11 @@ def build_report(scan_id: str, root: Path, state: dict) -> dict:
         },
         "sbom": {
             "quality": sbom.quality.model_dump(mode="json"),
-            "components": [c.model_dump(mode="json") for c in sbom.components],
+            "components": components_json,
             "edges": [list(edge) for edge in sbom.edges],
         },
-        "vulnerabilities": [v.model_dump(mode="json") for v in vulnerabilities],
-        "findings": {key: f.model_dump(mode="json") for key, f in findings.items()},
+        "vulnerabilities": vulnerabilities_json,
+        "findings": findings_json,
         "remediation": {key: i.model_dump(mode="json") for key, i in items.items()},
         "metrics": {
             "components": sbom.quality.n_components,
@@ -401,6 +408,10 @@ def build_report(scan_id: str, root: Path, state: dict) -> dict:
             "priority": priorities,
             "quick_wins": [{"purl": purl, "version": version, "fixes": fixes}
                            for purl, version, fixes in remediation.quick_wins(items.values())],
+            # Le coeur du sujet : un avis sur une dependance directe et un avis sur une
+            # transitive ne se traitent pas de la meme facon.
+            "by_dependency_type": by_type,
+            "dependency_graph_observed": metrics_service.has_graph(by_type),
         },
         "errors": [e.model_dump(mode="json") for e in (state.get("errors") or [])],
         "counters": state.get("counters") or {},

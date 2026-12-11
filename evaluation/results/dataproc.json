@@ -25419,7 +25419,34 @@
         "fixes": 1
       }
     ],
-    "duration_s": 61.5
+    "duration_s": 61.5,
+    "by_dependency_type": {
+      "DIRECT": {
+        "components": 5,
+        "alerts": 176,
+        "still_to_examine": 22,
+        "reachability": {
+          "POTENTIALLY_USED": 22,
+          "NOT_DEMONSTRATED": 154
+        },
+        "max_depth": 1
+      },
+      "TRANSITIVE": {
+        "components": 0,
+        "alerts": 0,
+        "still_to_examine": 0,
+        "reachability": {},
+        "max_depth": null
+      },
+      "UNKNOWN": {
+        "components": 0,
+        "alerts": 0,
+        "still_to_examine": 0,
+        "reachability": {},
+        "max_depth": null
+      }
+    },
+    "dependency_graph_observed": false
   },
   "errors": [],
   "counters": {

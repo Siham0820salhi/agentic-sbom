@@ -52450,7 +52450,34 @@
         "fixes": 1
       }
     ],
-    "duration_s": 118.9
+    "duration_s": 118.9,
+    "by_dependency_type": {
+      "DIRECT": {
+        "components": 20,
+        "alerts": 352,
+        "still_to_examine": 87,
+        "reachability": {
+          "POTENTIALLY_USED": 87,
+          "NOT_DEMONSTRATED": 265
+        },
+        "max_depth": 1
+      },
+      "TRANSITIVE": {
+        "components": 0,
+        "alerts": 0,
+        "still_to_examine": 0,
+        "reachability": {},
+        "max_depth": null
+      },
+      "UNKNOWN": {
+        "components": 0,
+        "alerts": 0,
+        "still_to_examine": 0,
+        "reachability": {},
+        "max_depth": null
+      }
+    },
+    "dependency_graph_observed": false
   },
   "errors": [],
   "counters": {
