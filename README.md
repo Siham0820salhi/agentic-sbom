@@ -43,10 +43,17 @@ priorité, A5 produit les faits et l'export JSON.
 
 ### Résultat de l'évaluation
 
-Sur un corpus de 3 projets, **257 alertes par présence de paquet** deviennent
-**36 alertes à examiner** une fois l'atteignabilité prise en compte, soit **86 % de
-dépriorisation**. Le projet témoin, dont l'unique dépendance est utilisée, donne **0 %** :
-la méthode ne réduit pas aveuglément.
+Sur un corpus de **4 projets et 609 avis réels**, **609 alertes par présence de paquet**
+deviennent **123 alertes à examiner** une fois l'atteignabilité prise en compte, soit
+**80 % de dépriorisation**. Le projet témoin, dont l'unique dépendance est utilisée,
+donne **0 %** : la méthode ne réduit pas aveuglément.
+
+| Projet | Composants | A : par présence | B : à examiner | Réduction |
+|---|---|---|---|---|
+| bigapp | 20 | 352 | 87 | 75 % |
+| dataproc | 5 | 176 | 22 | 88 % |
+| webapp | 6 | 77 | 10 | 87 % |
+| cleanproj (témoin) | 1 | 4 | 4 | **0 %** |
 
 Tableaux complets : [`evaluation/results/RESULTS.md`](evaluation/results/RESULTS.md).
 Reproduire : `python evaluation/run_evaluation.py`.
@@ -63,12 +70,13 @@ examiné. Les `UNKNOWN` comptent toujours du côté du travail à faire.
 | Source OSV, score CVSS v3.x, PEP 440 | NVD, GHSA, Grype, EPSS, KEV, CVSS 4.0 |
 | Atteignabilité au **niveau paquet** | Niveau fonction : `REACHABLE` n'est jamais produit |
 | Mode déterministe complet | Appels LLM (les 5 prompts existent, aucun n'est exécuté) |
-| Portes de sécurité, configuration, masquage des secrets | npm, Debian, Docker, export CycloneDX |
+| Export **SBOM CycloneDX 1.5** avec graphe et états VEX | npm, Debian, Docker |
+| Portes de sécurité, configuration, masquage des secrets | Vérité terrain indépendante (donc ni précision ni rappel) |
 
 Toutes les limites sont écrites dans [`docs/limitations.md`](docs/limitations.md), et
 l'état exact de chaque fonctionnalité avec sa preuve dans [`FEATURES.md`](FEATURES.md).
 
-Suite de tests actuelle : **1053 tests** (1052 réussis, 1 ignoré avec son motif).
+Suite de tests actuelle : **1069 tests** (1068 réussis, 1 ignoré avec son motif).
 
 ---
 
@@ -148,7 +156,7 @@ python evaluation/run_evaluation.py
 
 Le resultat JSON contient le SBOM, les vulnerabilites, les findings d'atteignabilite, le
 plan de remediation et les metriques de comparaison. Il est ecrit par defaut dans
-`output\scans\<scan-id>\scan.json`.
+`output\scans\<scan-id>\scan.json`, accompagné du SBOM CycloneDX `sbom.cdx.json`.
 
 ---
 

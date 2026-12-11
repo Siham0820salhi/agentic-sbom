@@ -99,7 +99,7 @@
             "https://pypi.org/project/requests",
             "https://requests.readthedocs.io/en/latest/api/#requests.Session.trust_env"
           ],
-          "retrieved_at": "2026-12-11T03:23:14.183856Z"
+          "retrieved_at": "2026-12-11T03:50:16.442041Z"
         }
       ],
       "affected_ranges": [
@@ -132,7 +132,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:23:14.183856Z"
+          "retrieved_at": "2026-12-11T03:50:16.442041Z"
         }
       ],
       "epss": null,
@@ -176,7 +176,7 @@
             "https://github.com/psf/requests",
             "https://github.com/psf/requests/releases/tag/v2.33.0"
           ],
-          "retrieved_at": "2026-12-11T03:23:14.395703Z"
+          "retrieved_at": "2026-12-11T03:50:16.646498Z"
         }
       ],
       "affected_ranges": [
@@ -209,7 +209,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:H/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:23:14.395703Z"
+          "retrieved_at": "2026-12-11T03:50:16.646498Z"
         }
       ],
       "epss": null,
@@ -258,7 +258,7 @@
             "http://www.openwall.com/lists/oss-security/2025/06/03/11",
             "http://www.openwall.com/lists/oss-security/2025/06/03/9"
           ],
-          "retrieved_at": "2026-12-11T03:23:14.598678Z"
+          "retrieved_at": "2026-12-11T03:50:16.852565Z"
         }
       ],
       "affected_ranges": [
@@ -291,7 +291,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:23:14.598678Z"
+          "retrieved_at": "2026-12-11T03:50:16.852565Z"
         }
       ],
       "epss": null,
@@ -333,7 +333,7 @@
             "https://github.com/psf/requests/security/advisories/GHSA-gc5v-m9x4-r6x2",
             "https://github.com/psf/requests/commit/66d21cb07bd6255b1280291c4fafb71803cdb3b7"
           ],
-          "retrieved_at": "2026-12-11T03:23:14.823465Z"
+          "retrieved_at": "2026-12-11T03:50:17.064457Z"
         }
       ],
       "affected_ranges": [
@@ -366,7 +366,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:23:14.823465Z"
+          "retrieved_at": "2026-12-11T03:50:17.063470Z"
         }
       ],
       "epss": null,
@@ -696,7 +696,7 @@
         "fixes": 2
       }
     ],
-    "duration_s": 2.2
+    "duration_s": 1.6
   },
   "errors": [],
   "counters": {
@@ -705,5 +705,277 @@
     "api_calls": 5,
     "a5_narrate_attempts": 1,
     "partial_reasons": 1
+  },
+  "cyclonedx": {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "version": 1,
+    "metadata": {
+      "timestamp": "2026-12-11T03:50:17.071458+00:00",
+      "tools": [
+        {
+          "vendor": "agenticsbom",
+          "name": "agenticsbom",
+          "version": "0.1.0"
+        }
+      ],
+      "component": {
+        "type": "application",
+        "bom-ref": "cleanproj@root",
+        "name": "cleanproj"
+      },
+      "properties": [
+        {
+          "name": "agenticsbom:sbom_quality",
+          "value": "PARTIAL"
+        },
+        {
+          "name": "agenticsbom:justification",
+          "value": "Inventory read from requirements.txt: no transitive dependency available."
+        }
+      ]
+    },
+    "components": [
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/requests@2.32.3",
+        "name": "requests",
+        "purl": "pkg:pypi/requests@2.32.3",
+        "version": "2.32.3",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "DIRECT"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "1"
+          }
+        ]
+      }
+    ],
+    "dependencies": [
+      {
+        "ref": "cleanproj@root",
+        "dependsOn": [
+          "pkg:pypi/requests@2.32.3"
+        ]
+      }
+    ],
+    "vulnerabilities": [
+      {
+        "bom-ref": "GHSA-9hjg-9r4m-mvj7|pkg:pypi/requests@2.32.3",
+        "id": "GHSA-9hjg-9r4m-mvj7",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-9hjg-9r4m-mvj7"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.32.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-47081",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1872",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-gc5v-m9x4-r6x2|pkg:pypi/requests@2.32.3",
+        "id": "GHSA-gc5v-m9x4-r6x2",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-gc5v-m9x4-r6x2"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.32.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-25645",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-2275",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 4.4,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:H/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1872|pkg:pypi/requests@2.32.3",
+        "id": "PYSEC-2026-1872",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1872"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.32.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-47081",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-9hjg-9r4m-mvj7",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-2275|pkg:pypi/requests@2.32.3",
+        "id": "PYSEC-2026-2275",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-2275"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.32.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-25645",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-gc5v-m9x4-r6x2",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.5,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      }
+    ],
+    "serialNumber": "urn:uuid:401355bb-5e5c-e391-911c-1c3b8f9be024"
   }
 }

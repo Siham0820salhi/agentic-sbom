@@ -31,6 +31,7 @@ from agenticsbom.schemas import (
     A2Reconciliation, A5Section, AnalysisTarget, FactSheet, ReachabilityStatus,
     ReportFact, SourceAvailability, VulnerabilityResult,
 )
+from agenticsbom.reporting import cyclonedx
 from agenticsbom.security.paths import PathNotAllowed, check_shape, resolve_under_roots
 from agenticsbom.services import cvss as cvss_service
 from agenticsbom.services import reachability, remediation, sbom_builder
@@ -60,6 +61,7 @@ class RealNodes:
         self.sbom = None
         self.advisory_ids: list[str] = []
         self.notes: list[str] = []
+        self.cyclonedx: Optional[dict] = None
 
     # ---------------------------------------------------------------- agent 1
     def a1_detect(self, state):
@@ -220,7 +222,16 @@ class RealNodes:
         return {}
 
     def a5_export(self, state):
-        return {}
+        """Builds the CycloneDX document. Writing it to disk is the caller's job, so
+        the node stays free of file side effects."""
+        self.cyclonedx = cyclonedx.build(
+            state["sbom"],
+            getattr(state.get("vuln_result"), "vulnerabilities", []),
+            state.get("findings") or {},
+            timestamp=Clock().now(),
+            project_name=self.root.name or "analysed-project",
+        )
+        return {"report_paths": {"cyclonedx": "in-memory"}}
 
     def finalize(self, state):
         from agenticsbom.orchestration.errors import finalize_update
@@ -319,7 +330,9 @@ def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan") -> dict:
         graph = build_scan_graph(nodes.mapping())
         state = graph.invoke(new_state(scan_id, target, config),
                              runnable_config(scan_id, config))
-    return build_report(scan_id, root, state)
+    report = build_report(scan_id, root, state)
+    report["cyclonedx"] = nodes.cyclonedx
+    return report
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -352,8 +365,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     ensure_directories(settings)
     destination = Path(args.output) if args.output else settings.scan_dir(args.scan_id) / "scan.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
+    document = report.pop("cyclonedx", None)
     destination.write_text(json.dumps(report, indent=2, ensure_ascii=False),
                            encoding="utf-8")
+    sbom_path = destination.with_name("sbom.cdx.json")
+    if document is not None:
+        sbom_path.write_text(cyclonedx.dumps(document), encoding="utf-8")
 
     metrics = report["metrics"]
     print(f"status            : {report['status']}")
@@ -364,6 +381,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     print(f"reachability      : {metrics['reachability']}")
     print(f"priority          : {metrics['priority']}")
     print(f"written to        : {destination}")
+    if document is not None:
+        print(f"CycloneDX SBOM    : {sbom_path}")
     return 0
 
 

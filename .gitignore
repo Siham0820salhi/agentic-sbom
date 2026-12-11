@@ -11,3 +11,4 @@ dist/
 output/
 cache/
 _backup_v1/
+evaluation/results/run.log

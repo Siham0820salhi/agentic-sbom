@@ -180,7 +180,7 @@
             "https://github.com/pyca/cryptography",
             "https://www.couchbase.com/alerts"
           ],
-          "retrieved_at": "2026-12-11T03:24:02.975659Z"
+          "retrieved_at": "2026-12-11T03:51:20.271900Z"
         }
       ],
       "affected_ranges": [
@@ -213,7 +213,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:02.975659Z"
+          "retrieved_at": "2026-12-11T03:51:20.270381Z"
         }
       ],
       "epss": null,
@@ -249,7 +249,7 @@
             "https://github.com/pyca/cryptography",
             "https://openssl-library.org/news/secadv/20260609.txt"
           ],
-          "retrieved_at": "2026-12-11T03:24:03.197987Z"
+          "retrieved_at": "2026-12-11T03:51:20.607880Z"
         }
       ],
       "affected_ranges": [
@@ -282,7 +282,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:03.197987Z"
+          "retrieved_at": "2026-12-11T03:51:20.607880Z"
         }
       ],
       "epss": null,
@@ -319,7 +319,7 @@
             "https://cryptography.io/en/latest/changelog/#v41-0-0",
             "https://github.com/pyca/cryptography"
           ],
-          "retrieved_at": "2026-12-11T03:24:03.418569Z"
+          "retrieved_at": "2026-12-11T03:51:20.919957Z"
         }
       ],
       "affected_ranges": [
@@ -393,7 +393,7 @@
             "https://www.openssl.org/news/secadv/20240125.txt",
             "https://security.netapp.com/advisory/ntap-20240208-0006"
           ],
-          "retrieved_at": "2026-12-11T03:24:03.644074Z"
+          "retrieved_at": "2026-12-11T03:51:21.549379Z"
         }
       ],
       "affected_ranges": [
@@ -426,7 +426,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:03.644074Z"
+          "retrieved_at": "2026-12-11T03:51:21.549379Z"
         }
       ],
       "epss": null,
@@ -475,7 +475,7 @@
             "https://www.oracle.com/security-alerts/cpuapr2022.html",
             "https://www.oracle.com/security-alerts/cpujul2022.html"
           ],
-          "retrieved_at": "2026-12-11T03:24:03.869392Z"
+          "retrieved_at": "2026-12-11T03:51:22.176751Z"
         }
       ],
       "affected_ranges": [
@@ -508,7 +508,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:03.868392Z"
+          "retrieved_at": "2026-12-11T03:51:22.176751Z"
         }
       ],
       "epss": null,
@@ -548,7 +548,7 @@
             "https://www.openssl.org/news/secadv/20230719.txt",
             "https://www.openssl.org/news/secadv/20230731.txt"
           ],
-          "retrieved_at": "2026-12-11T03:24:04.077477Z"
+          "retrieved_at": "2026-12-11T03:51:22.505190Z"
         }
       ],
       "affected_ranges": [
@@ -616,7 +616,7 @@
             "https://github.com/pyca/cryptography",
             "https://github.com/pypa/advisory-database/tree/main/vulns/cryptography/PYSEC-2026-35.yaml"
           ],
-          "retrieved_at": "2026-12-11T03:24:04.292448Z"
+          "retrieved_at": "2026-12-11T03:51:22.820901Z"
         }
       ],
       "affected_ranges": [
@@ -649,7 +649,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:04.292448Z"
+          "retrieved_at": "2026-12-11T03:51:22.820901Z"
         }
       ],
       "epss": null,
@@ -694,7 +694,7 @@
             "https://github.com/pyca/cryptography/releases/tag/46.0.5",
             "http://www.openwall.com/lists/oss-security/2026/02/10/4"
           ],
-          "retrieved_at": "2026-12-11T03:24:04.506052Z"
+          "retrieved_at": "2026-12-11T03:51:23.144780Z"
         }
       ],
       "affected_ranges": [
@@ -766,7 +766,7 @@
             "https://lists.debian.org/debian-lts-announce/2024/10/msg00012.html",
             "https://security.netapp.com/advisory/ntap-20230324-0007"
           ],
-          "retrieved_at": "2026-12-11T03:24:04.715826Z"
+          "retrieved_at": "2026-12-11T03:51:23.468202Z"
         }
       ],
       "affected_ranges": [
@@ -799,7 +799,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:L",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:04.715826Z"
+          "retrieved_at": "2026-12-11T03:51:23.468202Z"
         }
       ],
       "epss": null,
@@ -850,7 +850,7 @@
             "https://github.com/pyca/cryptography",
             "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2023-0003"
           ],
-          "retrieved_at": "2026-12-11T03:24:04.921413Z"
+          "retrieved_at": "2026-12-11T03:51:23.767032Z"
         }
       ],
       "affected_ranges": [
@@ -883,7 +883,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:04.921413Z"
+          "retrieved_at": "2026-12-11T03:51:23.767032Z"
         }
       ],
       "epss": null,
@@ -924,7 +924,7 @@
             "https://github.com/pyca/cryptography/pull/5507/commits/ce1bef6f1ee06ac497ca0c837fbd1c7ef6c2472b",
             "https://github.com/advisories/GHSA-hggm-jpg3-v476"
           ],
-          "retrieved_at": "2026-12-11T03:24:05.131120Z"
+          "retrieved_at": "2026-12-11T03:51:24.152799Z"
         }
       ],
       "affected_ranges": [
@@ -991,7 +991,7 @@
             "https://github.com/pyca/cryptography/security/advisories/GHSA-w7pp-m8wf-vj6r",
             "https://github.com/pyca/cryptography/pull/8230/commits/94a50a9731f35405f0357fa5f3b177d46a726ab3"
           ],
-          "retrieved_at": "2026-12-11T03:24:05.372467Z"
+          "retrieved_at": "2026-12-11T03:51:24.472088Z"
         }
       ],
       "affected_ranges": [
@@ -1083,7 +1083,7 @@
             "https://pypi.org/project/cryptography",
             "https://github.com/advisories/GHSA-3ww4-gg4f-jr7f"
           ],
-          "retrieved_at": "2026-12-11T03:24:06.062135Z"
+          "retrieved_at": "2026-12-11T03:51:25.121692Z"
         }
       ],
       "affected_ranges": [
@@ -1116,7 +1116,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:06.062135Z"
+          "retrieved_at": "2026-12-11T03:51:25.120691Z"
         }
       ],
       "epss": null,
@@ -1165,7 +1165,7 @@
             "https://www.openssl.org/news/secadv/20240125.txt",
             "https://security.netapp.com/advisory/ntap-20240208-0006"
           ],
-          "retrieved_at": "2026-12-11T03:24:06.293749Z"
+          "retrieved_at": "2026-12-11T03:51:25.496266Z"
         }
       ],
       "affected_ranges": [
@@ -1198,7 +1198,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:06.293749Z"
+          "retrieved_at": "2026-12-11T03:51:25.495266Z"
         }
       ],
       "epss": null,
@@ -1247,7 +1247,7 @@
             "https://access.redhat.com/errata/RHSA-2026:13672",
             "https://access.redhat.com/errata/RHSA-2026:19355"
           ],
-          "retrieved_at": "2026-12-11T03:24:06.500773Z"
+          "retrieved_at": "2026-12-11T03:51:25.821406Z"
         }
       ],
       "affected_ranges": [
@@ -1280,7 +1280,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:06.500773Z"
+          "retrieved_at": "2026-12-11T03:51:25.821406Z"
         }
       ],
       "epss": null,
@@ -1320,7 +1320,7 @@
           "references": [
             "https://github.com/pyca/cryptography/security/advisories/GHSA-m959-cc7f-wv43"
           ],
-          "retrieved_at": "2026-12-11T03:24:06.711666Z"
+          "retrieved_at": "2026-12-11T03:51:26.429232Z"
         }
       ],
       "affected_ranges": [
@@ -1353,7 +1353,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:06.711666Z"
+          "retrieved_at": "2026-12-11T03:51:26.429232Z"
         }
       ],
       "epss": null,
@@ -1399,7 +1399,7 @@
             "https://github.com/advisories/GHSA-jwv3-5hgf-82ww",
             "https://nvd.nist.gov/vuln/detail/CVE-2026-69249"
           ],
-          "retrieved_at": "2026-12-11T03:24:07.190258Z"
+          "retrieved_at": "2026-12-11T03:51:26.746157Z"
         }
       ],
       "affected_ranges": [
@@ -1470,7 +1470,7 @@
             "https://github.com/advisories/GHSA-m2h6-j472-rp4c",
             "https://nvd.nist.gov/vuln/detail/CVE-2026-69248"
           ],
-          "retrieved_at": "2026-12-11T03:24:07.407752Z"
+          "retrieved_at": "2026-12-11T03:51:27.061731Z"
         }
       ],
       "affected_ranges": [
@@ -1546,7 +1546,7 @@
             "https://github.com/pyca/cryptography",
             "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2023-0003"
           ],
-          "retrieved_at": "2026-12-11T03:24:07.624296Z"
+          "retrieved_at": "2026-12-11T03:51:27.722495Z"
         }
       ],
       "affected_ranges": [
@@ -1579,7 +1579,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:07.624296Z"
+          "retrieved_at": "2026-12-11T03:51:27.721481Z"
         }
       ],
       "epss": null,
@@ -1628,7 +1628,7 @@
             "https://security.netapp.com/advisory/ntap-20190221-0001",
             "https://usn.ubuntu.com/4378-1"
           ],
-          "retrieved_at": "2026-12-11T03:24:07.834282Z"
+          "retrieved_at": "2026-12-11T03:51:28.015025Z"
         }
       ],
       "affected_ranges": [
@@ -1661,7 +1661,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:07.834282Z"
+          "retrieved_at": "2026-12-11T03:51:28.015025Z"
         }
       ],
       "epss": null,
@@ -1705,7 +1705,7 @@
             "https://github.com/pypa/advisory-database/tree/main/vulns/flask/PYSEC-2019-179.yaml",
             "https://www.palletsprojects.com/blog/flask-1-0-released"
           ],
-          "retrieved_at": "2026-12-11T03:24:08.082530Z"
+          "retrieved_at": "2026-12-11T03:51:28.309845Z"
         }
       ],
       "affected_ranges": [
@@ -1738,7 +1738,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:08.082530Z"
+          "retrieved_at": "2026-12-11T03:51:28.309845Z"
         }
       ],
       "epss": null,
@@ -1782,7 +1782,7 @@
             "https://github.com/pallets/flask",
             "https://github.com/pallets/flask/releases/tag/3.1.3"
           ],
-          "retrieved_at": "2026-12-11T03:24:08.307847Z"
+          "retrieved_at": "2026-12-11T03:51:28.635504Z"
         }
       ],
       "affected_ranges": [
@@ -1856,7 +1856,7 @@
             "https://lists.debian.org/debian-lts-announce/2023/08/msg00024.html",
             "https://security.netapp.com/advisory/ntap-20230818-0006"
           ],
-          "retrieved_at": "2026-12-11T03:24:08.530661Z"
+          "retrieved_at": "2026-12-11T03:51:29.197305Z"
         }
       ],
       "affected_ranges": [
@@ -1889,7 +1889,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:08.530661Z"
+          "retrieved_at": "2026-12-11T03:51:29.197305Z"
         }
       ],
       "epss": null,
@@ -1934,7 +1934,7 @@
             "https://usn.ubuntu.com/4378-1/",
             "https://github.com/advisories/GHSA-562c-5r94-xh97"
           ],
-          "retrieved_at": "2026-12-11T03:24:08.750468Z"
+          "retrieved_at": "2026-12-11T03:51:29.482574Z"
         }
       ],
       "affected_ranges": [
@@ -2000,7 +2000,7 @@
             "https://www.palletsprojects.com/blog/flask-1-0-released/",
             "https://github.com/advisories/GHSA-5wv5-4vpf-pj6m"
           ],
-          "retrieved_at": "2026-12-11T03:24:08.955616Z"
+          "retrieved_at": "2026-12-11T03:51:29.769791Z"
         }
       ],
       "affected_ranges": [
@@ -2069,7 +2069,7 @@
             "https://github.com/pallets/flask/security/advisories/GHSA-m2qf-hxjv-5gpq",
             "https://github.com/pallets/flask/commit/afd63b16170b7c047f5758eb910c416511e9c965"
           ],
-          "retrieved_at": "2026-12-11T03:24:09.161399Z"
+          "retrieved_at": "2026-12-11T03:51:30.085511Z"
         }
       ],
       "affected_ranges": [
@@ -2178,7 +2178,7 @@
             "https://github.com/pallets/flask/security/advisories/GHSA-68rp-wp8r-4726",
             "https://github.com/pallets/flask/commit/089cb86dd22bff589a4eafb7ab8e42dc357623b4"
           ],
-          "retrieved_at": "2026-12-11T03:24:09.372704Z"
+          "retrieved_at": "2026-12-11T03:51:30.417953Z"
         }
       ],
       "affected_ranges": [
@@ -2211,7 +2211,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:09.372704Z"
+          "retrieved_at": "2026-12-11T03:51:30.417953Z"
         }
       ],
       "epss": null,
@@ -2260,7 +2260,7 @@
             "https://lists.apache.org/thread.html/b2380d147b508bbcb90d2cad443c159e63e12555966ab4f320ee22da@%3Ccommits.airflow.apache.org%3E",
             "https://lists.apache.org/thread.html/7f39f01392d320dfb48e4901db68daeece62fd60ef20955966739993@%3Ccommits.airflow.apache.org%3E"
           ],
-          "retrieved_at": "2026-12-11T03:24:09.589135Z"
+          "retrieved_at": "2026-12-11T03:51:30.730360Z"
         }
       ],
       "affected_ranges": [
@@ -2293,7 +2293,7 @@
           "version": "3.0",
           "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:09.589135Z"
+          "retrieved_at": "2026-12-11T03:51:30.730360Z"
         }
       ],
       "epss": null,
@@ -2341,7 +2341,7 @@
             "https://lists.debian.org/debian-lts-announce/2025/04/msg00045.html",
             "https://pypi.org/project/jinja2"
           ],
-          "retrieved_at": "2026-12-11T03:24:10.024672Z"
+          "retrieved_at": "2026-12-11T03:51:31.026318Z"
         }
       ],
       "affected_ranges": [
@@ -2417,7 +2417,7 @@
             "https://security.gentoo.org/glsa/202107-19",
             "https://snyk.io/vuln/SNYK-PYTHON-JINJA2-1012994"
           ],
-          "retrieved_at": "2026-12-11T03:24:10.238230Z"
+          "retrieved_at": "2026-12-11T03:51:31.299403Z"
         }
       ],
       "affected_ranges": [
@@ -2450,7 +2450,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:10.238230Z"
+          "retrieved_at": "2026-12-11T03:51:31.299403Z"
         }
       ],
       "epss": null,
@@ -2499,7 +2499,7 @@
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/DELCVUUYX75I5K4Q5WMJG4MUZJA6VAIP",
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/O7YWRBX6JQCWC2XXCTZ55C7DPMGICCN3"
           ],
-          "retrieved_at": "2026-12-11T03:24:10.482673Z"
+          "retrieved_at": "2026-12-11T03:51:31.614908Z"
         }
       ],
       "affected_ranges": [
@@ -2532,7 +2532,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:10.482673Z"
+          "retrieved_at": "2026-12-11T03:51:31.614908Z"
         }
       ],
       "epss": null,
@@ -2580,7 +2580,7 @@
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/SSCBHIL6BYKR5NRCBXP4XMP2CEEKGFVS",
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/ZALNWE3TXPPHVPSI3AZ5CTMSTAVN5UMS"
           ],
-          "retrieved_at": "2026-12-11T03:24:10.695806Z"
+          "retrieved_at": "2026-12-11T03:51:31.960234Z"
         }
       ],
       "affected_ranges": [
@@ -2613,7 +2613,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:10.695806Z"
+          "retrieved_at": "2026-12-11T03:51:31.960234Z"
         }
       ],
       "epss": null,
@@ -2658,7 +2658,7 @@
             "https://github.com/pallets/jinja/releases/tag/3.1.5",
             "https://lists.debian.org/debian-lts-announce/2025/04/msg00022.html"
           ],
-          "retrieved_at": "2026-12-11T03:24:10.935858Z"
+          "retrieved_at": "2026-12-11T03:51:32.317588Z"
         }
       ],
       "affected_ranges": [
@@ -2691,7 +2691,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:10.935858Z"
+          "retrieved_at": "2026-12-11T03:51:32.317588Z"
         }
       ],
       "epss": null,
@@ -2740,7 +2740,7 @@
             "https://lists.apache.org/thread.html/09fc842ff444cd43d9d4c510756fec625ef8eb1175f14fd21de2605f@%3Cdevnull.infra.apache.org%3E",
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/QCDYIS254EJMBNWOG4S5QY6AOTOR4TZU/"
           ],
-          "retrieved_at": "2026-12-11T03:24:11.139454Z"
+          "retrieved_at": "2026-12-11T03:51:32.634336Z"
         }
       ],
       "affected_ranges": [
@@ -2811,7 +2811,7 @@
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/PVAKCOO7VBVUBM3Q6CBBTPBFNP5NDXF4/",
             "https://github.com/advisories/GHSA-g3rq-g295-4j3m"
           ],
-          "retrieved_at": "2026-12-11T03:24:11.357275Z"
+          "retrieved_at": "2026-12-11T03:51:32.940370Z"
         }
       ],
       "affected_ranges": [
@@ -2883,7 +2883,7 @@
             "https://pypi.org/project/jinja2",
             "https://github.com/advisories/GHSA-cpwx-vrp4-4pq7"
           ],
-          "retrieved_at": "2026-12-11T03:24:11.563066Z"
+          "retrieved_at": "2026-12-11T03:51:33.238350Z"
         }
       ],
       "affected_ranges": [
@@ -2957,7 +2957,7 @@
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/DELCVUUYX75I5K4Q5WMJG4MUZJA6VAIP",
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/O7YWRBX6JQCWC2XXCTZ55C7DPMGICCN3"
           ],
-          "retrieved_at": "2026-12-11T03:24:11.776601Z"
+          "retrieved_at": "2026-12-11T03:51:33.536585Z"
         }
       ],
       "affected_ranges": [
@@ -2990,7 +2990,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:11.775605Z"
+          "retrieved_at": "2026-12-11T03:51:33.536585Z"
         }
       ],
       "epss": null,
@@ -3039,7 +3039,7 @@
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/ZALNWE3TXPPHVPSI3AZ5CTMSTAVN5UMS",
             "https://pypi.org/project/jinja2"
           ],
-          "retrieved_at": "2026-12-11T03:24:11.988120Z"
+          "retrieved_at": "2026-12-11T03:51:33.864543Z"
         }
       ],
       "affected_ranges": [
@@ -3072,7 +3072,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:11.988120Z"
+          "retrieved_at": "2026-12-11T03:51:33.864543Z"
         }
       ],
       "epss": null,
@@ -3119,7 +3119,7 @@
             "https://pypi.org/project/jinja2",
             "https://github.com/advisories/GHSA-q2x7-8rv6-6q7h"
           ],
-          "retrieved_at": "2026-12-11T03:24:12.206560Z"
+          "retrieved_at": "2026-12-11T03:51:34.185114Z"
         }
       ],
       "affected_ranges": [
@@ -3152,7 +3152,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:12.206560Z"
+          "retrieved_at": "2026-12-11T03:51:34.185114Z"
         }
       ],
       "epss": null,
@@ -3201,7 +3201,7 @@
             "https://github.com/yaml/pyyaml",
             "https://pypi.org/project/PyYAML"
           ],
-          "retrieved_at": "2026-12-11T03:24:12.417252Z"
+          "retrieved_at": "2026-12-11T03:51:34.397349Z"
         }
       ],
       "affected_ranges": [
@@ -3234,7 +3234,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:12.417252Z"
+          "retrieved_at": "2026-12-11T03:51:34.397349Z"
         }
       ],
       "epss": null,
@@ -3275,7 +3275,7 @@
             "https://bugzilla.redhat.com/show_bug.cgi?id=1860466",
             "https://github.com/advisories/GHSA-8q59-q68h-6hv4"
           ],
-          "retrieved_at": "2026-12-11T03:24:12.653758Z"
+          "retrieved_at": "2026-12-11T03:51:34.615500Z"
         }
       ],
       "affected_ranges": [
@@ -3349,7 +3349,7 @@
             "https://pypi.org/project/requests",
             "https://requests.readthedocs.io/en/latest/api/#requests.Session.trust_env"
           ],
-          "retrieved_at": "2026-12-11T03:24:12.883984Z"
+          "retrieved_at": "2026-12-11T03:51:34.834307Z"
         }
       ],
       "affected_ranges": [
@@ -3382,7 +3382,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:12.882993Z"
+          "retrieved_at": "2026-12-11T03:51:34.834307Z"
         }
       ],
       "epss": null,
@@ -3428,7 +3428,7 @@
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/IYLSNK5TL46Q6XPRVMHVWS63MVJQOK4Q",
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/N7WP6EYDSUOCOJYHDK5NX43PYZ4SNHGZ"
           ],
-          "retrieved_at": "2026-12-11T03:24:13.126211Z"
+          "retrieved_at": "2026-12-11T03:51:35.042264Z"
         }
       ],
       "affected_ranges": [
@@ -3461,7 +3461,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:H/I:H/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:13.124697Z"
+          "retrieved_at": "2026-12-11T03:51:35.042264Z"
         }
       ],
       "epss": null,
@@ -3505,7 +3505,7 @@
             "https://github.com/psf/requests",
             "https://github.com/psf/requests/releases/tag/v2.33.0"
           ],
-          "retrieved_at": "2026-12-11T03:24:13.346114Z"
+          "retrieved_at": "2026-12-11T03:51:35.258512Z"
         }
       ],
       "affected_ranges": [
@@ -3538,7 +3538,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:H/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:13.346114Z"
+          "retrieved_at": "2026-12-11T03:51:35.258512Z"
         }
       ],
       "epss": null,
@@ -3587,7 +3587,7 @@
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/KOYASTZDGQG2BWLSNBPL3TQRL2G7QYNZ",
             "https://security.gentoo.org/glsa/202309-08"
           ],
-          "retrieved_at": "2026-12-11T03:24:13.561149Z"
+          "retrieved_at": "2026-12-11T03:51:35.469474Z"
         }
       ],
       "affected_ranges": [
@@ -3620,7 +3620,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:13.561149Z"
+          "retrieved_at": "2026-12-11T03:51:35.468439Z"
         }
       ],
       "epss": null,
@@ -3669,7 +3669,7 @@
             "https://usn.ubuntu.com/3790-1",
             "https://usn.ubuntu.com/3790-2"
           ],
-          "retrieved_at": "2026-12-11T03:24:13.780952Z"
+          "retrieved_at": "2026-12-11T03:51:35.676572Z"
         }
       ],
       "affected_ranges": [
@@ -3702,7 +3702,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:13.779944Z"
+          "retrieved_at": "2026-12-11T03:51:35.676572Z"
         }
       ],
       "epss": null,
@@ -3751,7 +3751,7 @@
             "https://access.redhat.com/errata/RHSA-2019:2035",
             "https://github.com/advisories/GHSA-x84v-xcm2-53pg"
           ],
-          "retrieved_at": "2026-12-11T03:24:13.993480Z"
+          "retrieved_at": "2026-12-11T03:51:35.880831Z"
         }
       ],
       "affected_ranges": [
@@ -3839,7 +3839,7 @@
             "https://github.com/psf/requests/commit/74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/AW7HNFGYP44RT3DUDQXG2QT3OEV2PJ7Y/"
           ],
-          "retrieved_at": "2026-12-11T03:24:14.213358Z"
+          "retrieved_at": "2026-12-11T03:51:36.083522Z"
         }
       ],
       "affected_ranges": [
@@ -3933,7 +3933,7 @@
             "http://www.openwall.com/lists/oss-security/2025/06/03/11",
             "http://www.openwall.com/lists/oss-security/2025/06/03/9"
           ],
-          "retrieved_at": "2026-12-11T03:24:14.424370Z"
+          "retrieved_at": "2026-12-11T03:51:36.323698Z"
         }
       ],
       "affected_ranges": [
@@ -3966,7 +3966,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:14.424370Z"
+          "retrieved_at": "2026-12-11T03:51:36.322689Z"
         }
       ],
       "epss": null,
@@ -4014,7 +4014,7 @@
             "https://pypi.org/project/requests",
             "https://github.com/advisories/GHSA-9wx4-h78v-vm56"
           ],
-          "retrieved_at": "2026-12-11T03:24:14.635222Z"
+          "retrieved_at": "2026-12-11T03:51:36.559507Z"
         }
       ],
       "affected_ranges": [
@@ -4047,7 +4047,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:H/I:H/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:14.635222Z"
+          "retrieved_at": "2026-12-11T03:51:36.559507Z"
         }
       ],
       "epss": null,
@@ -4089,7 +4089,7 @@
             "https://github.com/psf/requests/security/advisories/GHSA-gc5v-m9x4-r6x2",
             "https://github.com/psf/requests/commit/66d21cb07bd6255b1280291c4fafb71803cdb3b7"
           ],
-          "retrieved_at": "2026-12-11T03:24:14.853019Z"
+          "retrieved_at": "2026-12-11T03:51:36.774022Z"
         }
       ],
       "affected_ranges": [
@@ -4122,7 +4122,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:14.853019Z"
+          "retrieved_at": "2026-12-11T03:51:36.774022Z"
         }
       ],
       "epss": null,
@@ -4169,7 +4169,7 @@
             "https://github.com/urllib3/urllib3",
             "https://pypi.org/project/urllib3"
           ],
-          "retrieved_at": "2026-12-11T03:24:15.104698Z"
+          "retrieved_at": "2026-12-11T03:51:36.993163Z"
         }
       ],
       "affected_ranges": [
@@ -4241,7 +4241,7 @@
             "https://security.netapp.com/advisory/ntap-20240822-0003",
             "https://www.vicarius.io/vsociety/posts/proxy-authorization-header-handling-vulnerability-in-urllib3-cve-2024-37891"
           ],
-          "retrieved_at": "2026-12-11T03:24:15.445923Z"
+          "retrieved_at": "2026-12-11T03:51:37.237362Z"
         }
       ],
       "affected_ranges": [
@@ -4274,7 +4274,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:15.445923Z"
+          "retrieved_at": "2026-12-11T03:51:37.237362Z"
         }
       ],
       "epss": null,
@@ -4318,7 +4318,7 @@
             "https://github.com/urllib3/urllib3",
             "https://lists.debian.org/debian-lts-announce/2026/01/msg00017.html"
           ],
-          "retrieved_at": "2026-12-11T03:24:15.757441Z"
+          "retrieved_at": "2026-12-11T03:51:37.526341Z"
         }
       ],
       "affected_ranges": [
@@ -4351,7 +4351,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:15.756440Z"
+          "retrieved_at": "2026-12-11T03:51:37.526341Z"
         }
       ],
       "epss": null,
@@ -4400,7 +4400,7 @@
             "https://github.com/urllib3/urllib3/releases/tag/2.0.7",
             "https://lists.debian.org/debian-lts-announce/2024/12/msg00020.html"
           ],
-          "retrieved_at": "2026-12-11T03:24:15.967609Z"
+          "retrieved_at": "2026-12-11T03:51:38.204756Z"
         }
       ],
       "affected_ranges": [
@@ -4433,7 +4433,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:A/AC:H/PR:H/UI:N/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:15.966618Z"
+          "retrieved_at": "2026-12-11T03:51:38.204756Z"
         }
       ],
       "epss": null,
@@ -4476,7 +4476,7 @@
             "https://github.com/urllib3/urllib3/commit/24d7b67eac89f94e11003424bcf0d8f7b72222a8",
             "https://github.com/urllib3/urllib3"
           ],
-          "retrieved_at": "2026-12-11T03:24:16.177340Z"
+          "retrieved_at": "2026-12-11T03:51:38.842541Z"
         }
       ],
       "affected_ranges": [
@@ -4546,7 +4546,7 @@
             "https://github.com/urllib3/urllib3",
             "https://github.com/urllib3/urllib3/compare/1.24.1...1.24.2"
           ],
-          "retrieved_at": "2026-12-11T03:24:16.388631Z"
+          "retrieved_at": "2026-12-11T03:51:39.169977Z"
         }
       ],
       "affected_ranges": [
@@ -4579,7 +4579,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:16.388631Z"
+          "retrieved_at": "2026-12-11T03:51:39.169977Z"
         }
       ],
       "epss": null,
@@ -4628,7 +4628,7 @@
             "https://lists.debian.org/debian-lts-announce/2021/06/msg00015.html",
             "https://lists.debian.org/debian-lts-announce/2023/10/msg00012.html"
           ],
-          "retrieved_at": "2026-12-11T03:24:16.596863Z"
+          "retrieved_at": "2026-12-11T03:51:39.523293Z"
         }
       ],
       "affected_ranges": [
@@ -4661,7 +4661,7 @@
           "version": "3.0",
           "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:16.596863Z"
+          "retrieved_at": "2026-12-11T03:51:39.523293Z"
         }
       ],
       "epss": null,
@@ -4705,7 +4705,7 @@
             "https://github.com/urllib3/urllib3",
             "https://github.com/urllib3/urllib3/releases/tag/2.5.0"
           ],
-          "retrieved_at": "2026-12-11T03:24:16.805894Z"
+          "retrieved_at": "2026-12-11T03:51:39.879938Z"
         }
       ],
       "affected_ranges": [
@@ -4738,7 +4738,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:16.805894Z"
+          "retrieved_at": "2026-12-11T03:51:39.879938Z"
         }
       ],
       "epss": null,
@@ -4780,7 +4780,7 @@
             "https://nvd.nist.gov/vuln/detail/CVE-2026-44431",
             "https://github.com/urllib3/urllib3"
           ],
-          "retrieved_at": "2026-12-11T03:24:17.018300Z"
+          "retrieved_at": "2026-12-11T03:51:40.793035Z"
         }
       ],
       "affected_ranges": [
@@ -4813,7 +4813,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:17.018300Z"
+          "retrieved_at": "2026-12-11T03:51:40.792523Z"
         }
       ],
       "epss": null,
@@ -4862,7 +4862,7 @@
             "https://lists.debian.org/debian-lts-announce/2023/10/msg00012.html",
             "https://lists.debian.org/debian-lts-announce/2021/06/msg00015.html"
           ],
-          "retrieved_at": "2026-12-11T03:24:17.249336Z"
+          "retrieved_at": "2026-12-11T03:51:41.118103Z"
         }
       ],
       "affected_ranges": [
@@ -4895,7 +4895,7 @@
           "version": "3.0",
           "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:17.249336Z"
+          "retrieved_at": "2026-12-11T03:51:41.118103Z"
         }
       ],
       "epss": null,
@@ -4944,7 +4944,7 @@
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/5F5CUBAN5XMEBVBZPHFITBLMJV5FIJJ5",
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/I3PR7C6RJ6JUBQKIJ644DMIJSUP36VDY"
           ],
-          "retrieved_at": "2026-12-11T03:24:17.462623Z"
+          "retrieved_at": "2026-12-11T03:51:41.433001Z"
         }
       ],
       "affected_ranges": [
@@ -4977,7 +4977,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:H/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:17.461626Z"
+          "retrieved_at": "2026-12-11T03:51:41.432002Z"
         }
       ],
       "epss": null,
@@ -5021,7 +5021,7 @@
             "https://github.com/urllib3/urllib3",
             "https://github.com/urllib3/urllib3/releases/tag/2.8.0"
           ],
-          "retrieved_at": "2026-12-11T03:24:17.681475Z"
+          "retrieved_at": "2026-12-11T03:51:41.777043Z"
         }
       ],
       "affected_ranges": [
@@ -5095,7 +5095,7 @@
             "https://usn.ubuntu.com/4570-1",
             "https://www.oracle.com/security-alerts/cpujul2022.html"
           ],
-          "retrieved_at": "2026-12-11T03:24:17.888816Z"
+          "retrieved_at": "2026-12-11T03:51:42.105256Z"
         }
       ],
       "affected_ranges": [
@@ -5128,7 +5128,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:17.888816Z"
+          "retrieved_at": "2026-12-11T03:51:42.105256Z"
         }
       ],
       "epss": null,
@@ -5177,7 +5177,7 @@
             "http://lists.opensuse.org/opensuse-security-announce/2019-09/msg00041.html",
             "https://access.redhat.com/errata/RHSA-2019:3335"
           ],
-          "retrieved_at": "2026-12-11T03:24:18.104906Z"
+          "retrieved_at": "2026-12-11T03:51:42.603107Z"
         }
       ],
       "affected_ranges": [
@@ -5251,7 +5251,7 @@
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/XOSA2NT4DUQDBEIWE6O7KKD24XND7TE2/",
             "https://github.com/advisories/GHSA-mh33-7rrq-662w"
           ],
-          "retrieved_at": "2026-12-11T03:24:18.370012Z"
+          "retrieved_at": "2026-12-11T03:51:42.943601Z"
         }
       ],
       "affected_ranges": [
@@ -5320,7 +5320,7 @@
             "https://usn.ubuntu.com/4570-1/",
             "https://github.com/advisories/GHSA-wqvq-5m8c-6g24"
           ],
-          "retrieved_at": "2026-12-11T03:24:18.579560Z"
+          "retrieved_at": "2026-12-11T03:51:43.263205Z"
         }
       ],
       "affected_ranges": [
@@ -5408,7 +5408,7 @@
             "https://github.com/urllib3/urllib3/commit/01220354d389cd05474713f8c982d05c9b17aafb",
             "https://lists.debian.org/debian-lts-announce/2023/10/msg00012.html"
           ],
-          "retrieved_at": "2026-12-11T03:24:18.799080Z"
+          "retrieved_at": "2026-12-11T03:51:43.697005Z"
         }
       ],
       "affected_ranges": [
@@ -5483,7 +5483,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:18.797091Z"
+          "retrieved_at": "2026-12-11T03:51:43.697005Z"
         }
       ],
       "epss": null,
@@ -5528,7 +5528,7 @@
             "https://github.com/urllib3/urllib3/commit/adb358f8e06865406d1f05e581a16cbea2136fbc",
             "https://github.com/advisories/GHSA-gwvm-45gx-3cf8"
           ],
-          "retrieved_at": "2026-12-11T03:24:19.016494Z"
+          "retrieved_at": "2026-12-11T03:51:44.064735Z"
         }
       ],
       "affected_ranges": [
@@ -5581,7 +5581,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:19.016494Z"
+          "retrieved_at": "2026-12-11T03:51:44.063710Z"
         }
       ],
       "epss": null,
@@ -5624,7 +5624,7 @@
             "https://github.com/urllib3/urllib3/commit/4e98d57809dacab1cbe625fddeec1a290c478ea9",
             "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/PPDPLM6UUMN55ESPQWJFLLIZY4ZKCNRX/"
           ],
-          "retrieved_at": "2026-12-11T03:24:19.228515Z"
+          "retrieved_at": "2026-12-11T03:51:44.796190Z"
         }
       ],
       "affected_ranges": [
@@ -5690,7 +5690,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:A/AC:H/PR:H/UI:N/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:19.228515Z"
+          "retrieved_at": "2026-12-11T03:51:44.796190Z"
         }
       ],
       "epss": null,
@@ -5730,7 +5730,7 @@
           "references": [
             "https://github.com/urllib3/urllib3/security/advisories/GHSA-qccp-gfcp-xxvc"
           ],
-          "retrieved_at": "2026-12-11T03:24:19.441165Z"
+          "retrieved_at": "2026-12-11T03:51:45.133563Z"
         }
       ],
       "affected_ranges": [
@@ -5763,7 +5763,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:19.441165Z"
+          "retrieved_at": "2026-12-11T03:51:45.133563Z"
         }
       ],
       "epss": null,
@@ -5808,7 +5808,7 @@
             "https://pypi.org/project/urllib3",
             "https://github.com/advisories/GHSA-2xpw-w6gg-jr37"
           ],
-          "retrieved_at": "2026-12-11T03:24:19.660287Z"
+          "retrieved_at": "2026-12-11T03:51:45.428705Z"
         }
       ],
       "affected_ranges": [
@@ -5882,7 +5882,7 @@
             "https://pypi.org/project/urllib3",
             "https://github.com/advisories/GHSA-34jh-p97f-mpxf"
           ],
-          "retrieved_at": "2026-12-11T03:24:19.871294Z"
+          "retrieved_at": "2026-12-11T03:51:45.636073Z"
         }
       ],
       "affected_ranges": [
@@ -5928,7 +5928,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:19.870272Z"
+          "retrieved_at": "2026-12-11T03:51:45.636073Z"
         }
       ],
       "epss": null,
@@ -5974,7 +5974,7 @@
             "https://pypi.org/project/urllib3",
             "https://github.com/advisories/GHSA-38jv-5279-wg99"
           ],
-          "retrieved_at": "2026-12-11T03:24:20.075595Z"
+          "retrieved_at": "2026-12-11T03:51:45.855120Z"
         }
       ],
       "affected_ranges": [
@@ -6007,7 +6007,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:20.075595Z"
+          "retrieved_at": "2026-12-11T03:51:45.855120Z"
         }
       ],
       "epss": null,
@@ -6052,7 +6052,7 @@
             "https://pypi.org/project/urllib3",
             "https://github.com/advisories/GHSA-gm62-xv2j-4w53"
           ],
-          "retrieved_at": "2026-12-11T03:24:20.288947Z"
+          "retrieved_at": "2026-12-11T03:51:46.062739Z"
         }
       ],
       "affected_ranges": [
@@ -6123,7 +6123,7 @@
             "https://pypi.org/project/urllib3",
             "https://github.com/advisories/GHSA-pq67-6m6q-mj2v"
           ],
-          "retrieved_at": "2026-12-11T03:24:20.502367Z"
+          "retrieved_at": "2026-12-11T03:51:46.276383Z"
         }
       ],
       "affected_ranges": [
@@ -6156,7 +6156,7 @@
           "version": "3.1",
           "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N",
           "source": "OSV",
-          "retrieved_at": "2026-12-11T03:24:20.502367Z"
+          "retrieved_at": "2026-12-11T03:51:46.276383Z"
         }
       ],
       "epss": null,
@@ -6202,7 +6202,7 @@
             "https://pypi.org/project/urllib3",
             "https://github.com/advisories/GHSA-vxq7-64xx-v4gw"
           ],
-          "retrieved_at": "2026-12-11T03:24:20.719434Z"
+          "retrieved_at": "2026-12-11T03:51:46.519333Z"
         }
       ],
       "affected_ranges": [
@@ -11443,7 +11443,7 @@
         "fixes": 1
       }
     ],
-    "duration_s": 18.9
+    "duration_s": 28.0
   },
   "errors": [],
   "counters": {
@@ -11452,5 +11452,3868 @@
     "api_calls": 79,
     "a5_narrate_attempts": 1,
     "partial_reasons": 1
+  },
+  "cyclonedx": {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "version": 1,
+    "metadata": {
+      "timestamp": "2026-12-11T03:51:46.571082+00:00",
+      "tools": [
+        {
+          "vendor": "agenticsbom",
+          "name": "agenticsbom",
+          "version": "0.1.0"
+        }
+      ],
+      "component": {
+        "type": "application",
+        "bom-ref": "webapp@root",
+        "name": "webapp"
+      },
+      "properties": [
+        {
+          "name": "agenticsbom:sbom_quality",
+          "value": "PARTIAL"
+        },
+        {
+          "name": "agenticsbom:justification",
+          "value": "Inventory read from requirements.txt: no transitive dependency available."
+        }
+      ]
+    },
+    "components": [
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/cryptography@2.3",
+        "name": "cryptography",
+        "purl": "pkg:pypi/cryptography@2.3",
+        "version": "2.3",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "DIRECT"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/flask@0.12.2",
+        "name": "Flask",
+        "purl": "pkg:pypi/flask@0.12.2",
+        "version": "0.12.2",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "DIRECT"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/jinja2@2.10",
+        "name": "Jinja2",
+        "purl": "pkg:pypi/jinja2@2.10",
+        "version": "2.10",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "DIRECT"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/pyyaml@5.3.1",
+        "name": "PyYAML",
+        "purl": "pkg:pypi/pyyaml@5.3.1",
+        "version": "5.3.1",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "DIRECT"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/requests@2.19.0",
+        "name": "requests",
+        "purl": "pkg:pypi/requests@2.19.0",
+        "version": "2.19.0",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "DIRECT"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "type": "library",
+        "bom-ref": "pkg:pypi/urllib3@1.24.1",
+        "name": "urllib3",
+        "purl": "pkg:pypi/urllib3@1.24.1",
+        "version": "1.24.1",
+        "properties": [
+          {
+            "name": "agenticsbom:dependency_type",
+            "value": "DIRECT"
+          },
+          {
+            "name": "agenticsbom:version_exact",
+            "value": "true"
+          },
+          {
+            "name": "agenticsbom:depth",
+            "value": "1"
+          }
+        ]
+      }
+    ],
+    "dependencies": [
+      {
+        "ref": "webapp@root",
+        "dependsOn": [
+          "pkg:pypi/cryptography@2.3",
+          "pkg:pypi/flask@0.12.2",
+          "pkg:pypi/jinja2@2.10",
+          "pkg:pypi/pyyaml@5.3.1",
+          "pkg:pypi/requests@2.19.0",
+          "pkg:pypi/urllib3@1.24.1"
+        ]
+      }
+    ],
+    "vulnerabilities": [
+      {
+        "bom-ref": "GHSA-3ww4-gg4f-jr7f|pkg:pypi/cryptography@2.3",
+        "id": "GHSA-3ww4-gg4f-jr7f",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-3ww4-gg4f-jr7f"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-50782",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1283",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-537c-gmf6-5ccf|pkg:pypi/cryptography@2.3",
+        "id": "GHSA-537c-gmf6-5ccf",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-537c-gmf6-5ccf"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-5cpq-8wj7-hf2v|pkg:pypi/cryptography@2.3",
+        "id": "GHSA-5cpq-8wj7-hf2v",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-5cpq-8wj7-hf2v"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-9v9h-cgj8-h64p|pkg:pypi/cryptography@2.3",
+        "id": "GHSA-9v9h-cgj8-h64p",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-9v9h-cgj8-h64p"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-0727",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1285",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.5,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-hggm-jpg3-v476|pkg:pypi/cryptography@2.3",
+        "id": "GHSA-hggm-jpg3-v476",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-hggm-jpg3-v476"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2020-25659",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2021-62",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.9,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-jm77-qphf-c4w8|pkg:pypi/cryptography@2.3",
+        "id": "GHSA-jm77-qphf-c4w8",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-jm77-qphf-c4w8"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-m959-cc7f-wv43|pkg:pypi/cryptography@2.3",
+        "id": "GHSA-m959-cc7f-wv43",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-m959-cc7f-wv43"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-34073",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-35",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-r6ph-v2qm-q3c2|pkg:pypi/cryptography@2.3",
+        "id": "GHSA-r6ph-v2qm-q3c2",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-r6ph-v2qm-q3c2"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-26007",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-2141",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-w7pp-m8wf-vj6r|pkg:pypi/cryptography@2.3",
+        "id": "GHSA-w7pp-m8wf-vj6r",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-w7pp-m8wf-vj6r"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-23931",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2023-11",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 6.5,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:L"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-x4qr-2fvf-3mr5|pkg:pypi/cryptography@2.3",
+        "id": "GHSA-x4qr-2fvf-3mr5",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-x4qr-2fvf-3mr5"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-0286",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-800",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "RUSTSEC-2023-0006",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.4,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2021-62|pkg:pypi/cryptography@2.3",
+        "id": "PYSEC-2021-62",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2021-62"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2020-25659",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-hggm-jpg3-v476",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2023-11|pkg:pypi/cryptography@2.3",
+        "id": "PYSEC-2023-11",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2023-11"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-23931",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-w7pp-m8wf-vj6r",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1283|pkg:pypi/cryptography@2.3",
+        "id": "PYSEC-2026-1283",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1283"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-50782",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-3ww4-gg4f-jr7f",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1285|pkg:pypi/cryptography@2.3",
+        "id": "PYSEC-2026-1285",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1285"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-0727",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-9v9h-cgj8-h64p",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.5,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-2141|pkg:pypi/cryptography@2.3",
+        "id": "PYSEC-2026-2141",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-2141"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-26007",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-r6ph-v2qm-q3c2",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 6.5,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-35|pkg:pypi/cryptography@2.3",
+        "id": "PYSEC-2026-35",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-35"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-34073",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-m959-cc7f-wv43",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-3553|pkg:pypi/cryptography@2.3",
+        "id": "PYSEC-2026-3553",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-3553"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-69249",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-jwv3-5hgf-82ww",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-3554|pkg:pypi/cryptography@2.3",
+        "id": "PYSEC-2026-3554",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-3554"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-69248",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-m2h6-j472-rp4c",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-800|pkg:pypi/cryptography@2.3",
+        "id": "PYSEC-2026-800",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-800"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/cryptography@2.3"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-0286",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-x4qr-2fvf-3mr5",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "RUSTSEC-2023-0006",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.4,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of cryptography found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-562c-5r94-xh97|pkg:pypi/flask@0.12.2",
+        "id": "GHSA-562c-5r94-xh97",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-562c-5r94-xh97"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/flask@0.12.2"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2018-1000656",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2018-66",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-5wv5-4vpf-pj6m|pkg:pypi/flask@0.12.2",
+        "id": "GHSA-5wv5-4vpf-pj6m",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-5wv5-4vpf-pj6m"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/flask@0.12.2"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2019-1010083",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2019-179",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-68rp-wp8r-4726|pkg:pypi/flask@0.12.2",
+        "id": "GHSA-68rp-wp8r-4726",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-68rp-wp8r-4726"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/flask@0.12.2"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-27205",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-2151",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-m2qf-hxjv-5gpq|pkg:pypi/flask@0.12.2",
+        "id": "GHSA-m2qf-hxjv-5gpq",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-m2qf-hxjv-5gpq"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/flask@0.12.2"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-30861",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2023-62",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2018-66|pkg:pypi/flask@0.12.2",
+        "id": "PYSEC-2018-66",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2018-66"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/flask@0.12.2"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2018-1000656",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-562c-5r94-xh97",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2019-179|pkg:pypi/flask@0.12.2",
+        "id": "PYSEC-2019-179",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2019-179"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/flask@0.12.2"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2019-1010083",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-5wv5-4vpf-pj6m",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2023-62|pkg:pypi/flask@0.12.2",
+        "id": "PYSEC-2023-62",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2023-62"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/flask@0.12.2"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-30861",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-m2qf-hxjv-5gpq",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-2151|pkg:pypi/flask@0.12.2",
+        "id": "PYSEC-2026-2151",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-2151"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/flask@0.12.2"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-27205",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-68rp-wp8r-4726",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 4.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established. Limitations: the import name was derived from the package name by convention, not from a verified mapping"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-462w-v97r-4m45|pkg:pypi/jinja2@2.10",
+        "id": "GHSA-462w-v97r-4m45",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-462w-v97r-4m45"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2019-10906",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2019-217",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 8.6,
+            "severity": "high",
+            "method": "CVSSv3",
+            "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-cpwx-vrp4-4pq7|pkg:pypi/jinja2@2.10",
+        "id": "GHSA-cpwx-vrp4-4pq7",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-cpwx-vrp4-4pq7"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-27516",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1471",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-g3rq-g295-4j3m|pkg:pypi/jinja2@2.10",
+        "id": "GHSA-g3rq-g295-4j3m",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-g3rq-g295-4j3m"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2020-28493",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2021-66",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "SNYK-PYTHON-JINJA2-1012994",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-h5c8-rqwp-cp95|pkg:pypi/jinja2@2.10",
+        "id": "GHSA-h5c8-rqwp-cp95",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-h5c8-rqwp-cp95"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-22195",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1473",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.4,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-h75v-3vvj-5mfj|pkg:pypi/jinja2@2.10",
+        "id": "GHSA-h75v-3vvj-5mfj",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-h75v-3vvj-5mfj"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-34064",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1474",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.4,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-q2x7-8rv6-6q7h|pkg:pypi/jinja2@2.10",
+        "id": "GHSA-q2x7-8rv6-6q7h",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-q2x7-8rv6-6q7h"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-56326",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1475",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.8,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2019-217|pkg:pypi/jinja2@2.10",
+        "id": "PYSEC-2019-217",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2019-217"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2019-10906",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-462w-v97r-4m45",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2021-66|pkg:pypi/jinja2@2.10",
+        "id": "PYSEC-2021-66",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2021-66"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2020-28493",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-g3rq-g295-4j3m",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "SNYK-PYTHON-JINJA2-1012994",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1471|pkg:pypi/jinja2@2.10",
+        "id": "PYSEC-2026-1471",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1471"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-27516",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-cpwx-vrp4-4pq7",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1473|pkg:pypi/jinja2@2.10",
+        "id": "PYSEC-2026-1473",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1473"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-22195",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-h5c8-rqwp-cp95",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.4,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1474|pkg:pypi/jinja2@2.10",
+        "id": "PYSEC-2026-1474",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1474"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-34064",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-h75v-3vvj-5mfj",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.4,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1475|pkg:pypi/jinja2@2.10",
+        "id": "PYSEC-2026-1475",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1475"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/jinja2@2.10"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-56326",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-q2x7-8rv6-6q7h",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.8,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of jinja2 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-8q59-q68h-6hv4|pkg:pypi/pyyaml@5.3.1",
+        "id": "GHSA-8q59-q68h-6hv4",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-8q59-q68h-6hv4"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/pyyaml@5.3.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2020-14343",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2021-142",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 9.8,
+            "severity": "critical",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established."
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2021-142|pkg:pypi/pyyaml@5.3.1",
+        "id": "PYSEC-2021-142",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2021-142"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/pyyaml@5.3.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2020-14343",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-8q59-q68h-6hv4",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "The package is imported; the call of the vulnerable code is not established."
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "POTENTIALLY_USED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-9hjg-9r4m-mvj7|pkg:pypi/requests@2.19.0",
+        "id": "GHSA-9hjg-9r4m-mvj7",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-9hjg-9r4m-mvj7"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.19.0"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-47081",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1872",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of requests found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-9wx4-h78v-vm56|pkg:pypi/requests@2.19.0",
+        "id": "GHSA-9wx4-h78v-vm56",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-9wx4-h78v-vm56"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.19.0"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-35195",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1873",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.6,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:H/I:H/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of requests found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-gc5v-m9x4-r6x2|pkg:pypi/requests@2.19.0",
+        "id": "GHSA-gc5v-m9x4-r6x2",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-gc5v-m9x4-r6x2"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.19.0"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-25645",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-2275",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 4.4,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:H/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of requests found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-j8r2-6x86-q33q|pkg:pypi/requests@2.19.0",
+        "id": "GHSA-j8r2-6x86-q33q",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-j8r2-6x86-q33q"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.19.0"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-32681",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2023-74",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 6.1,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of requests found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-x84v-xcm2-53pg|pkg:pypi/requests@2.19.0",
+        "id": "GHSA-x84v-xcm2-53pg",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-x84v-xcm2-53pg"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.19.0"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2018-18074",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2018-28",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of requests found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2018-28|pkg:pypi/requests@2.19.0",
+        "id": "PYSEC-2018-28",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2018-28"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.19.0"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2018-18074",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-x84v-xcm2-53pg",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of requests found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2023-74|pkg:pypi/requests@2.19.0",
+        "id": "PYSEC-2023-74",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2023-74"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.19.0"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-32681",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-j8r2-6x86-q33q",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of requests found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1872|pkg:pypi/requests@2.19.0",
+        "id": "PYSEC-2026-1872",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1872"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.19.0"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-47081",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-9hjg-9r4m-mvj7",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of requests found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1873|pkg:pypi/requests@2.19.0",
+        "id": "PYSEC-2026-1873",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1873"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.19.0"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-35195",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-9wx4-h78v-vm56",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.6,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:H/I:H/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of requests found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-2275|pkg:pypi/requests@2.19.0",
+        "id": "PYSEC-2026-2275",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-2275"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/requests@2.19.0"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-25645",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-gc5v-m9x4-r6x2",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.5,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of requests found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-2xpw-w6gg-jr37|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-2xpw-w6gg-jr37",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-2xpw-w6gg-jr37"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-66471",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1994",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-34jh-p97f-mpxf|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-34jh-p97f-mpxf",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-34jh-p97f-mpxf"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-37891",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1995",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 4.4,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-38jv-5279-wg99|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-38jv-5279-wg99",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-38jv-5279-wg99"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-21441",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1996",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-g4mx-q9vg-27p4|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-g4mx-q9vg-27p4",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-g4mx-q9vg-27p4"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-45803",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2023-212",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 4.2,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:A/AC:H/PR:H/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-gm62-xv2j-4w53|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-gm62-xv2j-4w53",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-gm62-xv2j-4w53"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-66418",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1998",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-gwvm-45gx-3cf8|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-gwvm-45gx-3cf8",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-gwvm-45gx-3cf8"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2018-25091",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2023-207",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 6.1,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-mh33-7rrq-662w|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-mh33-7rrq-662w",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-mh33-7rrq-662w"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2019-11324",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2019-133",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv3",
+            "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-pq67-6m6q-mj2v|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-pq67-6m6q-mj2v",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-pq67-6m6q-mj2v"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-50181",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-1999",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-qccp-gfcp-xxvc|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-qccp-gfcp-xxvc",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-qccp-gfcp-xxvc"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-44431",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-141",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-r64q-w8jr-g9qp|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-r64q-w8jr-g9qp",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-r64q-w8jr-g9qp"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2019-11236",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2019-132",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 6.1,
+            "severity": "medium",
+            "method": "CVSSv3",
+            "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-v845-jxx5-vc9f|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-v845-jxx5-vc9f",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-v845-jxx5-vc9f"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-43804",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2023-192",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.9,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:H/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-vxq7-64xx-v4gw|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-vxq7-64xx-v4gw",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-vxq7-64xx-v4gw"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-97689",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2026-4177",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "GHSA-wqvq-5m8c-6g24|pkg:pypi/urllib3@1.24.1",
+        "id": "GHSA-wqvq-5m8c-6g24",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-wqvq-5m8c-6g24"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2020-26137",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "PYSEC-2020-148",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 6.5,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2019-132|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2019-132",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2019-132"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2019-11236",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-r64q-w8jr-g9qp",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2019-133|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2019-133",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2019-133"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2019-11324",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-mh33-7rrq-662w",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2020-148|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2020-148",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2020-148"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2020-26137",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-wqvq-5m8c-6g24",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2023-192|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2023-192",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2023-192"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-43804",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-v845-jxx5-vc9f",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 8.1,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2023-207|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2023-207",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2023-207"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2018-25091",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-gwvm-45gx-3cf8",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 6.1,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2023-212|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2023-212",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2023-212"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2023-45803",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-g4mx-q9vg-27p4",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 4.2,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:A/AC:H/PR:H/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-141|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2026-141",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-141"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-44431",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-qccp-gfcp-xxvc",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1994|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2026-1994",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1994"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-66471",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-2xpw-w6gg-jr37",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1995|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2026-1995",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1995"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2024-37891",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-34jh-p97f-mpxf",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 4.4,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1996|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2026-1996",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1996"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-21441",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-38jv-5279-wg99",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 7.5,
+            "severity": "high",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1998|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2026-1998",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1998"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-66418",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-gm62-xv2j-4w53",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-1999|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2026-1999",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-1999"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2025-50181",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-pq67-6m6q-mj2v",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "ratings": [
+          {
+            "source": {
+              "name": "OSV"
+            },
+            "score": 5.3,
+            "severity": "medium",
+            "method": "CVSSv31",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N"
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      },
+      {
+        "bom-ref": "PYSEC-2026-4177|pkg:pypi/urllib3@1.24.1",
+        "id": "PYSEC-2026-4177",
+        "source": {
+          "name": "OSV",
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-4177"
+        },
+        "affects": [
+          {
+            "ref": "pkg:pypi/urllib3@1.24.1"
+          }
+        ],
+        "references": [
+          {
+            "id": "CVE-2026-97689",
+            "source": {
+              "name": "OSV"
+            }
+          },
+          {
+            "id": "GHSA-vxq7-64xx-v4gw",
+            "source": {
+              "name": "OSV"
+            }
+          }
+        ],
+        "analysis": {
+          "state": "in_triage",
+          "detail": "No usage path was demonstrated in the analysed scope. This is not a proof that the component is safe. Limitations: the import name was derived from the package name by convention, not from a verified mapping; no import of urllib3 found in 1 file(s); static analysis only: a dynamic import or a plugin would be missed"
+        },
+        "properties": [
+          {
+            "name": "agenticsbom:reachability",
+            "value": "NOT_DEMONSTRATED"
+          },
+          {
+            "name": "agenticsbom:analysis_level",
+            "value": "PACKAGE_LEVEL"
+          }
+        ]
+      }
+    ],
+    "serialNumber": "urn:uuid:c7b39fc2-833e-98d0-5189-709e1589e44b"
   }
 }

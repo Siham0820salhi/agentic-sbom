@@ -6,23 +6,26 @@ Configuration A counts every advisory affecting an installed version, which is w
 
 | Project | Components | A: alerts by presence | B: still to look at | Deprioritised | Reduction |
 |---|---|---|---|---|---|
+| bigapp | 20 | 352 | 87 | 265 | 75 % |
 | cleanproj | 1 | 4 | 4 | 0 | 0 % |
 | dataproc | 5 | 176 | 22 | 154 | 88 % |
 | webapp | 6 | 77 | 10 | 67 | 87 % |
-| **total** | | **257** | **36** | **221** | **86 %** |
+| **total** | | **609** | **123** | **486** | **80 %** |
 
 ## Reachability detail
 
 | Project | Reachable | Potentially used | Not demonstrated | Unknown | Status | Time |
 |---|---|---|---|---|---|---|
-| cleanproj | 0 | 4 | 0 | 0 | COMPLETED_PARTIAL | 2.2 s |
-| dataproc | 0 | 22 | 154 | 0 | COMPLETED_PARTIAL | 47.0 s |
-| webapp | 0 | 10 | 67 | 0 | COMPLETED_PARTIAL | 18.9 s |
+| bigapp | 0 | 87 | 265 | 0 | COMPLETED_PARTIAL | 118.9 s |
+| cleanproj | 0 | 4 | 0 | 0 | COMPLETED_PARTIAL | 1.6 s |
+| dataproc | 0 | 22 | 154 | 0 | COMPLETED_PARTIAL | 61.5 s |
+| webapp | 0 | 10 | 67 | 0 | COMPLETED_PARTIAL | 28.0 s |
 
 ## Risk priority after the rules
 
 | Project | CRITICAL | HIGH | MEDIUM | LOW | UNKNOWN |
 |---|---|---|---|---|---|
+| bigapp | 6 | 19 | 42 | 147 | 138 |
 | cleanproj | 0 | 0 | 4 | 0 | 0 |
 | dataproc | 0 | 4 | 25 | 75 | 72 |
 | webapp | 1 | 3 | 1 | 45 | 27 |

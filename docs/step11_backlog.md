@@ -117,7 +117,7 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 | E2-04 | lockfiles : Pipfile.lock | E0-05 | S | P2 | idem |
 | E2-05 | mode manifeste seul (pyproject) : versions inconnues conservées | E0-05 | M | P0 | **fait** : pyproject.toml, aucune dépendance transitive inventée |
 | E2-06 | construction du graphe et rapport de qualité : SBOMResult | E2-01, E2-02, E2-05 | M | P0 | **fait** : SBOMResult complet, qualité calculée (COMPLETE exige preuve) |
-| E2-07 | export CycloneDX (bibliothèque ou JSON manuel, à décider) et validation de schéma | E2-06 | M | P0 | fichier valide selon le schéma officiel |
+| E2-07 | export CycloneDX (bibliothèque ou JSON manuel, à décider) et validation de schéma | E2-06 | M | P0 | **fait** : reporting/cyclonedx.py, CycloneDX 1.5 avec graphe de dépendances et états VEX, déterministe, 14 tests. Écrit à la main (décision D1 tranchée) |
 | E2-08 | sélection déterministe des fichiers (A1Choice, rangs) et nœud a1_sbom | E2-06, E0-02 | M | P0 | **partiel** : sélection déterministe du meilleur fichier (best_file) ; les objets A1Choice ne sont pas construits |
 | E2-09 | adaptateur Syft (repli sans verrou) | E1-03, E2-06 | M | P2 | sortie validée par Pydantic |
 | E2-10 | verrous npm | E2-06 | L | P3 | graphe npm correct |
@@ -231,7 +231,7 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
-| E11-01 | corpus de projets de test avec verrous réels | E2-02 | L | P0 | **partiel** : 3 projets construits pour l'exercice, pas 6 à 8 projets réels |
+| E11-01 | corpus de projets de test avec verrous réels | E2-02 | L | P0 | **partiel** : 4 projets construits pour l'exercice (1 à 20 dépendances, dont un témoin), pas 6 à 8 projets réels annotés |
 | E11-02 | vérité terrain : détection vérifiée sur sources officielles, atteignabilité par construction, gelée avant E4-04 | E11-01 | M | P0 | fichier versionné, écrit avant l'exécution du pipeline |
 | E11-03 | exécuteur d'évaluation et métriques : alertes avant et après, rappel sur les composants utilisés, part d'UNKNOWN, temps, appels | E6-06, E11-02 | L | P0 | **fait** : evaluation/run_evaluation.py, tableaux A contre B |
 | E11-04 | référence : Grype seul sur le corpus | E3-06, E11-01 | M | P1 | résultats comparables au pipeline |
@@ -242,10 +242,10 @@ Construire **d'abord le graphe complet avec des faux**, puis remplacer chaque fa
 
 | ID | Tâche | Dépend de | Taille | Prio | Preuve d'achèvement |
 |---|---|---|---|---|---|
-| E12-01 | README complet | – | M | P0 | installation et lancement depuis zéro |
-| E12-02 | architecture.md, threat_model.md, limitations.md | – | M | P0 | **partiel** : docs/limitations.md écrit ; architecture.md et threat_model.md restent à faire |
+| E12-01 | README complet | – | M | P0 | **fait** : README complet, installation, usage, résultats et limites |
+| E12-02 | architecture.md, threat_model.md, limitations.md | – | M | P0 | **fait** : docs/architecture.md, docs/threat_model.md et docs/limitations.md écrits |
 | E12-03 | registre des décisions d'architecture (ADR 001 à 012) | – | S | P1 | chaque ADR a un statut |
-| E12-04 | FEATURES.md tenu à jour en continu | – | S | P0 | chaque ligne TESTED a son test |
+| E12-04 | FEATURES.md tenu à jour en continu | – | S | P0 | **fait** : FEATURES.md tenu à jour, chaque ligne avec sa preuve et ses limites |
 | E12-05 | rapport académique | E11-05 | XL | P0 | structure du sujet respectée ; limites assumées |
 | E12-06 | diaporama, script de démonstration, questions du jury (étape 14) | – | L | P0 | répétition complète réalisée |
 | E12-07 | gel de version, étiquette Git, archive | – | S | P0 | suite complète verte sur la machine de l'auteur |
