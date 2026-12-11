@@ -1,0 +1,299 @@
+"""Router tests (task E6-02).
+
+Routers are pure functions, so each decision is checked on its own, without LangGraph
+and without running a node. The last class is the one that matters most: it walks every
+planner of the graph and proves none of them can fall into the empty fan-out trap.
+"""
+from datetime import datetime, timezone
+
+import pytest
+
+from agenticsbom.orchestration import routing
+from agenticsbom.orchestration.routing import (
+    ENRICHMENT_BATCH_SIZE, MAX_NARRATION_ATTEMPTS, PLANNERS, REQUIRED_SECTIONS, ROUTERS,
+    FanOut, Node, collect_cve_ids, dispatch, missing_sections, plan_enrichment,
+    plan_reachability, plan_remediation, plan_source_queries, route_after_a1,
+    route_after_a2, route_after_a3, route_after_a4, route_after_a5,
+)
+from agenticsbom.orchestration.state import item_key, new_state
+from agenticsbom.runtime.contracts import RunConfig, SourceRawResult
+from agenticsbom.schemas import (
+    A5Section, AnalysisTarget, SourceAvailability, VulnerabilityResult,
+)
+from helpers import make_sbom, make_vuln
+
+NOW = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
+TARGET = AnalysisTarget(target_type="REPOSITORY", location="C:/projects/demo")
+NODE_NAMES = {value for name, value in vars(Node).items() if not name.startswith("_")}
+
+
+def state(**over):
+    base = new_state("s-1", TARGET, over.pop("run_config", RunConfig()))
+    base.update(over)
+    return base
+
+
+def vuln_result(*vulns):
+    return VulnerabilityResult(
+        vulnerabilities=list(vulns),
+        availability=[SourceAvailability(source="OSV", status="OK")],
+        sbom_quality="COMPLETE",
+    )
+
+
+def raw(source, advisory_ids):
+    return SourceRawResult(source=source, status="OK", queried_at=NOW,
+                           n_records=len(advisory_ids), advisory_ids=list(advisory_ids))
+
+
+def section(name):
+    return A5Section(section_id=name, text_fr="Texte de gabarit.", generated_by="TEMPLATE")
+
+
+# ====================================================================== FanOut
+class TestFanOut:
+    def test_a_plan_must_name_its_join_node(self):
+        with pytest.raises(ValueError, match="task node and a join node"):
+            FanOut(node=Node.A2_QUERY_SOURCE, join="")
+
+    def test_join_must_differ_from_the_task_node(self):
+        with pytest.raises(ValueError, match="must differ"):
+            FanOut(node=Node.A2_ENRICH, join=Node.A2_ENRICH)
+
+    def test_empty_plan(self):
+        plan = FanOut(node=Node.A2_QUERY_SOURCE, join=Node.A2_MERGE)
+        assert plan.is_empty and len(plan) == 0
+
+    def test_plan_with_items(self):
+        plan = FanOut(node=Node.A2_QUERY_SOURCE, join=Node.A2_MERGE,
+                      items=({"source": "OSV"}, {"source": "GHSA"}))
+        assert not plan.is_empty and len(plan) == 2
+
+
+# ==================================================== the empty fan-out trap
+class TestEmptyFanOutTrap:
+    """The trap verified in the step 7 trial: an empty list of tasks means the join
+    node is never executed and the graph stops in silence."""
+
+    def test_dispatch_of_an_empty_plan_returns_the_join_node(self):
+        plan = FanOut(node=Node.A2_QUERY_SOURCE, join=Node.A2_MERGE)
+        assert dispatch(plan) == Node.A2_MERGE
+
+    def test_dispatch_never_returns_an_empty_list(self):
+        assert dispatch(FanOut(node=Node.A3_ANALYZE_VULN, join=Node.A3_COLLECT)) != []
+
+    def test_dispatch_of_a_filled_plan_returns_tasks(self):
+        plan = FanOut(node=Node.A2_QUERY_SOURCE, join=Node.A2_MERGE,
+                      items=({"source": "OSV"},))
+        assert dispatch(plan) == [(Node.A2_QUERY_SOURCE, {"source": "OSV"})]
+
+    @pytest.mark.parametrize("planner", PLANNERS, ids=lambda f: f.__name__)
+    def test_every_planner_survives_an_empty_state(self, planner):
+        """The decisive test: on a state where nothing was found, each planner must
+        send the graph to its join node, not to nowhere."""
+        plan = planner(state())
+        assert plan.is_empty
+        destination = dispatch(plan)
+        assert isinstance(destination, str) and destination in NODE_NAMES
+
+    @pytest.mark.parametrize("planner", PLANNERS, ids=lambda f: f.__name__)
+    def test_every_planner_names_a_known_join_node(self, planner):
+        assert planner(state()).join in NODE_NAMES
+
+    @pytest.mark.parametrize("router", ROUTERS, ids=lambda f: f.__name__)
+    def test_every_router_returns_a_known_node(self, router):
+        assert router(state()) in NODE_NAMES
+
+
+# ================================================================ after A1
+class TestRouteAfterA1:
+    def test_complete_sbom_continues(self):
+        assert route_after_a1(state(sbom=make_sbom())) == Node.A2_PLAN
+
+    def test_partial_sbom_continues(self):
+        """A partial SBOM is not a reason to stop; the coverage is carried to A2."""
+        sbom = make_sbom(status="PARTIAL", qkw={"limitations": ["versions manquantes"]})
+        assert route_after_a1(state(sbom=sbom)) == Node.A2_PLAN
+
+    def test_insufficient_data_stops(self):
+        sbom = make_sbom(status="INSUFFICIENT_DATA",
+                         qkw={"limitations": ["aucun fichier de dépendances"]})
+        assert route_after_a1(state(sbom=sbom)) == Node.FINALIZE
+
+    def test_missing_sbom_stops(self):
+        """The node failed: there is nothing to analyse."""
+        assert route_after_a1(state()) == Node.FINALIZE
+
+    def test_stop_after_a1_is_honoured(self):
+        config = RunConfig(stop_after="a1")
+        assert route_after_a1(state(run_config=config, sbom=make_sbom())) == Node.FINALIZE
+
+
+# ================================================================ after A2
+class TestRouteAfterA2:
+    def test_vulnerabilities_go_to_reachability(self):
+        assert route_after_a2(state(vuln_result=vuln_result(make_vuln()))) == Node.A3_ANALYZE_VULN
+
+    def test_no_vulnerability_still_produces_a_report(self):
+        """Zero vulnerability is a result, not a reason to stop: the report must say
+        whether that result is conclusive."""
+        assert route_after_a2(state(vuln_result=vuln_result())) == Node.A5_FACTS
+
+    def test_missing_result_goes_to_the_report(self):
+        assert route_after_a2(state()) == Node.A5_FACTS
+
+    def test_stop_after_a2_is_honoured(self):
+        """Used by the evaluation to compare detection alone with Grype."""
+        config = RunConfig(stop_after="a2")
+        assert route_after_a2(state(run_config=config,
+                                    vuln_result=vuln_result(make_vuln()))) == Node.FINALIZE
+
+
+# ================================================================ after A3
+class TestRouteAfterA3:
+    def test_findings_go_to_remediation(self):
+        assert route_after_a3(state()) == Node.A4_PLAN_VULN
+
+    def test_stop_after_a3_is_honoured(self):
+        assert route_after_a3(state(run_config=RunConfig(stop_after="a3"))) == Node.FINALIZE
+
+
+# ================================================================ after A4
+class TestRouteAfterA4:
+    def test_interactive_with_items_goes_to_review(self):
+        config = RunConfig(interactive=True)
+        assert route_after_a4(state(run_config=config,
+                                    review_queue=["r-1"])) == Node.HUMAN_REVIEW
+
+    def test_interactive_without_items_skips_review(self):
+        config = RunConfig(interactive=True)
+        assert route_after_a4(state(run_config=config, review_queue=[])) == Node.A5_FACTS
+
+    def test_non_interactive_never_interrupts(self):
+        """Mandatory for the tests and for the evaluation: the items stay pending in
+        the report instead of blocking the run."""
+        assert route_after_a4(state(review_queue=["r-1", "r-2"])) == Node.A5_FACTS
+
+    def test_stop_after_a4_is_honoured(self):
+        config = RunConfig(stop_after="a4", interactive=True)
+        assert route_after_a4(state(run_config=config, review_queue=["r-1"])) == Node.FINALIZE
+
+
+# ================================================================ after A5
+class TestRouteAfterA5:
+    def test_missing_sections_are_retried(self):
+        assert route_after_a5(state(sections={})) == Node.A5_NARRATE
+
+    def test_retry_stops_at_the_cap(self):
+        """Then the deterministic templates are used; the export always happens."""
+        counters = {"a5_narrate_attempts": MAX_NARRATION_ATTEMPTS}
+        assert route_after_a5(state(sections={}, counters=counters)) == Node.A5_EXPORT
+
+    def test_one_attempt_left(self):
+        counters = {"a5_narrate_attempts": MAX_NARRATION_ATTEMPTS - 1}
+        assert route_after_a5(state(sections={}, counters=counters)) == Node.A5_NARRATE
+
+    def test_complete_narration_exports(self):
+        sections = {name: section(name) for name in REQUIRED_SECTIONS}
+        assert route_after_a5(state(sections=sections)) == Node.A5_EXPORT
+
+    def test_missing_sections_are_listed_in_report_order(self):
+        produced = {REQUIRED_SECTIONS[0]: section(REQUIRED_SECTIONS[0])}
+        assert missing_sections(state(sections=produced)) == list(REQUIRED_SECTIONS[1:])
+
+    def test_the_eight_sections_of_the_prompt(self):
+        assert len(REQUIRED_SECTIONS) == 8 and "executive_summary" in REQUIRED_SECTIONS
+
+
+# ============================================================ source fan-out
+class TestPlanSourceQueries:
+    def test_one_task_per_enabled_source(self):
+        config = RunConfig(enabled_sources=["OSV", "GHSA", "GRYPE"])
+        plan = plan_source_queries(state(run_config=config))
+        assert [item["source"] for item in plan.items] == ["OSV", "GHSA", "GRYPE"]
+
+    def test_the_join_is_the_merge_node(self):
+        assert plan_source_queries(state()).join == Node.A2_MERGE
+
+    def test_no_source_enabled_is_a_valid_run(self):
+        """It produces no vulnerability, and the report says the coverage is empty."""
+        assert dispatch(plan_source_queries(state())) == Node.A2_MERGE
+
+    def test_the_fan_out_is_by_source_not_by_package(self):
+        """OSV queries several packages in one request (querybatch)."""
+        config = RunConfig(enabled_sources=["OSV"])
+        assert len(plan_source_queries(state(run_config=config))) == 1
+
+
+# ======================================================== enrichment fan-out
+class TestPlanEnrichment:
+    def cve_state(self, count=3, **over):
+        ids = [f"CVE-2020-{1000 + i}" for i in range(count)]
+        return state(source_results={"OSV": raw("OSV", ids)}, **over)
+
+    def test_no_cve_means_no_task(self):
+        assert dispatch(plan_enrichment(state())) == Node.A2_CONSOLIDATE
+
+    def test_priority_signals_are_always_queried(self):
+        sources = [item["source"] for item in plan_enrichment(self.cve_state()).items]
+        assert sources == ["EPSS", "KEV"]
+
+    def test_nvd_is_queried_when_enabled(self):
+        config = RunConfig(enabled_sources=["NVD"])
+        sources = [item["source"] for item in plan_enrichment(self.cve_state(run_config=config)).items]
+        assert sources == ["NVD", "EPSS", "KEV"]
+
+    def test_nvd_is_batched(self):
+        config = RunConfig(enabled_sources=["NVD"])
+        plan = plan_enrichment(self.cve_state(ENRICHMENT_BATCH_SIZE + 1, run_config=config))
+        nvd = [item for item in plan.items if item["source"] == "NVD"]
+        assert len(nvd) == 2 and len(nvd[0]["cve_ids"]) == ENRICHMENT_BATCH_SIZE
+
+    def test_identifiers_are_collected_and_sorted(self):
+        ids = collect_cve_ids(self.cve_state(2))
+        assert ids == ["CVE-2020-1000", "CVE-2020-1001"]
+
+    def test_non_cve_identifiers_are_ignored(self):
+        """NVD and EPSS are indexed by CVE; a GHSA or PYSEC id would return nothing."""
+        results = {"OSV": raw("OSV", ["GHSA-8q59-q68h-6hv4", "PYSEC-2021-142",
+                                      "CVE-2020-14343"])}
+        assert collect_cve_ids(state(source_results=results)) == ["CVE-2020-14343"]
+
+    def test_the_same_cve_from_two_sources_is_counted_once(self):
+        results = {"OSV": raw("OSV", ["CVE-2020-14343"]),
+                   "GRYPE": raw("GRYPE", ["CVE-2020-14343"])}
+        assert collect_cve_ids(state(source_results=results)) == ["CVE-2020-14343"]
+
+
+# ======================================================= per-vulnerability
+class TestPerVulnerabilityPlans:
+    def two_vulns(self):
+        return vuln_result(make_vuln(), make_vuln(vuln_id="CVE-2021-0001",
+                                                  cve_id="CVE-2021-0001"))
+
+    def test_reachability_one_task_per_vulnerability(self):
+        plan = plan_reachability(state(vuln_result=self.two_vulns()))
+        assert len(plan) == 2 and plan.join == Node.A3_COLLECT
+
+    def test_remediation_one_task_per_vulnerability(self):
+        plan = plan_remediation(state(vuln_result=self.two_vulns()))
+        assert len(plan) == 2 and plan.join == Node.A4_CONSOLIDATE
+
+    def test_each_task_carries_the_reducer_key(self):
+        """The task writes its result under this key, so running it twice overwrites
+        instead of duplicating."""
+        vuln = make_vuln()
+        plan = plan_reachability(state(vuln_result=vuln_result(vuln)))
+        assert plan.items[0]["key"] == item_key(vuln.vuln_id, vuln.purl)
+
+    def test_no_vulnerability_goes_straight_to_the_join(self):
+        assert dispatch(plan_reachability(state(vuln_result=vuln_result()))) == Node.A3_COLLECT
+
+
+# ================================================================ inventory
+class TestInventory:
+    def test_planners_and_routers_are_all_listed(self):
+        """A planner added later must be added here too, or it escapes the trap test."""
+        exported = {name for name in routing.__all__ if name.startswith(("plan_", "route_"))}
+        listed = {f.__name__ for f in PLANNERS + ROUTERS}
+        assert exported == listed

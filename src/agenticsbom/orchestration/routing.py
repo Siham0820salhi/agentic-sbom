@@ -1,0 +1,268 @@
+"""The routers: pure functions that decide where the graph goes next.
+
+They take the state and return a node name, or a fan-out plan. They import no graph
+library, so each decision can be tested on its own, without LangGraph, without a node
+ever running. `graph.py` (task E6-03) only translates what these functions return.
+
+**The empty fan-out trap** (verified in the trial of step 7, section 0): when a router
+returns an empty list of tasks, the join node downstream is *never executed* and the
+graph stops in silence, with no error. The parade is applied once and for all here:
+a fan-out is described by a `FanOut` plan that always carries the name of its join
+node, and `dispatch()` returns that name when there is nothing to send. No caller can
+forget it, and a test covers every planner on its empty case.
+
+Loop caps come from section 7 of the design: they are the normal mechanism, while
+LangGraph's `recursion_limit` is only the safety net.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any, Mapping, Optional, Sequence, Union
+
+from agenticsbom.orchestration.state import ScanState, item_key
+from agenticsbom.schemas import AdvisorySource, EnrichmentSource, SBOMQuality
+
+_CVE_RE = re.compile(r"^CVE-\d{4}-\d{4,}$")
+
+#: A5 writes one section per identifier; the list is the one the A5 prompt accepts.
+REQUIRED_SECTIONS = (
+    "executive_summary", "methodology", "sbom_quality", "sources_and_provenance",
+    "reachability", "risk_priorities", "remediation", "limitations",
+)
+
+#: Narration is attempted at most twice, then the deterministic template is used.
+MAX_NARRATION_ATTEMPTS = 2
+
+#: NVD is queried by CVE; the batch bounds the size of one task.
+ENRICHMENT_BATCH_SIZE = 50
+
+
+class Node:
+    """Node names, written once so that a typo cannot silently create a dead branch."""
+    A1_DETECT = "a1_detect"
+    A1_CHOOSE = "a1_choose"
+    A1_BUILD = "a1_build"
+    A2_PLAN = "a2_plan"
+    A2_QUERY_SOURCE = "a2_query_source"
+    A2_MERGE = "a2_merge"
+    A2_ENRICH = "a2_enrich"
+    A2_CONSOLIDATE = "a2_consolidate"
+    A2_RECONCILE = "a2_reconcile"
+    A3_ANALYZE_VULN = "a3_analyze_vuln"
+    A3_COLLECT = "a3_collect"
+    A4_PLAN_VULN = "a4_plan_vuln"
+    A4_CONSOLIDATE = "a4_consolidate"
+    HUMAN_REVIEW = "human_review"
+    A5_FACTS = "a5_facts"
+    A5_NARRATE = "a5_narrate"
+    A5_VALIDATE = "a5_validate"
+    A5_EXPORT = "a5_export"
+    FINALIZE = "finalize"
+
+
+# ------------------------------------------------------------------ fan-out
+@dataclass(frozen=True)
+class FanOut:
+    """A parallel step: one task per item, and the node that joins them afterwards.
+
+    `join` is mandatory. That is the whole point: a plan cannot exist without saying
+    where the graph goes when it has nothing to send.
+    """
+    node: str
+    join: str
+    items: tuple[Mapping[str, Any], ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.node or not self.join:
+            raise ValueError("a fan-out needs both a task node and a join node")
+        if self.node == self.join:
+            raise ValueError("the join node must differ from the task node")
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.items
+
+    def __len__(self) -> int:
+        return len(self.items)
+
+
+def dispatch(plan: FanOut) -> Union[str, list[tuple[str, Mapping[str, Any]]]]:
+    """Turn a plan into what a conditional edge must return.
+
+    Empty plan -> the name of the join node, so it still runs.
+    Otherwise  -> one (node, payload) pair per task, which `graph.py` wraps in `Send`.
+    """
+    if plan.is_empty:
+        return plan.join
+    return [(plan.node, item) for item in plan.items]
+
+
+# ------------------------------------------------------------------ helpers
+def _stop_after(state: ScanState) -> Optional[str]:
+    config = state.get("run_config")
+    return getattr(config, "stop_after", None)
+
+
+def _chunks(values: Sequence[str], size: int) -> list[list[str]]:
+    return [list(values[i:i + size]) for i in range(0, len(values), size)]
+
+
+def collect_cve_ids(state: ScanState) -> list[str]:
+    """CVE identifiers known after the first step of A2, sorted for reproducibility.
+
+    They come from `source_results[*].advisory_ids`. Contract with the `a2_merge` node
+    (to be honoured at task E3-08): aliases discovered while parsing the payloads must
+    be written back into those lists, otherwise NVD and EPSS will only see the CVE ids
+    a source returned directly.
+    """
+    found: set[str] = set()
+    for result in (state.get("source_results") or {}).values():
+        for advisory_id in getattr(result, "advisory_ids", ()) or ():
+            if _CVE_RE.match(advisory_id):
+                found.add(advisory_id)
+    return sorted(found)
+
+
+def _vulnerabilities(state: ScanState) -> list:
+    result = state.get("vuln_result")
+    return list(getattr(result, "vulnerabilities", ()) or ())
+
+
+# ------------------------------------------------------------------ routers
+def route_after_a1(state: ScanState) -> str:
+    """Stop when the user asked to, or when there is not enough data to go on.
+
+    A PARTIAL SBOM is not a reason to stop: the analysis continues and the quality is
+    carried to A2, which will mark the coverage as partial.
+    """
+    if _stop_after(state) == "a1":
+        return Node.FINALIZE
+    sbom = state.get("sbom")
+    if sbom is None:
+        return Node.FINALIZE
+    if sbom.quality.status == SBOMQuality.INSUFFICIENT_DATA:
+        return Node.FINALIZE
+    return Node.A2_PLAN
+
+
+def route_after_a2(state: ScanState) -> str:
+    """No vulnerability is not a reason to stop: the report must still be written, and
+    it must say whether that result is conclusive."""
+    if _stop_after(state) == "a2":
+        return Node.FINALIZE
+    if not _vulnerabilities(state):
+        return Node.A5_FACTS
+    return Node.A3_ANALYZE_VULN
+
+
+def route_after_a3(state: ScanState) -> str:
+    """Every status goes on to A4, UNKNOWN included: an unknown reachability still
+    deserves a remediation option and a line in the report."""
+    if _stop_after(state) == "a3":
+        return Node.FINALIZE
+    return Node.A4_PLAN_VULN
+
+
+def route_after_a4(state: ScanState) -> str:
+    """Human review happens once, before A5, and only in interactive mode.
+
+    In non-interactive mode the items stay pending in the report. That mode is
+    mandatory for the tests and for the evaluation.
+    """
+    if _stop_after(state) == "a4":
+        return Node.FINALIZE
+    config = state.get("run_config")
+    interactive = bool(getattr(config, "interactive", False))
+    if interactive and state.get("review_queue"):
+        return Node.HUMAN_REVIEW
+    return Node.A5_FACTS
+
+
+def missing_sections(state: ScanState) -> list[str]:
+    """Sections the narrator still owes, in the order of the report."""
+    produced = set(state.get("sections") or {})
+    return [name for name in REQUIRED_SECTIONS if name not in produced]
+
+
+def route_after_a5(state: ScanState) -> str:
+    """Retry the narration at most twice, then export with what exists.
+
+    The export always happens: a missing narrative section is replaced by its
+    deterministic template, it never blocks the report.
+    """
+    attempts = (state.get("counters") or {}).get("a5_narrate_attempts", 0)
+    if missing_sections(state) and attempts < MAX_NARRATION_ATTEMPTS:
+        return Node.A5_NARRATE
+    return Node.A5_EXPORT
+
+
+# ----------------------------------------------------------------- planners
+def plan_source_queries(state: ScanState) -> FanOut:
+    """One task per enabled source. OSV queries several packages in one request, so
+    the fan-out is by source, never by package."""
+    config = state.get("run_config")
+    sources = list(getattr(config, "enabled_sources", ()) or ())
+    items = tuple({"source": source.value} for source in sources)
+    return FanOut(node=Node.A2_QUERY_SOURCE, join=Node.A2_MERGE, items=items)
+
+
+def plan_enrichment(state: ScanState) -> FanOut:
+    """Second step of A2: NVD by batch of CVE, then the priority signals.
+
+    NVD depends on the CVE aliases found in the first step, which is why A2 needs two
+    steps rather than one. KEV is a single catalogue download; the identifiers are
+    passed so the client can filter without a second pass.
+    """
+    cve_ids = collect_cve_ids(state)
+    if not cve_ids:
+        return FanOut(node=Node.A2_ENRICH, join=Node.A2_CONSOLIDATE)
+
+    config = state.get("run_config")
+    enabled = set(getattr(config, "enabled_sources", ()) or ())
+    items: list[Mapping[str, Any]] = []
+    if AdvisorySource.NVD in enabled:
+        items.extend({"source": AdvisorySource.NVD.value, "cve_ids": batch}
+                     for batch in _chunks(cve_ids, ENRICHMENT_BATCH_SIZE))
+    items.append({"source": EnrichmentSource.EPSS.value, "cve_ids": cve_ids})
+    items.append({"source": EnrichmentSource.KEV.value, "cve_ids": cve_ids})
+    return FanOut(node=Node.A2_ENRICH, join=Node.A2_CONSOLIDATE, items=tuple(items))
+
+
+def plan_reachability(state: ScanState) -> FanOut:
+    """One task per vulnerability. The key is the one the reducer uses, so a task that
+    runs twice overwrites its own result instead of adding a second one."""
+    items = tuple(
+        {"key": item_key(vuln.vuln_id, vuln.purl), "vuln_id": vuln.vuln_id, "purl": vuln.purl}
+        for vuln in _vulnerabilities(state)
+    )
+    return FanOut(node=Node.A3_ANALYZE_VULN, join=Node.A3_COLLECT, items=items)
+
+
+def plan_remediation(state: ScanState) -> FanOut:
+    """One task per vulnerability as well. Grouping by package happens afterwards, in
+    code, inside the consolidation node."""
+    items = tuple(
+        {"key": item_key(vuln.vuln_id, vuln.purl), "vuln_id": vuln.vuln_id, "purl": vuln.purl}
+        for vuln in _vulnerabilities(state)
+    )
+    return FanOut(node=Node.A4_PLAN_VULN, join=Node.A4_CONSOLIDATE, items=items)
+
+
+#: Every planner of the graph. A test walks this list and checks the empty case of
+#: each one, so a planner added later cannot escape the trap.
+PLANNERS = (plan_source_queries, plan_enrichment, plan_reachability, plan_remediation)
+
+#: Every router of the graph, for the same reason.
+ROUTERS = (route_after_a1, route_after_a2, route_after_a3, route_after_a4, route_after_a5)
+
+
+__all__ = [
+    "Node", "FanOut", "dispatch",
+    "REQUIRED_SECTIONS", "MAX_NARRATION_ATTEMPTS", "ENRICHMENT_BATCH_SIZE",
+    "collect_cve_ids", "missing_sections",
+    "route_after_a1", "route_after_a2", "route_after_a3", "route_after_a4",
+    "route_after_a5",
+    "plan_source_queries", "plan_enrichment", "plan_reachability", "plan_remediation",
+    "PLANNERS", "ROUTERS",
+]
