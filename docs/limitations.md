@@ -158,9 +158,29 @@ de niveau contrat et de nettoyage de texte sont vérifiées.
 | **Stockage SQLite** (`storage/`) | Le paquet n'existe pas. Les analyses sont des fichiers dans `output/scans/`. Aucun historique, aucune comparaison entre deux analyses d'un même projet. |
 | **Worker permanent et file d'attente** | `worker/service.py` lance une analyse à la demande, en sous-processus, et **attend sa fin** : l'interface est bloquée pendant l'analyse. Ni file d'attente, ni suivi d'avancement, ni reprise après interruption. |
 | **Sous-graphe A3 en boucle** | L'affinage itératif de l'atteignabilité est conçu (`docs/step7`) et non implémenté. Le graphe, ses routeurs, ses interruptions et ses points de reprise le sont. |
-| **Connecteurs GHSA, Grype, EPSS, KEV ; Syft** | Non implémentés. Ce sont eux qui empêchent un scan d'atteindre `COMPLETED`. |
+| **Connecteurs GHSA, Grype, EPSS, KEV** | Non implémentés. Ce sont eux qui empêchent un scan d'atteindre `COMPLETED`. Syft, lui, est intégré depuis le 2026-12-11. |
 | **Empreinte SHA-256 affichée** | Le rapport PDF est déterministe et son empreinte est vérifiable à la main, mais l'interface ne l'affiche pas. |
 | **Pages avancées du tableau de bord** | Comparaison de deux analyses, page d'évaluation, réglages : conçues (`docs/step8`), non implémentées. |
+
+## 8 bis. Syft : ce que l'intégration fait et ne fait pas
+
+Syft est intégré (`--syft`) et **désactivé par défaut**, parce qu'il doit être installé
+sur le poste. Son rôle est délibérément limité :
+
+| Fait | Ne fait pas |
+|---|---|
+| Donne un **second avis** sur l'inventaire, et la comparaison est publiée | Ne remplace jamais le générateur du projet |
+| Dit clairement qu'il est absent, et s'arrête | **N'est jamais simulé** : pas de comparaison inventée |
+| Sa sortie est nettoyée comme une donnée non fiable | N'influence aucun résultat d'analyse : aucune vulnérabilité ne dépend de lui |
+
+Sur `corpus_locked/webapp`, Syft 1.57.2 confirme **les 18 composants sur 18** de notre
+inventaire et en déclare 9 de plus : les résolutions conditionnelles d'un même paquet
+que porte `uv.lock` (`cffi` en trois versions), le projet lui-même, et le fichier de
+verrouillage. Aucun des deux inventaires n'est déclaré juste : l'écart est documenté,
+pas arbitré.
+
+Le processus fils reçoit un **environnement épuré** : il ne voit aucune clé d'API. En
+revanche il n'est **pas isolé du réseau** — sous Windows cela demanderait un conteneur.
 
 ## 9. Ce qui est implémenté mais vérifié de façon incomplète
 

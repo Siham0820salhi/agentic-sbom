@@ -219,7 +219,42 @@ Pour régénérer les rapports d'un scan existant, sans refaire l'analyse :
 agenticsbom report --scan-json .\output\scans\demo\scan.json
 ```
 
-### 6.4 Le tableau de bord
+### 6.4 Syft, un second avis sur l'inventaire (facultatif)
+
+Syft est l'outil d'inventaire demandé par le sujet. Il est **facultatif** : le projet
+fonctionne sans lui, et l'ignore proprement s'il est absent.
+
+```powershell
+winget install --id Anchore.Syft --exact --accept-package-agreements --accept-source-agreements
+```
+
+**Fermez puis rouvrez PowerShell** : winget modifie le `PATH`, et un terminal déjà
+ouvert ne le voit pas. Vérifiez :
+
+```powershell
+syft version
+```
+
+Puis relancez une analyse en demandant la comparaison :
+
+```powershell
+agenticsbom scan --path .\evaluation\corpus_locked\webapp --scan-id syft-essai --allow-any-path --syft
+```
+
+La dernière ligne affichée compare les deux inventaires :
+
+```
+syft 1.57.2  : 27 composants, 18 en commun, 0 seulement ici, 9 seulement chez syft
+```
+
+*Comment la lire* : les 18 composants de notre SBOM sont **tous** retrouvés par Syft.
+Les 9 de plus sont les résolutions conditionnelles qu'un `uv.lock` porte pour plusieurs
+versions de Python, le projet lui-même et le fichier de verrouillage. Aucun des deux
+inventaires n'est déclaré juste : l'écart est affiché, pas arbitré.
+
+Syft **n'influence aucun résultat d'analyse**. Aucune vulnérabilité ne dépend de lui.
+
+### 6.5 Le tableau de bord
 
 ```powershell
 .\scripts\run_dashboard.ps1
@@ -245,7 +280,7 @@ données brutes) se téléchargent depuis la barre de gauche.
 
 > S'il affiche « Aucun scan trouvé », c'est que l'étape 6.2 n'a pas été faite.
 
-### 6.5 L'évaluation complète
+### 6.6 L'évaluation complète
 
 ```powershell
 python evaluation\run_evaluation.py
@@ -256,7 +291,7 @@ comparaison dans `evaluation\results\RESULTS.md`.
 
 *Durée* : environ 3 minutes — le projet `bigapp` a 20 dépendances.
 
-### 6.6 Les rapports de projet
+### 6.7 Les rapports de projet
 
 ```powershell
 python scripts\build_report.py        # version HTML

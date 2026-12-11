@@ -37,7 +37,7 @@ from agenticsbom.services import cvss as cvss_service
 from agenticsbom.services import metrics as metrics_service
 from agenticsbom.services import reachability, remediation, sbom_builder
 from agenticsbom.services.report_validator import fallback_section
-from agenticsbom.tools import lockfiles, python_imports
+from agenticsbom.tools import lockfiles, python_imports, syft
 from agenticsbom.tools.http import HttpClient
 from agenticsbom.tools.nvd import DEFAULT_MAX_CVES, NvdClient, merge_scores
 from agenticsbom.tools.osv import OsvClient
@@ -419,8 +419,26 @@ def build_report(scan_id: str, root: Path, state: dict) -> dict:
 
 
 # ------------------------------------------------------------------------ run
+def syft_section(root: Path, components: list[dict]) -> dict:
+    """Le second avis de Syft sur l'inventaire, ou la raison de son absence.
+
+    Syft ne remplace jamais le generateur du projet : il sert a voir ce qu'il aurait
+    manque. L'absence de l'outil est un resultat, pas une panne, et elle est ecrite.
+    """
+    result = syft.scan(root)
+    section = {"queried": True, "available": result.available,
+               "tool_version": result.tool_version,
+               "spec_version": result.spec_version,
+               "duration_s": result.duration_s, "error": result.error,
+               "n_components": len(result.components)}
+    if result.ok:
+        section["comparison"] = syft.compare(components, result.components)
+    return section
+
+
 def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
-             use_nvd: bool = False, nvd_max: int = DEFAULT_MAX_CVES) -> dict:
+             use_nvd: bool = False, nvd_max: int = DEFAULT_MAX_CVES,
+             use_syft: bool = False) -> dict:
     target = AnalysisTarget(target_type="REPOSITORY", location=str(root))
     sources = ["OSV", "NVD"] if use_nvd else ["OSV"]
     config = RunConfig(enabled_sources=sources, interactive=False)
@@ -433,6 +451,10 @@ def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
                              runnable_config(scan_id, config))
     report = build_report(scan_id, root, state)
     report["cyclonedx"] = nodes.cyclonedx
+    # Syft est un second avis sur l'inventaire : il est demande apres coup, et
+    # n'influence aucun resultat d'analyse.
+    report["syft"] = (syft_section(root, report["sbom"]["components"]) if use_syft
+                      else {"queried": False})
     return report
 
 
@@ -475,6 +497,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                       help="enrichir avec NVD (lent sans cle: 5 requetes / 30 s)")
     scan.add_argument("--nvd-max", type=int, default=DEFAULT_MAX_CVES,
                       help=f"nombre maximum d'avis enrichis par NVD (defaut {DEFAULT_MAX_CVES})")
+    scan.add_argument("--syft", action="store_true",
+                      help="demander a Syft un second avis sur l'inventaire ; sans "
+                           "effet sur les resultats d'analyse. Syft doit etre installe")
 
     args = parser.parse_args(argv)
     settings = load_settings()
@@ -504,7 +529,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 2
 
     report = run_scan(root, settings, scan_id=args.scan_id,
-                      use_nvd=args.nvd, nvd_max=args.nvd_max)
+                      use_nvd=args.nvd, nvd_max=args.nvd_max, use_syft=args.syft)
 
     ensure_directories(settings)
     destination = Path(args.output) if args.output else settings.scan_dir(args.scan_id) / "scan.json"
@@ -532,6 +557,15 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"CycloneDX SBOM    : {sbom_path}")
     print(f"rapport HTML      : {html_path}")
     print(f"rapport PDF       : {pdf_path}")
+    section = report.get("syft") or {}
+    if section.get("queried"):
+        if section.get("comparison"):
+            c = section["comparison"]
+            print(f"syft {section.get('tool_version')}  : {c['syft']} composants, "
+                  f"{c['common']} en commun, {c['n_only_ours']} seulement ici, "
+                  f"{c['n_only_syft']} seulement chez syft")
+        else:
+            print(f"syft              : indisponible ({section.get('error')})")
     return 0
 
 

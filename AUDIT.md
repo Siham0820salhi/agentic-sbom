@@ -146,3 +146,19 @@ l'export CycloneDX et la chaîne de restitution sont en place et éprouvés.
 Les quatre écarts restants sont **additifs** : ils se branchent sur une architecture qui
 les avait prévus. L'ordre retenu place les dépendances transitives en premier, parce
 qu'elles sont le sujet et non l'outillage.
+
+---
+
+## 7. Suivi après audit
+
+Cette matrice est un **constat daté**. Elle n'est pas réécrite au fil des corrections :
+un audit qu'on met à jour ne prouve plus rien. Les écarts traités depuis sont donc
+consignés ici, avec leur preuve.
+
+| Date | Écart | Ce qui a été fait | Preuve |
+|---|---|---|---|
+| 2026-12-11 | **Rang 1 — 0 dépendance transitive analysée** | Second corpus `evaluation/corpus_locked`, décrit par `uv.lock`, avec graphe réel jusqu'à la profondeur 4. Le corpus de référence et ses chiffres publiés sont inchangés. | `evaluation/results_locked/RESULTS.md` ; `services/metrics.py` et ses 20 tests. Résultat : l'atteignabilité dépriorise les directes à 78 % et les transitives à 49 % |
+| 2026-12-11 | **Rang 2 — Syft non intégré** | `tools/runner.py` (porte d'exécution d'outils externes, prévue par l'architecture depuis l'étape 10) et `tools/syft.py` ; option `--syft`, désactivée par défaut | `tests/tools/test_runner.py` (50 tests), `tests/tools/test_syft.py` (24 tests), 2 tests `live` contre Syft 1.57.2, scan réel `output/scans/syft-essai/` : **18 composants sur 18 confirmés** |
+
+Restent ouverts : **Grype** (rang 3), **validation CycloneDX** (rang 4) et
+**l'anomalie §3.1** (rang 5), qui sera mesurée avant d'être corrigée.
