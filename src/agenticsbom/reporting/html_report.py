@@ -233,8 +233,105 @@ def render(report: Mapping[str, Any], *, generated_at: Optional[datetime] = None
         "un nombre de confirmations indépendantes : une seule source a été interrogée "
         "dans cette analyse.</p>")
 
+
+    # ---------------------------------------------------------- 5. résultats Grype
+    add("<h2>4. Comparaison et résultats détaillés de Grype</h2>")
+
+    grype_info = report.get("grype") or {}
+    grype_results = report.get("grype_results") or []
+
+    if not grype_info.get("queried"):
+        add('<p class="empty">Grype n’a pas été utilisé pendant cette analyse.</p>')
+
+    elif not grype_info.get("available"):
+        error = grype_info.get("error") or "Aucun détail fourni."
+        add(f'<p class="empty">Grype était indisponible : {esc(error)}</p>')
+
+    else:
+        comparison = grype_info.get("comparison") or {}
+        severities = comparison.get("grype_severities") or {}
+
+        add('<div class="tiles">'
+            + _tile(grype_info.get("n_matches", len(grype_results)),
+                    "avis détectés par Grype")
+            + _tile(comparison.get("n_both", 0),
+                    "avis communs aux deux analyses")
+            + _tile(comparison.get("n_only_grype", 0),
+                    "avis détectés uniquement par Grype")
+            + _tile(comparison.get("n_only_ours", 0),
+                    "avis détectés uniquement par AgenticSBOM")
+            + '</div>')
+
+        if severities:
+            severity_rows = [
+                (label, severities.get(key, 0))
+                for key, label in [
+                    ("Critical", "Critique"),
+                    ("High", "Élevée"),
+                    ("Medium", "Moyenne"),
+                    ("Low", "Faible"),
+                ]
+            ]
+            add(_table(
+                ["Sévérité Grype", "Nombre d’avis"],
+                severity_rows,
+                numeric=(1,),
+            ))
+
+        if grype_results:
+            severity_order = {
+                "critical": 0,
+                "high": 1,
+                "medium": 2,
+                "low": 3,
+            }
+
+            ordered_grype = sorted(
+                grype_results,
+                key=lambda item: (
+                    severity_order.get(
+                        str(item.get("severity") or "").lower(), 4
+                    ),
+                    str(item.get("vuln_id") or ""),
+                    str(item.get("package") or ""),
+                    str(item.get("version") or ""),
+                ),
+            )
+
+            rows = []
+            for match in ordered_grype[:MAX_ROWS]:
+                fixed = match.get("fixed_versions") or []
+                rows.append((
+                    match.get("vuln_id") or "Inconnu",
+                    match.get("package") or "Inconnu",
+                    match.get("version") or "inconnue",
+                    match.get("severity") or "Inconnue",
+                    ", ".join(map(str, fixed)) or "Non précisé",
+                    match.get("data_source") or "Non précisée",
+                ))
+
+            add(_table(
+                ["Avis", "Paquet", "Version", "Sévérité",
+                 "Corrigé en", "Source"],
+                rows,
+            ))
+            add(_truncation(
+                len(grype_results),
+                len(rows),
+                "sévérité décroissante puis identifiant",
+            ))
+            add('<p class="note">Résultats complets disponibles dans '
+                '<code>grype-results.json</code>.</p>')
+
+        else:
+            add('<p class="empty">Aucun résultat détaillé Grype disponible.</p>')
+
+        add('<p class="note">Les sévérités affichées proviennent de Grype. '
+            'Elles ne remplacent pas les priorités calculées par AgenticSBOM.</p>')
+
+   
     # ------------------------------------------------------- 5. atteignabilité
-    add("<h2>4. Analyse d'atteignabilité</h2>")
+    add("<h2>5. Analyse d'atteignabilité</h2>")
     add(charts.reachability_bars(metrics["reachability"]))
     add("<p>L'analyse est <b>statique et au niveau du paquet</b> : elle constate qu'un "
         "paquet est importé par le code analysé, elle ne démontre pas que la fonction "
@@ -259,7 +356,7 @@ def render(report: Mapping[str, Any], *, generated_at: Optional[datetime] = None
     add(_truncation(len(used), len(rows), "ordre de découverte"))
 
     # --------------------------------------------------------- 6. remédiation
-    add("<h2>5. Priorisation et plan de remédiation</h2>")
+    add("<h2>6. Priorisation et plan de remédiation</h2>")
     add(charts.priority_bars(metrics.get("priority", {})))
     add("<p>La priorité est <b>ordinale et auditable</b> : chaque ligne porte "
         "l'identifiant de la règle appliquée et les faits qu'elle a utilisés. "
@@ -291,7 +388,7 @@ def render(report: Mapping[str, Any], *, generated_at: Optional[datetime] = None
                     for w in wins[:12]], numeric=(2,)))
 
     # ------------------------------------------------------------ 7. limites
-    add("<h2>6. Limites de cette analyse</h2>")
+    add("<h2>7. Limites de cette analyse</h2>")
     add("<ul class='limits'>")
     add(f"<li>Sources interrogées : <b>{esc(', '.join(coverage['sources_queried']))}</b>. "
         f"Non interrogées : {esc(', '.join(coverage['sources_not_implemented']))}.</li>")
@@ -313,7 +410,7 @@ def render(report: Mapping[str, Any], *, generated_at: Optional[datetime] = None
                     for e in report["errors"][:20]]))
 
     # ------------------------------------------------------------ 8. annexes
-    add("<h2>7. Reproductibilité</h2>")
+    add("<h2>8. Reproductibilité</h2>")
     counters = report.get("counters") or {}
     add(_table(["Indicateur", "Valeur"],
                [(key, value) for key, value in sorted(counters.items())], numeric=(1,)))

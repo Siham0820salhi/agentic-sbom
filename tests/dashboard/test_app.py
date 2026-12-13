@@ -16,8 +16,15 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parents[2] / "dashboard" / "app.py")
-PAGES = ["Vue d'ensemble", "SBOM", "Vulnérabilités", "Atteignabilité", "Remédiation",
-         "Traçabilité"]
+PAGES = [
+    "Vue d'ensemble",
+    "SBOM",
+    "Vulnérabilités",
+    "Comparaison Grype",
+    "Atteignabilité",
+    "Remédiation",
+    "Traçabilité",
+]
 SCAN = "Analyser un projet"
 
 
@@ -209,3 +216,94 @@ def test_le_refus_a_lieu_avant_tout_lancement(scans, monkeypatch):
     at = app(scans, SCAN)
     messages = soumettre(at, str(scans), "../evasion")
     assert messages and not at.status
+
+
+# ---------------------------------------------------------- comparaison Grype
+
+def test_grype_non_execute_est_signale(scans):
+    at = app(scans, "Comparaison Grype")
+
+    assert not erreurs(at)
+    assert any("Grype n'a pas été exécuté" in m.value for m in at.info)
+
+
+def test_grype_indisponible_est_signale(scans):
+    document = report(
+        grype={
+            "queried": True,
+            "available": False,
+            "error": "Grype introuvable",
+        }
+    )
+    (scans / "essai" / "scan.json").write_text(
+        json.dumps(document), encoding="utf-8"
+    )
+
+    at = app(scans, "Comparaison Grype")
+
+    assert not erreurs(at)
+    assert any("Grype n'est pas disponible" in w.value for w in at.warning)
+
+
+def test_grype_sans_vulnerabilite_est_affiche(scans):
+    document = report(
+        grype={"queried": True, "available": True, "tool_version": "0.122.1",
+               "duration_s": 1.2},
+        grype_results=[],
+    )
+    (scans / "essai" / "scan.json").write_text(
+        json.dumps(document), encoding="utf-8"
+    )
+
+    at = app(scans, "Comparaison Grype")
+
+    assert not erreurs(at)
+    assert any(
+        "Grype n'a détecté aucune vulnérabilité" in m.value
+        for m in at.success
+    )
+
+
+def test_grype_affiche_les_vulnerabilites_et_les_corrections(scans):
+    matches = [
+        {
+            "vuln_id": "CVE-2025-1234",
+            "package": "requests",
+            "version": "2.31.0",
+            "severity": "High",
+            "fixed_versions": ["2.32.0"],
+            "data_source": "NVD",
+        },
+        {
+            "vuln_id": "CVE-2025-5678",
+            "package": "urllib3",
+            "version": "1.26.0",
+            "severity": "Critical",
+            "fixed_versions": ["1.26.5"],
+            "data_source": "GitHub Advisory",
+        },
+    ]
+
+    document = report(
+        grype={"queried": True, "available": True, "tool_version": "0.122.1",
+               "duration_s": 2.5},
+        grype_results=matches,
+    )
+    (scans / "essai" / "scan.json").write_text(
+    json.dumps(document), encoding="utf-8"
+    )
+
+    (scans / "essai" / "grype-results.json").write_text(
+    json.dumps(matches), encoding="utf-8"
+    )
+
+    at = app(scans, "Comparaison Grype")
+
+    assert not erreurs(at)
+    assert len(at.dataframe) == 1
+
+    displayed = at.dataframe[0].value
+    assert "CVE-2025-1234" in displayed["Identifiant"].tolist()
+    assert "CVE-2025-5678" in displayed["Identifiant"].tolist()
+    assert "2.32.0" in displayed["Versions corrigées"].tolist()
+    assert "1.26.5" in displayed["Versions corrigées"].tolist()

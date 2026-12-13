@@ -43,6 +43,7 @@ class ScanOutcome:
     report_html: Optional[Path] = None
     report_pdf: Optional[Path] = None
     sbom_json: Optional[Path] = None
+    grype_json: Optional[Path] = None
     started_at: datetime = field(
         default_factory=lambda: datetime.now(timezone.utc))
 
@@ -105,7 +106,7 @@ class ScanService:
         """Les fichiers produits par un scan, ou None pour ceux qui manquent."""
         directory = self.output_root / scan_id
         names = {"scan_json": "scan.json", "report_html": "rapport.html",
-                 "report_pdf": "rapport.pdf", "sbom_json": "sbom.cdx.json"}
+                 "report_pdf": "rapport.pdf", "sbom_json": "sbom.cdx.json","grype_json": "grype-results.json",}
         return {key: (directory / name) if (directory / name).is_file() else None
                 for key, name in names.items()}
 
