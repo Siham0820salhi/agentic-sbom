@@ -462,21 +462,40 @@ def syft_section(root: Path, components: list[dict]) -> dict:
     return section
 
 
-def grype_section(sbom_path: Path, vulnerabilities: list[dict]) -> dict:
-    """Grype comme troisieme source et comme reference externe.
 
-    Il analyse **notre** SBOM, pas le dossier du projet : les deux analyses portent
-    alors sur exactement les memes composants, et un ecart de resultats ne peut pas
-    venir d'un ecart d'inventaire. Aucun avis n'est supprime d'aucun cote.
-    """
+def grype_section(sbom_path: Path, vulnerabilities: list[dict]) -> dict:
+    """Grype analyse notre SBOM et conserve ses résultats détaillés."""
     result = grype.scan_sbom(sbom_path)
-    section = {"queried": True, "available": result.available,
-               "tool_version": result.tool_version,
-               "duration_s": result.duration_s, "error": result.error,
-               "n_matches": len(result.matches)}
+
+    section = {
+        "queried": True,
+        "available": result.available,
+        "tool_version": result.tool_version,
+        "duration_s": result.duration_s,
+        "error": result.error,
+        "n_matches": len(result.matches),
+        "matches": [
+            {
+                "vuln_id": match.vuln_id,
+                "package": match.package,
+                "version": match.version,
+                "purl": match.purl,
+                "severity": match.severity,
+                "fixed_versions": match.fixed_versions,
+                "aliases": match.aliases,
+                "data_source": match.data_source,
+            }
+            for match in result.matches
+        ],
+    }
+
     if result.ok:
-        section["comparison"] = grype.compare(vulnerabilities, result.matches)
+        section["comparison"] = grype.compare(
+            vulnerabilities, result.matches
+        )
+
     return section
+
 
 
 def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
@@ -515,22 +534,40 @@ def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
     return report
 
 
+
 def rerender(scan_json: Path) -> dict[str, Path]:
+    """Regenerer les rapports sans relancer les analyses."""
     """Régénère les rapports à partir d'un `scan.json` déjà écrit.
 
     Utile pour deux cas : un scan produit avant l'arrivée du PDF, et la demande de
     rapport depuis le tableau de bord — qui n'a pas le droit de produire le document
     lui-même, la couche `reporting` ne lui étant pas accessible.
 
-    Le scan n'est **pas** rejoué : les chiffres restent exactement ceux du scan d'origine.
-    """
+    Le scan n'est **pas** rejoué : les chiffres restent exactement ceux du scan d'origine."""
+
     report = json.loads(scan_json.read_text(encoding="utf-8"))
+
+    grype_path = scan_json.with_name("grype-results.json")
+    if grype_path.is_file():
+        report["grype_results"] = json.loads(
+            grype_path.read_text(encoding="utf-8")
+        )
+    else:
+        report["grype_results"] = []
+
     produced = {
         "html": scan_json.with_name("rapport.html"),
-        "pdf": pdf_report.render(report, scan_json.with_name("rapport.pdf")),
+        "pdf": pdf_report.render(
+            report, scan_json.with_name("rapport.pdf")
+        ),
     }
-    produced["html"].write_text(html_report.render(report), encoding="utf-8")
+
+    produced["html"].write_text(
+        html_report.render(report),
+        encoding="utf-8",
+    )
     return produced
+
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -543,6 +580,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         "report", help="regenerate the HTML and PDF reports from an existing scan.json")
     render.add_argument("--scan-json", required=True,
                         help="path of the scan.json to re-render")
+    
 
     scan = sub.add_parser("scan", help="scan a project directory")
     scan.add_argument("--path", required=True, help="directory of the project to analyse")
@@ -588,22 +626,58 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"not a directory: {root}", file=sys.stderr)
         return 2
 
+    
     report = run_scan(root, settings, scan_id=args.scan_id,
-                      use_nvd=args.nvd, nvd_max=args.nvd_max, use_syft=args.syft,
-                      use_grype=args.grype)
-
+                  use_nvd=args.nvd, nvd_max=args.nvd_max,
+                  use_syft=args.syft, use_grype=args.grype)
     ensure_directories(settings)
     destination = Path(args.output) if args.output else settings.scan_dir(args.scan_id) / "scan.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
+
+    
     document = report.pop("cyclonedx", None)
-    destination.write_text(json.dumps(report, indent=2, ensure_ascii=False),
-                           encoding="utf-8")
+
+    # Extraire les résultats détaillés de Grype.
+    grype_section_data = report.get("grype") or {}
+    grype_matches = grype_section_data.pop("matches", [])
+
+    # Sauvegarder les résultats détaillés dans un fichier indépendant.
+    grype_path = destination.with_name("grype-results.json")
+
+    if grype_section_data.get("queried") and grype_section_data.get("available"):
+        grype_path.write_text(
+        json.dumps(grype_matches, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    else:
+        grype_path.unlink(missing_ok=True)
+
+    # Sauvegarder le rapport principal sans dupliquer les résultats Grype.
+    destination.write_text(
+    json.dumps(report, indent=2, ensure_ascii=False),
+    encoding="utf-8",
+)
+
+    # Réinjecter les résultats pour générer les rapports HTML et PDF.
+    report["grype_results"] = grype_matches
+
     sbom_path = destination.with_name("sbom.cdx.json")
+
     if document is not None:
-        sbom_path.write_text(cyclonedx.dumps(document), encoding="utf-8")
+        sbom_path.write_text(
+        cyclonedx.dumps(document),
+        encoding="utf-8",
+    )
+
     html_path = destination.with_name("rapport.html")
-    html_path.write_text(html_report.render(report), encoding="utf-8")
-    pdf_path = pdf_report.render(report, destination.with_name("rapport.pdf"))
+    html_path.write_text(
+    html_report.render(report),
+    encoding="utf-8",)
+
+    pdf_path = pdf_report.render(
+    report,
+    destination.with_name("rapport.pdf"),)
+
 
     metrics = report["metrics"]
     print(f"status            : {report['status']}")

@@ -103,9 +103,10 @@ def test_la_couverture_porte_la_cible_et_le_chiffre_clef(tmp_path):
     assert "composants" in first and "alertes" in first
 
 
-def test_les_sept_sections_sont_des_signets(tmp_path):
+def test_les_huit_sections_sont_des_signets(tmp_path):
     titres = [entry["/Title"] for entry in PdfReader(str(render(tmp_path))).outline]
-    assert [t.split(".")[0] for t in titres] == ["1", "2", "3", "4", "5", "6", "7"]
+    assert [t.split(".")[0] for t in titres] == [
+        "1", "2", "3", "4", "5", "6", "7", "8"]
 
 
 def test_la_pagination_annonce_le_total(tmp_path):

@@ -69,6 +69,7 @@ ARTIFACTS = [
     ("report_pdf", "Rapport PDF", "rapport.pdf", "application/pdf"),
     ("report_html", "Rapport HTML", "rapport.html", "text/html"),
     ("sbom_json", "SBOM CycloneDX", "sbom.cdx.json", "application/json"),
+    ("grype_json", "Résultats détaillés Grype", "grype-results.json", "application/json"),
     ("scan_json", "Données brutes", "scan.json", "application/json"),
 ]
 
@@ -83,23 +84,42 @@ def palette() -> dict[str, str]:
 
 
 @st.cache_data(show_spinner=False)
+
 def load_scans(directory: str) -> dict[str, dict]:
-    """Lit les scans d'un dossier. Un fichier illisible est signalé, jamais ignoré."""
+    """Lit les scans et leurs résultats Grype associés."""
     scans: dict[str, dict] = {}
     root = Path(directory)
+
     if not root.is_dir():
         return scans
+
     for path in sorted(root.rglob("*.json")):
-        if path.name in ("sbom.cdx.json",):
+        if path.name in ("sbom.cdx.json", "grype-results.json"):
             continue
+
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             scans[f"{path.name} (illisible)"] = {}
             continue
+
         if isinstance(data, dict) and "metrics" in data:
+            grype_path = path.with_name("grype-results.json")
+
+            if grype_path.is_file():
+                try:
+                    data["grype_results"] = json.loads(
+                        grype_path.read_text(encoding="utf-8")
+                    )
+                except (OSError, ValueError):
+                    data["grype_results"] = []
+            else:
+                data["grype_results"] = []
+
             scans[data.get("scan_id") or path.stem] = data
+
     return scans
+
 
 
 def chart_series(counts: Mapping[str, int], labels: Mapping[str, str]) -> dict[str, int]:
@@ -224,6 +244,99 @@ def page_vulnerabilities(report: dict) -> None:
     st.caption("Le nombre de bases ayant retourné une vulnérabilité n'est pas un nombre "
                "de confirmations indépendantes : une seule source a été interrogée.")
 
+
+
+def page_grype(report: dict) -> None:
+    """Affiche les résultats détaillés de l'analyse Grype."""
+    st.header("Comparaison Grype")
+    st.caption(
+        "Résultats du scanner Grype sur le SBOM généré. "
+        "Ces résultats sont indépendants des alertes OSV."
+    )
+
+    grype_info = report.get("grype") or {}
+    matches = report.get("grype_results") or []
+
+    if not grype_info.get("queried"):
+        st.info(
+            "Grype n'a pas été exécuté pour cette analyse. "
+            "Relancez un scan avec l'option --grype."
+        )
+        return
+
+    if not grype_info.get("available"):
+        st.warning(
+            "Grype n'est pas disponible ou son exécution a échoué."
+        )
+        if grype_info.get("error"):
+            st.caption(str(grype_info["error"]))
+        return
+
+    # Indicateurs principaux
+    total = len(matches)
+    columns = st.columns(4)
+
+    severity_levels = ["Critical", "High", "Medium", "Low"]
+    severity_counts = {
+        level: sum(
+            1 for match in matches
+            if str(match.get("severity", "")).lower() == level.lower()
+        )
+        for level in severity_levels
+    }
+
+    columns[0].metric("Vulnérabilités détectées", total)
+    columns[1].metric("Critical", severity_counts["Critical"])
+    columns[2].metric("High", severity_counts["High"])
+    columns[3].metric(
+        "Medium / Low",
+        severity_counts["Medium"] + severity_counts["Low"],
+    )
+
+    st.divider()
+
+    if not matches:
+        st.success("Grype n'a détecté aucune vulnérabilité.")
+        return
+
+    # Répartition par sévérité
+    st.subheader("Répartition par sévérité")
+    st.bar_chart(severity_counts)
+
+    # Tableau détaillé
+    st.subheader("Vulnérabilités détectées par Grype")
+
+    rows = []
+    for match in matches:
+        if not isinstance(match, dict):
+            continue
+
+        fixed = match.get("fixed_versions") or []
+        rows.append({
+            "Identifiant": match.get("vuln_id", "N/A"),
+            "Package": match.get("package", "N/A"),
+            "Version": match.get("version", "N/A"),
+            "Sévérité": match.get("severity", "Unknown"),
+            "Versions corrigées": (
+                ", ".join(map(str, fixed))
+                if isinstance(fixed, list)
+                else str(fixed)
+            ),
+            "Source": match.get("data_source", "N/A"),
+        })
+
+    if rows:
+        st.dataframe(
+            rows,
+            use_container_width=True,
+            hide_index=True,
+        )
+
+    st.caption(
+        f"Version Grype : {grype_info.get('tool_version') or 'Inconnue'} "
+        f"— Durée : {grype_info.get('duration_s', 0):.2f} s. "
+        "Les résultats complets sont disponibles dans grype-results.json."
+    )
 
 def page_reachability(report: dict) -> None:
     st.subheader("Atteignabilité")
@@ -424,6 +537,7 @@ PAGES = {
     "Vue d'ensemble": page_overview,
     "SBOM": page_sbom,
     "Vulnérabilités": page_vulnerabilities,
+    "Comparaison Grype": page_grype,
     "Atteignabilité": page_reachability,
     "Remédiation": page_remediation,
     "Traçabilité": page_audit,

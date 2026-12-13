@@ -124,6 +124,9 @@ def test_artefacts_presents_sont_retournes(tmp_path):
     found = service.ScanService(tmp_path).artifacts("demo")
     assert found["scan_json"] is not None and found["report_pdf"] is not None
     assert found["report_html"] is None and found["sbom_json"] is None
+    artefacts(tmp_path, "demo", "grype-results.json")
+    found = service.ScanService(tmp_path).artifacts("demo")
+    assert found["grype_json"] is not None
 
 
 def test_un_dossier_portant_le_nom_d_un_artefact_n_est_pas_un_artefact(tmp_path):

@@ -381,8 +381,100 @@ def _story(report: Mapping[str, Any],
         "Le nombre de bases ayant retourné une vulnérabilité n'est pas un nombre de "
         "confirmations indépendantes : les bases se recouvrent.", styles["note"]))
 
+    
+    # --------------------------------------------------- 5. comparaison Grype
+    story += [rich("4. Résultats détaillés de Grype", styles["h1"])]
+
+    grype_info = report.get("grype") or {}
+    grype_results = report.get("grype_results") or []
+
+    if not grype_info.get("queried"):
+        story.append(rich(
+            "Grype n'a pas été utilisé pendant cette analyse.",
+            styles["body"]))
+    elif not grype_info.get("available"):
+        story.append(rich(
+            "Grype était indisponible : "
+            + str(grype_info.get("error") or "aucun détail fourni."),
+            styles["body"]))
+    else:
+        comparison = grype_info.get("comparison") or {}
+        severities = comparison.get("grype_severities") or {}
+
+        if severities:
+            order = [
+                ("Critical", "Critique"),
+                ("High", "Élevée"),
+                ("Medium", "Moyenne"),
+                ("Low", "Faible"),
+            ]
+            story.append(_bar_chart(
+                [(label, severities.get(key, 0))
+                 for key, label in order if severities.get(key)],
+                width, styles, WARM))
+            story.append(Spacer(1, 3 * mm))
+
+        if grype_results:
+            severity_order = {
+                "critical": 0, "high": 1,
+                "medium": 2, "low": 3,
+            }
+
+            ordered_grype = sorted(
+                grype_results,
+                key=lambda item: (
+                    severity_order.get(
+                        str(item.get("severity") or "").lower(), 4),
+                    str(item.get("vuln_id") or ""),
+                    str(item.get("package") or ""),
+                    str(item.get("version") or ""),
+                ),
+            )
+
+            rows = [[
+                "Avis", "Paquet", "Version",
+                "Sévérité", "Corrigé en", "Source",
+            ]]
+
+            for match in ordered_grype[:MAX_ROWS]:
+                fixed = match.get("fixed_versions") or []
+                rows.append([
+                    match.get("vuln_id") or "Inconnu",
+                    match.get("package") or "Inconnu",
+                    match.get("version") or "inconnue",
+                    match.get("severity") or "Inconnue",
+                    ", ".join(map(str, fixed)) or "Non précisé",
+                    match.get("data_source") or "Non précisée",
+                ])
+
+            story.append(_table(
+                rows,
+                [width * 0.20, width * 0.17, width * 0.12,
+                 width * 0.13, width * 0.20, width * 0.18],
+                styles,
+            ))
+
+            note = _truncation(
+                len(grype_results), len(rows) - 1,
+                "sévérité décroissante puis identifiant",
+                styles,
+            )
+            if note:
+                story.append(note)
+        else:
+            story.append(rich(
+                "Aucun résultat détaillé Grype disponible dans ce rapport.",
+                styles["body"]))
+
+        story.append(rich(
+            "Les sévérités affichées proviennent de Grype. "
+            "Elles ne remplacent pas les priorités calculées par AgenticSBOM.",
+            styles["note"]))
+
+
     # --------------------------------------------------- 5. atteignabilité
-    story += [rich("4. Analyse d'atteignabilité", styles["h1"])]
+    story += [rich("5. Analyse d'atteignabilité", styles["h1"])]
+
     counts = metrics["reachability"]
     story.append(_bar_chart(
         [(STATUS_FR[key], counts.get(key, 0)) for key in
@@ -412,8 +504,9 @@ def _story(report: Mapping[str, Any],
                   _table(rows, [width * 0.20, width * 0.18, width * 0.18, width * 0.18,
                                 width * 0.26], styles)]
 
+    
     # --------------------------------------------------- 6. remédiation
-    story += [rich("5. Priorisation et plan de remédiation", styles["h1"])]
+    story += [rich("6. Priorisation et plan de remédiation", styles["h1"])]
     priorities = metrics.get("priority", {})
     if priorities:
         story.append(_bar_chart(
@@ -459,12 +552,12 @@ def _story(report: Mapping[str, Any],
         "Écosystème PyPI uniquement ; comparaison de versions selon PEP 440.",
     ]
     limits += [str(note) for note in (coverage.get("notes") or [])[:4]]
-    story += [rich("6. Limites de cette analyse", styles["h1"])]
+    story += [rich("7. Limites de cette analyse", styles["h1"])]
     for limit in limits:
         story.append(rich(f"• {safe_text(limit, limit=400)}", styles["body"]))
 
     # --------------------------------------------------- 8. reproductibilité
-    story += [rich("7. Reproductibilité", styles["h1"])]
+    story += [rich("8. Reproductibilité", styles["h1"])]
     counters = report.get("counters") or {}
     rows = [["Indicateur", "Valeur"]] + [[key, str(value)]
                                          for key, value in sorted(counters.items())]
