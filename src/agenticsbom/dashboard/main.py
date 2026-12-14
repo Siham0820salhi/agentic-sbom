@@ -462,9 +462,34 @@ def scan_form(directory: str) -> None:
             "Enrichir avec NVD", value=False,
             help="Ajoute les scores CVSS manquants. Sans clé d'API, NVD limite à "
                  "5 requêtes par 30 secondes : l'analyse devient nettement plus lente.")
-        nvd_max = columns[1].number_input("Avis enrichis au maximum", 1, 100, 10,
-                                          disabled=not use_nvd)
-        submitted = st.form_submit_button("Lancer l'analyse", type="primary")
+
+        nvd_max = columns[1].number_input(
+            "Avis enrichis au maximum",
+            1, 100, 10,
+            disabled=not use_nvd,
+        )
+
+        st.divider()
+        st.write("**Outils externes d'analyse**")
+
+        tool_columns = st.columns(2)
+
+        use_syft = tool_columns[0].toggle(
+            "Activer Syft",
+            value=True,
+            help="Demander à Syft un second inventaire logiciel pour comparer le SBOM.",
+        )
+
+        use_grype = tool_columns[1].toggle(
+            "Activer Grype",
+            value=True,
+            help="Analyser le SBOM avec Grype pour détecter les vulnérabilités.",
+        )
+
+        submitted = st.form_submit_button(
+            "Lancer l'analyse",
+            type="primary",
+        )
 
     if not submitted:
         st.caption("La même analyse en ligne de commande :")
@@ -483,11 +508,26 @@ def scan_form(directory: str) -> None:
         st.error("Ce dossier est introuvable depuis ce poste.")
         return
 
-    st.code(" ".join(build_command(path, scan_id, use_nvd=use_nvd, nvd_max=nvd_max)),
-            language="powershell")
+    command = build_command(
+        path,
+        scan_id,
+        use_nvd=use_nvd,
+        nvd_max=nvd_max,
+        use_syft=use_syft,
+        use_grype=use_grype,
+    )
+
+    st.code(" ".join(command), language="powershell")
     with st.status("Analyse en cours — SBOM, OSV.dev, atteignabilité, remédiation…",
                    expanded=False) as status:
-        outcome = service.start(path, scan_id, use_nvd=use_nvd, nvd_max=int(nvd_max))
+        outcome = service.start(
+            path,
+            scan_id,
+            use_nvd=use_nvd,
+            nvd_max=int(nvd_max),
+            use_syft=use_syft,
+            use_grype=use_grype,
+        )
         st.text(outcome.output[-4000:] or "(aucune sortie)")
         status.update(
             label=f"Analyse terminée en {outcome.duration_s:.0f} s"

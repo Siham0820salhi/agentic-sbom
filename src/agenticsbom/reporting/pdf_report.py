@@ -400,6 +400,26 @@ def _story(report: Mapping[str, Any],
     else:
         comparison = grype_info.get("comparison") or {}
         severities = comparison.get("grype_severities") or {}
+                # Indicateurs de comparaison AgenticSBOM / Grype
+        comparison_tiles = [
+            (str(comparison.get("n_matches", len(grype_results))),
+             "Résultats Grype"),
+            (str(comparison.get("both", 0)),
+             "Correspondances ID / alias"),
+            (str(comparison.get("n_only_grype", 0)),
+             "Uniquement Grype"),
+            (str(comparison.get("n_only_ours", 0)),
+             "Uniquement AgenticSBOM"),
+        ]
+
+        story.append(_tiles(comparison_tiles, styles, width))
+        story.append(Spacer(1, 3 * mm))
+
+        story.append(rich(
+            "La comparaison repose sur les identifiants de vulnérabilité "
+            "et leurs alias. Une correspondance ne constitue pas une "
+            "confirmation indépendante ni une preuve d'exploitabilité.",
+            styles["note"]))
 
         if severities:
             order = [

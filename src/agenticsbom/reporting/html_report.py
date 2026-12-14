@@ -229,10 +229,11 @@ def render(report: Mapping[str, Any], *, generated_at: Optional[datetime] = None
     add(_table(["Avis", "Paquet", "Version installée", "CVSS", "Corrigé en",
                 "Atteignabilité"], rows, numeric=(3,)))
     add(_truncation(len(vulnerabilities), len(rows), "score CVSS décroissant"))
-    add('<p class="note">Le nombre de bases ayant retourné une vulnérabilité n\'est pas '
-        "un nombre de confirmations indépendantes : une seule source a été interrogée "
-        "dans cette analyse.</p>")
-
+    add('<p class="note">Le nombre de bases ayant retourné une vulnérabilité ne '
+    "représente pas un nombre de confirmations indépendantes : les bases de "
+    "vulnérabilités peuvent partager ou redistribuer les mêmes avis. "
+    "Les résultats doivent être interprétés en tenant compte du chevauchement "
+    "entre les sources interrogées.</p>")
 
     # ---------------------------------------------------------- 5. résultats Grype
     add("<h2>4. Comparaison et résultats détaillés de Grype</h2>")
@@ -251,16 +252,23 @@ def render(report: Mapping[str, Any], *, generated_at: Optional[datetime] = None
         comparison = grype_info.get("comparison") or {}
         severities = comparison.get("grype_severities") or {}
 
+
         add('<div class="tiles">'
             + _tile(grype_info.get("n_matches", len(grype_results)),
-                    "avis détectés par Grype")
-            + _tile(comparison.get("n_both", 0),
-                    "avis communs aux deux analyses")
+                    "Résultats Grype")
+            + _tile(comparison.get("both", 0),
+                    "Correspondances ID / alias")
             + _tile(comparison.get("n_only_grype", 0),
-                    "avis détectés uniquement par Grype")
+                    "Uniquement Grype")
             + _tile(comparison.get("n_only_ours", 0),
-                    "avis détectés uniquement par AgenticSBOM")
+                    "Uniquement AgenticSBOM")
             + '</div>')
+
+        add('<p class="note">La comparaison repose sur les identifiants '
+            'de vulnérabilité et leurs alias. Une correspondance ne constitue '
+            'pas une confirmation indépendante ni une preuve d’exploitabilité.</p>')
+
+
 
         if severities:
             severity_rows = [
@@ -400,6 +408,12 @@ def render(report: Mapping[str, Any], *, generated_at: Optional[datetime] = None
         "rapport.</li>")
     add("<li>Écosystème <b>PyPI</b> uniquement ; comparaison de versions PEP 440.</li>")
     for note in coverage.get("notes") or []:
+        if note.startswith((
+
+            "Sources interrogées :",
+            "Sources non interrogées :",
+    )):
+             continue
         add(f"<li>{esc(note)}</li>")
     add("</ul>")
 

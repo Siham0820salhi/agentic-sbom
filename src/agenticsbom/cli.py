@@ -251,7 +251,7 @@ class RealNodes:
                          if entry.status.value == "SKIPPED")
         notes = list(self.notes)
         notes.append("Sources interrogées : " + (", ".join(queried) or "aucune") + ".")
-        absent = [name for name in ("GHSA", "GRYPE") if name not in availability]
+        absent = [name for name in ("GHSA",) if name not in availability]
         if skipped or absent:
             notes.append("Sources non interrogées : "
                          + ", ".join(sorted(set(skipped) | set(absent))) + ".")
@@ -404,7 +404,7 @@ def build_report(scan_id: str, root: Path, state: dict) -> dict:
             "sources_not_implemented": sorted(
                 {name for name, entry in (state.get("availability") or {}).items()
                  if entry.status.value == "SKIPPED"}
-                | {name for name in ("GHSA", "GRYPE")
+                | {name for name in ("GHSA",)
                    if name not in (state.get("availability") or {})}),
             "reachability_level": "PACKAGE_LEVEL",
             "llm_used": False,
