@@ -138,8 +138,10 @@ def _quality(parsed: ParsedFile, components: list[Component]) -> SBOMQualityRepo
         justification = f"Inventory read from {parsed.kind}: " + ", ".join(reasons) + "."
     else:
         status = SBOMQuality.COMPLETE
-        justification = (f"Every component resolved from {parsed.kind} with an exact "
-                         "version and a known dependency type.")
+        justification = (
+            f"Chaque composant est résolu à partir de {parsed.kind} "
+            "avec une version exacte et un type de dépendance connu."
+)
 
     evidence = ([f"{parsed.kind} parsed, all {len(components)} components resolved "
                  "with an exact version and a known dependency type"]

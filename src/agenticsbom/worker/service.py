@@ -65,6 +65,8 @@ def build_command(
     *,
     use_nvd: bool = False,
     nvd_max: int = 10,
+    use_syft: bool = False,
+    use_grype: bool = False,
     allow_any_path: bool = True,
     python: Optional[str] = None,
 ) -> list[str]:
@@ -77,6 +79,11 @@ def build_command(
         command.append("--allow-any-path")
     if use_nvd:
         command += ["--nvd", "--nvd-max", str(int(nvd_max))]
+    if use_syft:
+        command.append("--syft")
+
+    if use_grype:
+        command.append("--grype")
     return command
 
 
@@ -117,11 +124,20 @@ class ScanService:
         *,
         use_nvd: bool = False,
         nvd_max: int = 10,
+        use_syft: bool = False,
+        use_grype: bool = False,
         timeout_s: float = DEFAULT_TIMEOUT_S,
         cwd: Optional[Path] = None,
     ) -> ScanOutcome:
         """Lance le scan et attend sa fin. Ne lève pas sur un échec du scan."""
-        command = build_command(path, scan_id, use_nvd=use_nvd, nvd_max=nvd_max)
+        command = build_command(
+            path,
+            scan_id,
+            use_nvd=use_nvd,
+            nvd_max=nvd_max,
+            use_syft=use_syft,
+            use_grype=use_grype,
+        )
         started = datetime.now(timezone.utc)
         try:
             completed = self.runner(command, capture_output=True, text=True,

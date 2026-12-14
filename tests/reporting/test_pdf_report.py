@@ -135,9 +135,9 @@ def test_pas_de_bandeau_quand_la_couverture_est_complete(tmp_path):
 
 def test_les_motifs_de_couverture_partielle_sont_nommes(tmp_path):
     data = report(status="COMPLETED_PARTIAL")
-    data["coverage"]["sources_not_implemented"] = ["GHSA", "GRYPE"]
+    data["coverage"]["sources_not_implemented"] = ["GHSA"]
     texte = flat(render(tmp_path, data))
-    assert "GHSA" in texte and "GRYPE" in texte
+    assert "GHSA" in texte
 
 
 @pytest.mark.parametrize("interdit", [
