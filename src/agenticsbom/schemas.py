@@ -34,6 +34,13 @@ class TargetType(str, Enum):
     REPOSITORY = "REPOSITORY"
     DOCKER_IMAGE = "DOCKER_IMAGE"
 
+class TargetEnvironment(Strict):
+    """Execution environment targeted by the dependency analysis."""
+
+    python_version: str = Field(
+        pattern=r"^\d+\.\d+(?:\.\d+)?$",
+        description="Target Python version, for example 3.8 or 3.11.9",
+    )
 
 class Ecosystem(str, Enum):
     """Package ecosystems only (a Docker image contains deb/apk/pypi/npm packages)."""
@@ -168,16 +175,16 @@ _NO_VERSION_STRATEGIES = {Strategy.NO_FIX_AVAILABLE, Strategy.MANUAL_REVIEW}
 # =================================================================== AGENT 1
 class AnalysisTarget(Strict):
     target_type: TargetType
-    location: str = Field(min_length=1)  # path, or image reference for Docker
+    location: str = Field(min_length=1) # path, or image reference for Docker
     image_digest: Optional[str] = None
-
+    environment: Optional[TargetEnvironment] = None
+    resolution_mode: Literal["selected", "all_variants"] = "selected"
     @field_validator("image_digest")
     @classmethod
     def _digest(cls, v):
         if v is not None and not re.fullmatch(r"sha256:[0-9a-f]{64}", v):
             raise ValueError("image_digest must look like sha256:<64 hex>")
         return v
-
 
 class Component(Strict):
     """The PURL is the stable identifier (uniqueness is enforced in SBOMResult).
@@ -284,6 +291,17 @@ def _find_cycle(edges: list[tuple[str, str]]) -> Optional[list[str]]:
     return None
 
 
+class ConditionalEdge(Strict):
+    """A dependency relation that is valid only under explicit conditions."""
+
+    parent_purl: str
+    child_purl: str
+    resolution_markers: list[str] = Field(default_factory=list)
+    parent_markers: list[str] = Field(default_factory=list)
+    dependency_marker: Optional[str] = None
+    child_markers: list[str] = Field(default_factory=list)
+
+
 class SBOMResult(Strict):
     target: AnalysisTarget
     components: list[Component]
@@ -292,6 +310,8 @@ class SBOMResult(Strict):
     quality: SBOMQualityReport
     resolution_log: list[str] = Field(default_factory=list)
     cycles_acknowledged: bool = False
+    resolution_mode: Literal["selected", "all_variants"] = "selected"
+    conditional_edges: list[ConditionalEdge] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _graph(self):
@@ -299,6 +319,57 @@ class SBOMResult(Strict):
         dups = [p for p, n in Counter(purls).items() if n > 1]
         if dups:
             raise ValueError(f"duplicate PURL: {dups}")
+        known = set(purls)
+        if self.resolution_mode == "all_variants":
+              if self.edges:
+                raise ValueError(
+                    "all_variants mode cannot contain unconditional edges"
+                )
+
+              if self.quality.status != SBOMQuality.PARTIAL:
+                raise ValueError(
+                    "all_variants mode requires PARTIAL quality"
+                )
+
+              if not self.quality.limitations:
+                raise ValueError(
+                    "all_variants mode requires explicit quality limitations"
+                )
+
+              for component in self.components:
+                if component.dependency_type != DependencyType.UNKNOWN:
+                    raise ValueError(
+                        "all_variants mode requires UNKNOWN dependency types"
+                    )
+                if component.parent_purls:
+                    raise ValueError(
+                        "all_variants mode cannot contain unconditional parent_purls"
+                    )
+                if component.depth is not None:
+                    raise ValueError(
+                        "all_variants mode requires depth=None"
+                    )
+
+              for edge in self.conditional_edges:
+                if edge.child_purl not in known:
+                    raise ValueError(
+                        f"unknown child in conditional edge: {edge.child_purl}"
+                    )
+                if edge.parent_purl != ROOT and edge.parent_purl not in known:
+                    raise ValueError(
+                        f"unknown parent in conditional edge: {edge.parent_purl}"
+                    )
+                if edge.parent_purl == edge.child_purl:
+                    raise ValueError(
+                        f"self-loop in conditional edge: {edge.child_purl}"
+                    )
+
+              return self
+
+        if self.conditional_edges:
+            raise ValueError(
+                "selected mode cannot contain conditional_edges"
+            )
         dup_edges = [e for e, n in Counter(self.edges).items() if n > 1]
         if dup_edges:
             raise ValueError(f"duplicate edges: {dup_edges}")

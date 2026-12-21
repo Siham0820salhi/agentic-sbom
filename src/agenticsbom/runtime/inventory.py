@@ -20,18 +20,44 @@ def canonical(name: str) -> str:
     return re.sub(r"[-_.]+", "-", (name or "").strip()).lower()
 
 
+@dataclass(frozen=True)
+class RawDependency:
+    """One dependency reference declared by a package."""
+    name: str
+    version: Optional[str] = None
+    source: Optional[str] = None
+    marker: Optional[str] = None
+    specifier: Optional[str] = None
+
+    @property
+    def key(self) -> str:
+        return canonical(self.name)
+
+    @property
+    def variant_key(self) -> tuple[str, Optional[str], Optional[str]]:
+        return (self.key, self.version, self.source)
+
+
 @dataclass
 class RawComponent:
     """One dependency as a file declared it, before any contract is built."""
     name: str
     version: Optional[str] = None
+    source: Optional[str] = None
     version_exact: bool = False
     direct: bool = False
-    dependencies: list[str] = field(default_factory=list)
+    dependencies: list[RawDependency] = field(default_factory=list)
+    resolution_markers: list[str] = field(default_factory=list)
 
     @property
     def key(self) -> str:
+        """Logical package identity, independent of version and source."""
         return canonical(self.name)
+
+    @property
+    def variant_key(self) -> tuple[str, Optional[str], Optional[str]]:
+        """Identity of one precise package variant."""
+        return (self.key, self.version, self.source)
 
 
 @dataclass
@@ -42,6 +68,9 @@ class ParsedFile:
     components: list[RawComponent] = field(default_factory=list)
     has_edges: bool = False
     limitations: list[str] = field(default_factory=list)
+    root_dependencies: list[RawDependency] = field(default_factory=list)
+    resolution_markers: list[str] = field(default_factory=list)
+    resolution_mode: str = "selected"
 
     @property
     def names(self) -> set[str]:
@@ -77,4 +106,11 @@ class ImportScan:
         return matches[0] if matches else None
 
 
-__all__ = ["canonical", "RawComponent", "ParsedFile", "ImportSite", "ImportScan"]
+__all__ = [
+    "canonical",
+    "RawDependency",
+    "RawComponent",
+    "ParsedFile",
+    "ImportSite",
+    "ImportScan",
+]
