@@ -169,3 +169,32 @@ class TestHonesty:
         counts = reachability.summarise([])
         assert counts["UNKNOWN"] == 0 and counts["NOT_DEMONSTRATED"] == 0
         assert set(counts) == {s.value for s in ReachabilityStatus}
+
+class TestAllVariantsReachability:
+    def test_all_variants_always_returns_unknown_even_when_imported(self, tmp_path):
+        (tmp_path / "uv.lock").write_text(LOCK, encoding="utf-8")
+        (tmp_path / "app.py").write_text("import yaml\n", encoding="utf-8")
+
+        parsed = lockfiles.parse(
+            tmp_path / "uv.lock",
+            resolution_mode="all_variants",
+        )
+        sbom = sbom_builder.build(parsed, TARGET)
+        scan = scan_imports(tmp_path)
+
+        vuln = make_vuln(
+            purl="pkg:pypi/pyyaml@5.3.1",
+            package="pyyaml",
+            installed_version="5.3.1",
+        )
+
+        finding = reachability.analyse(
+            vuln, sbom, scan, analysed_scope=["."]
+        )
+
+        assert finding.status is ReachabilityStatus.UNKNOWN
+        assert any(
+            "environment" in limitation.lower()
+            or "variant" in limitation.lower()
+            for limitation in finding.limitations
+        )

@@ -137,6 +137,145 @@ class TestA1Sbom:
         with pytest.raises(ValidationError, match="sha256"):
             AnalysisTarget(target_type="DOCKER_IMAGE", location="img:1", image_digest="abc")
 
+    def test_selected_resolution_mode_is_the_default(self):
+        sbom = make_sbom()
+        assert sbom.resolution_mode == "selected"
+        assert sbom.conditional_edges == []
+        assert sbom.edges == [(ROOT, A), (A, B)]
+
+    def test_all_variants_accepts_distinct_versions_of_same_package(self):
+        components = [
+            comp("pkg:pypi/urllib3@2.2.3", "UNKNOWN", version="2.2.3", depth=None),
+            comp("pkg:pypi/urllib3@2.6.3", "UNKNOWN", version="2.6.3", depth=None),
+        ]
+        sbom = make_sbom(
+            components=components,
+            edges=[],
+            status="PARTIAL",
+            qkw={
+                "limitations": [
+                    "Dependency types and active graph depend on the Python environment."
+                ],
+            },
+            resolution_mode="all_variants",
+        )
+        assert len(sbom.components) == 2
+        assert sbom.components[0].name == sbom.components[1].name
+        assert sbom.components[0].purl != sbom.components[1].purl
+
+    def test_all_variants_rejects_unconditional_edges(self):
+        components = [
+            comp(A, "UNKNOWN", version="1.0", depth=None),
+            comp(B, "UNKNOWN", version="2.0", depth=None),
+        ]
+        with pytest.raises(ValidationError, match="unconditional edges"):
+            make_sbom(
+                components=components,
+                edges=[(ROOT, A), (A, B)],
+                status="PARTIAL",
+                qkw={
+                    "limitations": [
+                        "Dependency graph depends on the Python environment."
+                    ],
+                },
+                resolution_mode="all_variants",
+            )
+
+    def test_all_variants_accepts_conditional_edges_with_valid_purls(self):
+        components = [
+            comp(A, "UNKNOWN", version="1.0", depth=None),
+            comp(B, "UNKNOWN", version="2.0", depth=None),
+        ]
+        sbom = make_sbom(
+            components=components,
+            edges=[],
+            status="PARTIAL",
+            qkw={
+                "limitations": [
+                    "Dependency graph depends on the Python environment."
+                ],
+            },
+            resolution_mode="all_variants",
+            conditional_edges=[
+                {
+                    "parent_purl": ROOT,
+                    "child_purl": A,
+                    "resolution_markers": ['python_version >= "3.9"'],
+                },
+                {
+                    "parent_purl": A,
+                    "child_purl": B,
+                    "dependency_marker": 'python_version >= "3.9"',
+                },
+            ],
+        )
+        assert len(sbom.conditional_edges) == 2
+
+    def test_all_variants_rejects_unknown_purl_in_conditional_edge(self):
+        components = [
+            comp(A, "UNKNOWN", version="1.0", depth=None),
+        ]
+        with pytest.raises(ValidationError, match="unknown child"):
+            make_sbom(
+                components=components,
+                edges=[],
+                status="PARTIAL",
+                qkw={
+                    "limitations": [
+                        "Dependency graph depends on the Python environment."
+                    ],
+                },
+                resolution_mode="all_variants",
+                conditional_edges=[
+                    {
+                        "parent_purl": ROOT,
+                        "child_purl": "pkg:pypi/ghost@1.0",
+                    },
+                ],
+            )
+
+    def test_selected_mode_rejects_conditional_edges(self):
+        with pytest.raises(ValidationError, match="conditional_edges"):
+            make_sbom(
+                conditional_edges=[
+                    {
+                        "parent_purl": ROOT,
+                        "child_purl": A,
+                    },
+                ],
+            )
+
+    def test_all_variants_requires_unknown_dependency_types(self):
+        components = [
+            comp(A, "DIRECT", version="1.0", depth=1),
+        ]
+        with pytest.raises(ValidationError, match="UNKNOWN"):
+            make_sbom(
+                components=components,
+                edges=[],
+                status="PARTIAL",
+                qkw={
+                    "limitations": [
+                        "Dependency graph depends on the Python environment."
+                    ],
+                },
+                resolution_mode="all_variants",
+            )
+
+    def test_all_variants_requires_partial_quality(self):
+        components = [comp(A, "DIRECT", version="1.0", depth=1)]
+        complete_quality = quality(components, "COMPLETE")
+        with pytest.raises(ValidationError, match="PARTIAL"):
+            SBOMResult(
+                target=AnalysisTarget(
+                    target_type="REPOSITORY",
+                    location="D:/projects/demo",
+                ),
+                components=components,
+                edges=[],
+                quality=complete_quality,
+                resolution_mode="all_variants",
+            )
 
 class TestA1Llm:
     CHOICES = [

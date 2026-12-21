@@ -81,6 +81,24 @@ def analyse(
     if how == "CONVENTION":
         limitations.append(CONVENTION_LIMIT)
 
+    # All variants are preserved, but no single Python environment was selected.
+    # Imports cannot therefore be associated reliably with a specific variant.
+    if sbom.resolution_mode == "all_variants":
+        variant_limitations = limitations + [
+            "all package resolution variants are preserved; no single Python "
+            "environment was selected, so package-level reachability cannot "
+            "be determined"
+        ]
+        if not scan.files_scanned:
+            variant_limitations.append("no Python file could be analysed")
+
+        return _finding(
+            vuln, dependency_type, ReachabilityStatus.UNKNOWN, paths, [],
+            analysed_scope, variant_limitations, "LOW",
+            "No single Python environment was selected; imports cannot be "
+            "reliably associated with a specific resolved package variant."
+        )
+
     # 1. nothing to look at
     if not scan.files_scanned:
         return _finding(vuln, dependency_type, ReachabilityStatus.UNKNOWN, paths, [],

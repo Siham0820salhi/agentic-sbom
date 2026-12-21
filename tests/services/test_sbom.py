@@ -1,7 +1,12 @@
 """Dependency file reading and SBOM building (tasks E2-01, E2-02, E2-05, E2-06)."""
 import pytest
 
-from agenticsbom.schemas import AnalysisTarget, DependencyType, SBOMQuality
+from agenticsbom.schemas import (
+    ROOT,
+    AnalysisTarget,
+    DependencyType,
+    SBOMQuality,
+)
 from agenticsbom.services import sbom_builder
 from agenticsbom.services.names import canonical
 from agenticsbom.tools import lockfiles
@@ -49,7 +54,40 @@ PYPROJECT = """
 name = "demo"
 dependencies = ["requests>=2.0", "PyYAML==5.3.1"]
 """
+UV_LOCK_MARKERS = """
+version = 1
+requires-python = ">=3.8"
+resolution-markers = [
+    "python_full_version >= '3.9'",
+    "python_full_version < '3.9'",
+]
 
+[[package]]
+name = "demo"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "jinja2" },
+]
+
+[[package]]
+name = "jinja2"
+version = "2.10"
+dependencies = [
+    { name = "markupsafe", version = "2.1.5", marker = "python_full_version < '3.9'" },
+    { name = "markupsafe", version = "3.0.4", marker = "python_full_version >= '3.9'" },
+]
+
+[[package]]
+name = "markupsafe"
+version = "2.1.5"
+resolution-markers = ["python_full_version < '3.9'"]
+
+[[package]]
+name = "markupsafe"
+version = "3.0.4"
+resolution-markers = ["python_full_version >= '3.9'"]
+"""
 
 def write(tmp_path, name, content):
     path = tmp_path / name
@@ -205,3 +243,467 @@ class TestEmpty:
         content = "PyYAML==5.3.1\nrequests>=2.0\n"
         parsed = lockfiles.parse(write(tmp_path, "requirements.txt", content))
         assert lockfiles.installed_versions(parsed.components) == {"pyyaml": "5.3.1"}
+
+class TestUvLockResolutions:
+    def parsed(self, tmp_path, python_version):
+        path = write(tmp_path, "uv.lock", UV_LOCK_MARKERS)
+        return lockfiles.parse(path, python_version=python_version)
+
+    def test_python_38_selects_old_markup_safe(self, tmp_path):
+        parsed = self.parsed(tmp_path, "3.8")
+        versions = {
+            c.key: c.version
+            for c in parsed.components
+        }
+
+        assert versions["markupsafe"] == "2.1.5"
+
+    def test_python_311_selects_new_markup_safe(self, tmp_path):
+        parsed = self.parsed(tmp_path, "3.11")
+        versions = {
+            c.key: c.version
+            for c in parsed.components
+        }
+
+        assert versions["markupsafe"] == "3.0.4"
+
+    def test_only_applicable_dependency_is_kept(self, tmp_path):
+        parsed = self.parsed(tmp_path, "3.11")
+        jinja = next(c for c in parsed.components if c.key == "jinja2")
+
+        assert [dependency.key for dependency in jinja.dependencies] == ["markupsafe"]
+
+    def test_conditional_lock_requires_target_python(self, tmp_path):
+        path = write(tmp_path, "uv.lock", UV_LOCK_MARKERS)
+
+        with pytest.raises(ValueError, match="target Python version"):
+            lockfiles.parse(path)
+
+    def test_old_lock_without_markers_still_works(self, tmp_path):
+        path = write(tmp_path, "uv.lock", UV_LOCK)
+
+        parsed = lockfiles.parse(path)
+
+        assert {c.key for c in parsed.components} == {
+            "requests",
+            "urllib3",
+        }
+
+    def test_all_variants_keeps_both_package_versions(self, tmp_path):
+            path = write(tmp_path, "uv.lock", UV_LOCK_MARKERS)
+
+            parsed = lockfiles.parse(
+                path,
+                resolution_mode="all_variants",
+            )
+            markupsafe = [
+                component
+                for component in parsed.components
+                if component.key == "markupsafe"
+            ]
+            assert {component.version for component in markupsafe} == {
+                "2.1.5",
+                "3.0.4",
+            }
+
+    def test_all_variants_preserves_resolution_markers(self, tmp_path):
+        path = write(tmp_path, "uv.lock", UV_LOCK_MARKERS)
+
+        parsed = lockfiles.parse(
+            path,
+            resolution_mode="all_variants",
+        )
+
+        markupsafe = [
+            component
+            for component in parsed.components
+            if component.key == "markupsafe"
+        ]
+
+        markers = {
+            component.version: component.resolution_markers
+            for component in markupsafe
+        }
+
+        assert markers["2.1.5"] == ["python_full_version < '3.9'"]
+        assert markers["3.0.4"] == ["python_full_version >= '3.9'"]
+
+    def test_all_variants_preserves_conditional_dependency_markers(
+        self, tmp_path
+    ):
+        path = write(tmp_path, "uv.lock", UV_LOCK_MARKERS)
+
+        parsed = lockfiles.parse(
+            path,
+            resolution_mode="all_variants",
+        )
+
+        jinja = next(
+            component
+            for component in parsed.components
+            if component.key == "jinja2"
+        )
+
+        assert len(jinja.dependencies) == 2
+
+        markers = {
+            dependency.version: dependency.marker
+            for dependency in jinja.dependencies
+        }
+
+        assert markers == {
+            "2.1.5": "python_full_version < '3.9'",
+            "3.0.4": "python_full_version >= '3.9'",
+        }
+    def test_all_variants_preserves_root_dependencies(self, tmp_path):
+        path = write(tmp_path, "uv.lock", UV_LOCK_MARKERS)
+
+        parsed = lockfiles.parse(
+            path,
+            resolution_mode="all_variants",
+        )
+
+        assert [dep.key for dep in parsed.root_dependencies] == ["jinja2"]
+
+    def test_all_variants_mode_is_preserved(self, tmp_path):
+        path = write(tmp_path, "uv.lock", UV_LOCK_MARKERS)
+
+        parsed = lockfiles.parse(
+            path,
+            resolution_mode="all_variants",
+        )
+
+        assert parsed.resolution_mode == "all_variants"
+
+
+class TestUvSourceIdentity:
+    def test_registry_source_is_preserved(self):
+        source = lockfiles._uv_source_identity(
+            {"registry": "https://pypi.org/simple"}
+        )
+
+        assert source == "registry:https://pypi.org/simple"
+
+    def test_registry_credentials_and_query_are_removed(self):
+        source = lockfiles._uv_source_identity(
+            {
+                "registry": (
+                    "https://user:secret@example.com/simple"
+                    "?token=abc#fragment"
+                )
+            }
+        )
+
+        assert source == "registry:https://example.com/simple"
+        assert "secret" not in source
+        assert "token" not in source
+        assert "abc" not in source
+
+    def test_missing_source_returns_none(self):
+        assert lockfiles._uv_source_identity(None) is None
+
+    def test_unknown_source_does_not_expose_values(self):
+        source = lockfiles._uv_source_identity(
+            {"git": "https://user:secret@example.com/repo.git"}
+        )
+
+        assert source == "source:git"
+        assert "secret" not in source
+        assert "example.com" not in source
+
+
+class TestUvLockAllVariantsBuilder:
+    def test_builder_preserves_conditional_variants_without_unconditional_edges(
+        self, tmp_path
+    ):
+        path = write(tmp_path, "uv.lock", UV_LOCK_MARKERS)
+        parsed = lockfiles.parse(path, resolution_mode="all_variants")
+
+        sbom = sbom_builder.build(parsed, TARGET)
+
+        # Both resolved versions must remain in the SBOM.
+        markupsafe = [
+            c for c in sbom.components if c.name.lower() == "markupsafe"
+        ]
+        assert {c.version for c in markupsafe} == {"2.1.5", "3.0.4"}
+
+        # No unconditional dependency graph may be inferred.
+        assert sbom.edges == []
+        assert all(
+            c.dependency_type is DependencyType.UNKNOWN
+            for c in sbom.components
+        )
+        assert all(c.parent_purls == [] for c in sbom.components)
+        assert all(c.depth is None for c in sbom.components)
+
+        # The conditional graph must preserve the two alternatives.
+        conditional_pairs = {
+            (edge.parent_purl, edge.child_purl)
+            for edge in sbom.conditional_edges
+        }
+        jinja2_purl = "pkg:pypi/jinja2@2.10"
+
+        assert (ROOT, jinja2_purl) in conditional_pairs
+        assert (
+            jinja2_purl,
+            "pkg:pypi/markupsafe@2.1.5",
+        ) in conditional_pairs
+        assert (
+            jinja2_purl,
+            "pkg:pypi/markupsafe@3.0.4",
+        ) in conditional_pairs
+
+        # Each MarkupSafe alternative must keep its own condition.
+        old_edge = next(
+            edge for edge in sbom.conditional_edges
+            if edge.child_purl == "pkg:pypi/markupsafe@2.1.5"
+        )
+        new_edge = next(
+            edge for edge in sbom.conditional_edges
+            if edge.child_purl == "pkg:pypi/markupsafe@3.0.4"
+        )
+
+        assert old_edge.dependency_marker == "python_full_version < '3.9'"
+        assert new_edge.dependency_marker == "python_full_version >= '3.9'"
+
+        # This mode must remain explicitly partial.
+        assert sbom.resolution_mode == "all_variants"
+        assert sbom.quality.status is SBOMQuality.PARTIAL
+        assert sbom.quality.limitations
+
+class TestComponentVariantIdentity:
+    def test_different_versions_have_different_variant_keys(self):
+        first = lockfiles.RawComponent(
+            name="MarkupSafe",
+            version="2.1.5",
+            source="registry:https://pypi.org/simple",
+        )
+        second = lockfiles.RawComponent(
+            name="markupsafe",
+            version="3.0.4",
+            source="registry:https://pypi.org/simple",
+        )
+
+        assert first.key == second.key == "markupsafe"
+        assert first.variant_key != second.variant_key
+
+    def test_different_sources_have_different_variant_keys(self):
+        first = lockfiles.RawComponent(
+            name="requests",
+            version="2.31.0",
+            source="registry:https://pypi.org/simple",
+        )
+        second = lockfiles.RawComponent(
+            name="requests",
+            version="2.31.0",
+            source="registry:https://custom.example/simple",
+        )
+
+        assert first.key == second.key
+        assert first.variant_key != second.variant_key
+
+    def test_missing_source_remains_compatible(self):
+        component = lockfiles.RawComponent(
+            name="requests",
+            version="2.31.0",
+        )
+
+        assert component.source is None
+        assert component.variant_key == ("requests", "2.31.0", None)
+
+
+class TestAllVariantsAmbiguity:
+    def test_ambiguous_dependency_is_not_linked_to_arbitrary_variant(self):
+        first = lockfiles.RawComponent(
+            name="markupsafe",
+            version="2.1.5",
+            version_exact=True,
+        )
+        second = lockfiles.RawComponent(
+            name="markupsafe",
+            version="3.0.4",
+            version_exact=True,
+        )
+
+        parsed = lockfiles.ParsedFile(
+            path="uv.lock",
+            kind="uv.lock",
+            components=[first, second],
+            has_edges=True,
+            root_dependencies=[
+                lockfiles.RawDependency(name="markupsafe"),
+            ],
+            resolution_mode="all_variants",
+        )
+
+        sbom = sbom_builder.build(parsed, TARGET)
+
+        assert len(sbom.components) == 2
+        assert sbom.conditional_edges == []
+        assert sbom.edges == []
+
+        assert any(
+            "matches multiple package variants" in limitation
+            for limitation in sbom.quality.limitations
+        )
+
+    def test_same_purl_with_different_sources_raises_value_error(self):
+        first = lockfiles.RawComponent(
+            name="requests",
+            version="2.31.0",
+            source="registry:https://pypi.org/simple",
+            version_exact=True,
+        )
+        second = lockfiles.RawComponent(
+            name="requests",
+            version="2.31.0",
+            source="registry:https://custom.example/simple",
+            version_exact=True,
+        )
+
+        parsed = lockfiles.ParsedFile(
+            path="uv.lock",
+            kind="uv.lock",
+            components=[first, second],
+            has_edges=True,
+            resolution_mode="all_variants",
+        )
+
+        with pytest.raises(
+            ValueError,
+            match="Distinct package variants map to the same PURL",
+        ):
+            sbom_builder.build(parsed, TARGET)
+
+    def test_conflicting_records_for_same_variant_raise_value_error(self):
+        first = lockfiles.RawComponent(
+            name="requests",
+            version="2.31.0",
+            source="registry:https://pypi.org/simple",
+            version_exact=True,
+        )
+        second = lockfiles.RawComponent(
+            name="requests",
+            version="2.31.0",
+            source="registry:https://pypi.org/simple",
+            version_exact=False,
+        )
+
+        parsed = lockfiles.ParsedFile(
+            path="uv.lock",
+            kind="uv.lock",
+            components=[first, second],
+            has_edges=True,
+            resolution_mode="all_variants",
+        )
+
+        with pytest.raises(
+            ValueError,
+            match="Conflicting records found for the same package variant",
+        ):
+            sbom_builder.build(parsed, TARGET)
+
+    def test_ambiguous_transitive_dependency_is_not_linked(self):
+        parent = lockfiles.RawComponent(
+            name="jinja2",
+            version="3.1.0",
+            version_exact=True,
+            dependencies=[
+                lockfiles.RawDependency(name="markupsafe"),
+            ],
+        )
+        first = lockfiles.RawComponent(
+            name="markupsafe",
+            version="2.1.5",
+            version_exact=True,
+        )
+        second = lockfiles.RawComponent(
+            name="markupsafe",
+            version="3.0.4",
+            version_exact=True,
+        )
+
+        parsed = lockfiles.ParsedFile(
+            path="uv.lock",
+            kind="uv.lock",
+            components=[parent, first, second],
+            has_edges=True,
+            root_dependencies=[
+                lockfiles.RawDependency(
+                    name="jinja2",
+                    version="3.1.0",
+                ),
+            ],
+            resolution_mode="all_variants",
+        )
+
+        sbom = sbom_builder.build(parsed, TARGET)
+
+        jinja2_purl = "pkg:pypi/jinja2@3.1.0"
+
+        # The root-to-parent relationship is unambiguous.
+        assert any(
+            edge.parent_purl == ROOT
+            and edge.child_purl == jinja2_purl
+            for edge in sbom.conditional_edges
+        )
+
+        # The parent's dependency must not select an arbitrary version.
+        assert not any(
+            edge.parent_purl == jinja2_purl
+            for edge in sbom.conditional_edges
+        )
+
+        assert any(
+            "matches multiple package variants" in limitation
+            and "'jinja2'" in limitation
+            for limitation in sbom.quality.limitations
+        )
+
+    def test_unresolved_transitive_dependency_is_not_linked(self):
+        parent = lockfiles.RawComponent(
+            name="jinja2",
+            version="3.1.0",
+            version_exact=True,
+            dependencies=[
+                lockfiles.RawDependency(name="missing-package"),
+            ],
+        )
+
+        parsed = lockfiles.ParsedFile(
+            path="uv.lock",
+            kind="uv.lock",
+            components=[parent],
+            has_edges=True,
+            root_dependencies=[
+                lockfiles.RawDependency(
+                    name="jinja2",
+                    version="3.1.0",
+                ),
+            ],
+            resolution_mode="all_variants",
+        )
+
+        sbom = sbom_builder.build(parsed, TARGET)
+
+        jinja2_purl = "pkg:pypi/jinja2@3.1.0"
+
+        # The root-to-parent relationship remains available.
+        assert any(
+            edge.parent_purl == ROOT
+            and edge.child_purl == jinja2_purl
+            for edge in sbom.conditional_edges
+        )
+
+        # No edge should be created for the missing package.
+        assert not any(
+            edge.parent_purl == jinja2_purl
+            for edge in sbom.conditional_edges
+        )
+
+        assert any(
+            "could not be matched to a resolved package variant"
+            in limitation
+            and "'jinja2'" in limitation
+            for limitation in sbom.quality.limitations
+        )

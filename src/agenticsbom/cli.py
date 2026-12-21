@@ -30,7 +30,8 @@ from agenticsbom.runtime.contracts import (
 )
 from agenticsbom.schemas import (
     A2Reconciliation, A5Section, AnalysisTarget, FactSheet, ReachabilityStatus,
-    ReportFact, SourceAvailability, SourceRecord, VulnerabilityResult,
+    ReportFact, SourceAvailability, SourceRecord, TargetEnvironment,
+    VulnerabilityResult,
 )
 from agenticsbom.reporting import cyclonedx, html_report, pdf_report
 from agenticsbom.security.paths import PathNotAllowed, check_shape, resolve_under_roots
@@ -97,7 +98,17 @@ class RealNodes:
                 path=str(self.root), kind="none",
                 limitations=["no dependency file found at the root of the project"])
         else:
-            self.parsed = lockfiles.parse(chosen)
+            target = state["target"]
+            environment = target.environment
+            python_version = (
+                environment.python_version if environment is not None else None
+            )
+            self.parsed = lockfiles.parse(
+                chosen,
+                python_version=python_version,
+                resolution_mode=target.resolution_mode,
+            )
+
         self.sbom = sbom_builder.build(self.parsed, state["target"])
         return {"sbom": self.sbom}
 
@@ -497,11 +508,28 @@ def grype_section(sbom_path: Path, vulnerabilities: list[dict]) -> dict:
     return section
 
 
-
 def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
              use_nvd: bool = False, nvd_max: int = DEFAULT_MAX_CVES,
-             use_syft: bool = False, use_grype: bool = False) -> dict:
-    target = AnalysisTarget(target_type="REPOSITORY", location=str(root))
+             use_syft: bool = False, use_grype: bool = False,
+             python_version: Optional[str] = None,
+             resolution_mode: str = "selected") -> dict:
+
+
+    if resolution_mode == "all_variants" and python_version is not None:
+        raise ValueError(
+            "--python-version ne peut pas être utilisé avec "
+            "--resolution-mode all_variants."
+        )
+    environment = (
+        TargetEnvironment(python_version=python_version)
+        if python_version is not None else None
+    )
+    target = AnalysisTarget(
+        target_type="REPOSITORY",
+        location=str(root),
+        environment=environment,
+        resolution_mode=resolution_mode,
+    )
     sources = ["OSV", "NVD"] if use_nvd else ["OSV"]
     config = RunConfig(enabled_sources=sources, interactive=False)
     with HttpClient(settings=settings) as http:
@@ -586,6 +614,23 @@ def main(argv: Optional[list[str]] = None) -> int:
     scan.add_argument("--path", required=True, help="directory of the project to analyse")
     scan.add_argument("--output", help="where to write the JSON result")
     scan.add_argument("--scan-id", default="scan")
+    scan.add_argument(
+        "--python-version",
+        help=(
+            "version Python cible pour résoudre les dépendances "
+            "conditionnelles (ex: 3.11)"
+        ),
+    )
+    scan.add_argument(
+        "--resolution-mode",
+        choices=("selected", "all_variants"),
+        default="selected",
+        help=(
+            "mode de résolution des dépendances : "
+            "selected (environnement Python ciblé) ou "
+            "all_variants (toutes les variantes du lockfile UV)"
+        ),
+    )
     scan.add_argument("--allow-any-path", action="store_true",
                       help="skip the allowed-roots check (local use only)")
     scan.add_argument("--nvd", action="store_true",
@@ -626,10 +671,22 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"not a directory: {root}", file=sys.stderr)
         return 2
 
+    try:
+        report = run_scan(
+            root,
+            settings,
+            scan_id=args.scan_id,
+            use_nvd=args.nvd,
+            nvd_max=args.nvd_max,
+            use_syft=args.syft,
+            use_grype=args.grype,
+            python_version=args.python_version,
+            resolution_mode=args.resolution_mode,
+        )
+    except ValueError as exc:
+        print(f"scan impossible : {exc}", file=sys.stderr)
+        return 2
     
-    report = run_scan(root, settings, scan_id=args.scan_id,
-                  use_nvd=args.nvd, nvd_max=args.nvd_max,
-                  use_syft=args.syft, use_grype=args.grype)
     ensure_directories(settings)
     destination = Path(args.output) if args.output else settings.scan_dir(args.scan_id) / "scan.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
