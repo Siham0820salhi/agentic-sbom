@@ -153,8 +153,29 @@ def build(
             "tools": [{"vendor": "agenticsbom", "name": TOOL_NAME, "version": tool_version}],
             "component": {"type": "application", "bom-ref": root_ref, "name": project_name},
             "properties": [
-                {"name": "agenticsbom:sbom_quality", "value": sbom.quality.status.value},
-                {"name": "agenticsbom:justification", "value": sbom.quality.justification},
+                {
+                    "name": "agenticsbom:sbom_quality",
+                    "value": sbom.quality.status.value,
+                },
+                {
+                    "name": "agenticsbom:justification",
+                    "value": sbom.quality.justification,
+                },
+                {
+                    "name": "agenticsbom:resolution_mode",
+                    "value": sbom.resolution_mode,
+                },
+                *[
+                    {
+                        "name": "agenticsbom:conditional_edge",
+                        "value": json.dumps(
+                            edge.model_dump(mode="json"),
+                            sort_keys=True,
+                            separators=(",", ":"),
+                        ),
+                    }
+                    for edge in sbom.conditional_edges
+                ],
             ],
         },
         "components": components,

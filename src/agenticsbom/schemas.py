@@ -602,7 +602,10 @@ class Vulnerability(Strict):
         pairs = [(r.source, r.advisory_id) for r in self.source_records]
         if len(pairs) != len(set(pairs)):
             raise ValueError("duplicate source record")
-        fixed = [(f.version, f.source) for f in self.fixed_versions]
+        fixed = [
+            (f.version, f.source, f.range_type)
+            for f in self.fixed_versions
+        ]
         if len(fixed) != len(set(fixed)):
             raise ValueError("duplicate fixed version for the same source")
         if self.verification_level == VerificationLevel.VERIFIED:

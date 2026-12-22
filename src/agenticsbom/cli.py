@@ -225,8 +225,19 @@ class RealNodes:
         }
 
     def a2_consolidate(self, state):
-        installed = {component.purl.split("/")[-1].split("@")[0]: component.version
-                     for component in self.sbom.components if component.version}
+        installed_versions: dict[str, set[str]] = {}
+        for component in self.sbom.components:
+            if not component.version:
+                continue
+
+            package_name = component.purl.split("/")[-1].split("@")[0].lower()
+            installed_versions.setdefault(package_name, set()).add(component.version)
+
+        installed = {
+            package_name: sorted(versions)
+            for package_name, versions in installed_versions.items()
+        }
+
         vulnerabilities = []
         for record in self.records.values():
             vulnerabilities.extend(self.osv.parse(record, installed))
@@ -422,9 +433,14 @@ def build_report(scan_id: str, root: Path, state: dict) -> dict:
             "notes": state["a2_issues"].coverage_notes if state.get("a2_issues") else [],
         },
         "sbom": {
-            "quality": sbom.quality.model_dump(mode="json"),
-            "components": components_json,
-            "edges": [list(edge) for edge in sbom.edges],
+           "quality": sbom.quality.model_dump(mode="json"),
+           "components": components_json,
+           "edges": [list(edge) for edge in sbom.edges],
+           "resolution_mode": sbom.resolution_mode,
+           "conditional_edges": [
+               edge.model_dump(mode="json")
+               for edge in sbom.conditional_edges
+            ],
         },
         "vulnerabilities": vulnerabilities_json,
         "findings": findings_json,
