@@ -15,7 +15,8 @@ from agenticsbom.orchestration.routing import (
     plan_reachability, plan_remediation, plan_source_queries, route_after_a1,
     route_after_a2, route_after_a3, route_after_a4, route_after_a5,
 )
-from agenticsbom.orchestration.state import item_key, new_state
+from agenticsbom.orchestration.state import item_key, merge_by_key, new_state
+from agenticsbom.services import remediation
 from agenticsbom.runtime.contracts import RunConfig, SourceRawResult
 from agenticsbom.schemas import (
     A5Section, AnalysisTarget, ReachabilityFinding, SourceAvailability,
@@ -283,6 +284,48 @@ class TestPerVulnerabilityPlans:
     def test_remediation_one_task_per_vulnerability(self):
         plan = plan_remediation(state(vuln_result=self.two_vulns()))
         assert len(plan) == 2 and plan.join == Node.A4_CONSOLIDATE
+
+    def test_same_cve_on_two_versions_keeps_two_remediation_items(self):
+        """Two resolved variants of one advisory must retain separate A4 plans."""
+        first = make_vuln(
+            installed_version="5.3",
+            purl="pkg:pypi/pyyaml@5.3",
+            fixed_versions=[
+                {"version": "5.4", "source": "OSV", "range_type": "ECOSYSTEM"}
+            ],
+        )
+        second = make_vuln(
+            installed_version="5.3.1",
+            purl="pkg:pypi/pyyaml@5.3.1",
+            fixed_versions=[
+                {"version": "5.5", "source": "OSV", "range_type": "ECOSYSTEM"}
+            ],
+        )
+
+        assert first.vuln_id == second.vuln_id
+
+        plan = plan_remediation(
+            state(vuln_result=vuln_result(first, second))
+        )
+
+        assert len(plan.items) == 2
+        assert plan.items[0]["key"] != plan.items[1]["key"]
+
+        results = {}
+        for task in plan.items:
+            item = remediation.plan(task["vulnerability"], task.get("finding"))
+            results = merge_by_key(results, {task["key"]: item})
+
+        assert len(results) == 2
+
+        first_key = item_key(first.vuln_id, first.purl)
+        second_key = item_key(second.vuln_id, second.purl)
+
+        assert results[first_key].current_version == "5.3"
+        assert results[first_key].recommended_version == "5.4"
+
+        assert results[second_key].current_version == "5.3.1"
+        assert results[second_key].recommended_version == "5.5"
 
     def test_each_task_carries_the_reducer_key(self):
         """The task writes its result under this key, so running it twice overwrites

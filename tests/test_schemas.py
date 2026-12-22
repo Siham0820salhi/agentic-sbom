@@ -453,6 +453,27 @@ class TestA2Vulnerabilities:
         assert check_a2_against_input(out, {"CVE-2020-14343"})
         assert not check_a2_against_input(out, {"CVE-2099-0001"})
 
+    def test_same_fixed_version_with_different_range_types_is_allowed(self):
+        versions = [
+            {"version": "5.4", "source": "OSV", "range_type": "ECOSYSTEM"},
+            {"version": "5.4", "source": "OSV", "range_type": "SEMVER"},
+        ]
+
+        vuln = make_vuln(fixed_versions=versions)
+
+        assert len(vuln.fixed_versions) == 2
+
+
+    def test_same_fixed_version_with_same_range_type_is_rejected(self):
+        fixed = {
+            "version": "5.4",
+            "source": "OSV",
+            "range_type": "ECOSYSTEM",
+        }
+
+        with pytest.raises(ValidationError, match="duplicate fixed version"):
+            make_vuln(fixed_versions=[fixed, fixed])
+
 
 # ============================================================ A3: reachability
 class TestA3Reachability:

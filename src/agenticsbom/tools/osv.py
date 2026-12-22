@@ -119,12 +119,17 @@ class OsvClient:
         return self.http.get_json(f"{self.base_url}/v1/vulns/{advisory_id}")
 
     # ------------------------------------------------------------------ parsing
-    def parse(self, record: Mapping[str, Any], installed: Mapping[str, str]) -> list[Vulnerability]:
-        """One OSV record can touch several packages: one `Vulnerability` per package.
 
-        `installed` maps a lowercase package name to the version found in the SBOM.
-        A package the project does not have is skipped: an advisory is only a finding
-        for a version we actually use.
+    def parse(
+        self,
+        record: Mapping[str, Any],
+        installed: Mapping[str, str | Sequence[str]],
+    ) -> list[Vulnerability]:
+        """Create one vulnerability per affected installed package version.
+
+        `installed` maps a lowercase package name to either one version
+        (backward-compatible) or several versions (all_variants mode).
+        Each version is checked independently against the OSV affected ranges.
         """
         if record.get("withdrawn"):
             return []
@@ -137,47 +142,96 @@ class OsvClient:
         scores = self._scores(record)
 
         out: list[Vulnerability] = []
+
+        # Regrouper toutes les plages d'un même package avant de vérifier
+        # les versions installées. Un avis OSV peut contenir plusieurs
+        # entrées affected pour le même package.
+        package_ranges: dict[str, tuple[str, list[AffectedRange]]] = {}
+
         for affected in record.get("affected") or []:
             package = affected.get("package") or {}
             name = (package.get("name") or "").strip()
             key = name.lower()
+            ecosystem = normalise_ecosystem(package.get("ecosystem"))
+
+            # Ce parseur utilise les versions et PURL PyPI uniquement.
+            # Ne jamais interpréter un autre écosystème comme PyPI.
+            if ecosystem is not Ecosystem.PYPI:
+                continue
+
             if not name or key not in installed:
                 continue
-            version = installed[key]
-            ranges = self._ranges(affected)
-            fixed = self._fixed(ranges)
-            check = self._check(version, ranges)
-            level = (VerificationLevel.VERIFIED
-                     if check.status.value == "AFFECTED"
-                     else VerificationLevel.NEEDS_VERIFICATION)
-            missing = [] if ranges else ["OSV gave no readable affected range"]
 
-            out.append(Vulnerability(
-                vuln_id=advisory_id,
-                cve_id=cve_id,
-                ghsa_id=ghsa_id,
-                osv_id=advisory_id,
-                aliases=[a for a in aliases if a != advisory_id],
-                purl=f"pkg:pypi/{key}@{version}",
-                package=name,
-                ecosystem=normalise_ecosystem(package.get("ecosystem")),
-                installed_version=version,
-                source_records=[{
-                    "source": AdvisorySource.OSV,
-                    "advisory_id": advisory_id,
-                    "aliases": aliases,
-                    "upstream_origin": "GHSA" if advisory_id.startswith("GHSA-") else None,
-                    "references": [r.get("url", "") for r in (record.get("references") or [])
-                                   if r.get("url")][:10],
-                    "retrieved_at": datetime.now(timezone.utc),
-                }],
-                affected_ranges=ranges,
-                fixed_versions=fixed,
-                cvss=scores,
-                version_check=check,
-                verification_level=level,
-                missing_info=missing,
+            ranges = self._ranges(affected)
+
+            if key not in package_ranges:
+                package_ranges[key] = (name, [])
+
+            package_ranges[key][1].extend(ranges)
+
+        for key, (name, ranges) in package_ranges.items():
+            raw_versions = installed[key]
+            versions = (
+                [raw_versions]
+                if isinstance(raw_versions, str)
+                else list(raw_versions)
+            )
+
+            versions = list(dict.fromkeys(
+                version.strip()
+                for version in versions
+                if isinstance(version, str) and version.strip()
             ))
+
+            fixed = self._fixed(ranges)
+
+            for version in versions:
+                purl = f"pkg:pypi/{key}@{version}"
+                check = self._check(version, ranges)
+
+                level = (
+                    VerificationLevel.VERIFIED
+                    if check.status.value == "AFFECTED"
+                    else VerificationLevel.NEEDS_VERIFICATION
+                )
+                missing = (
+                    []
+                    if ranges
+                    else ["OSV gave no readable affected range"]
+                )
+
+                out.append(Vulnerability(
+                    vuln_id=advisory_id,
+                    cve_id=cve_id,
+                    ghsa_id=ghsa_id,
+                    osv_id=advisory_id,
+                    aliases=[a for a in aliases if a != advisory_id],
+                    purl=purl,
+                    package=name,
+                    ecosystem=Ecosystem.PYPI,
+                    installed_version=version,
+                    source_records=[{
+                        "source": AdvisorySource.OSV,
+                        "advisory_id": advisory_id,
+                        "aliases": aliases,
+                        "upstream_origin": (
+                            "GHSA" if advisory_id.startswith("GHSA-") else None
+                        ),
+                        "references": [
+                            r.get("url", "")
+                            for r in (record.get("references") or [])
+                            if r.get("url")
+                        ][:10],
+                        "retrieved_at": datetime.now(timezone.utc),
+                    }],
+                    affected_ranges=ranges,
+                    fixed_versions=fixed,
+                    cvss=scores,
+                    version_check=check,
+                    verification_level=level,
+                    missing_info=missing,
+                ))
+
         return out
 
     # ------------------------------------------------------------------ details
@@ -216,13 +270,13 @@ class OsvClient:
         return ranges
 
     def _fixed(self, ranges: Iterable[AffectedRange]) -> list[FixedVersion]:
-        seen: set[tuple[str, str]] = set()
+        seen: set[tuple[str, str, str]] = set()
         out: list[FixedVersion] = []
         for entry in ranges:
             for event in entry.events:
                 if event.kind != "fixed":
                     continue
-                key = (event.value, "OSV")
+                key = (event.value, "OSV", entry.range_type)
                 if key in seen:
                     continue
                 seen.add(key)

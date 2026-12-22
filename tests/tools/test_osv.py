@@ -142,7 +142,118 @@ class TestParsing:
         record = self.vuln().source_records[0]
         assert record.source.value == "OSV" and record.upstream_origin == "GHSA"
 
+    def test_multiple_installed_versions_are_checked_independently(self):
+        parsed = osv().parse(
+            RECORD,
+            {"pyyaml": ["5.3.1", "5.4", "5.3.1"]},
+        )
 
+        assert len(parsed) == 2
+
+        by_version = {v.installed_version: v for v in parsed}
+
+        assert by_version["5.3.1"].version_check.status.value == "AFFECTED"
+        assert by_version["5.4"].version_check.status.value == "NOT_AFFECTED"
+
+        assert by_version["5.3.1"].purl == "pkg:pypi/pyyaml@5.3.1"
+        assert by_version["5.4"].purl == "pkg:pypi/pyyaml@5.4"
+
+    def test_duplicate_affected_entries_merge_their_ranges(self):
+        second_affected = {
+            "package": {
+                "name": "pyyaml",
+                "ecosystem": "PyPI",
+            },
+            "ranges": [{
+                "type": "ECOSYSTEM",
+                "events": [
+                    {"introduced": "5.4"},
+                    {"fixed": "6.0"},
+                ],
+            }],
+        }
+
+        record = dict(
+            RECORD,
+            affected=[RECORD["affected"][0], second_affected],
+        )
+
+        parsed = osv().parse(record, {"pyyaml": ["5.3.1", "5.5", "6.0"]})
+
+        assert len(parsed) == 3
+        by_version = {v.installed_version: v for v in parsed}
+
+        assert by_version["5.3.1"].version_check.status.value == "AFFECTED"
+        assert by_version["5.5"].version_check.status.value == "AFFECTED"
+        assert by_version["6.0"].version_check.status.value == "NOT_AFFECTED"
+        assert len(by_version["5.5"].affected_ranges) == 2
+
+    def test_same_fixed_version_from_different_range_types_is_preserved(self):
+        record = dict(RECORD, affected=[{
+            "package": {
+                "name": "pyyaml",
+                "ecosystem": "PyPI",
+            },
+            "ranges": [
+                {
+                    "type": "ECOSYSTEM",
+                    "events": [
+                        {"introduced": "0"},
+                        {"fixed": "5.4"},
+                    ],
+                },
+                {
+                    "type": "SEMVER",
+                    "events": [
+                        {"introduced": "0"},
+                        {"fixed": "5.4"},
+                    ],
+                },
+            ],
+        }])
+
+        vuln = self.vuln(record)
+
+        fixed = {
+            (item.version, item.range_type)
+            for item in vuln.fixed_versions
+        }
+
+        assert fixed == {
+            ("5.4", "ECOSYSTEM"),
+            ("5.4", "SEMVER"),
+        }
+
+    def test_a_non_pypi_advisory_is_not_interpreted_as_pypi(self):
+        record = dict(RECORD, affected=[{
+            "package": {
+                "name": "pyyaml",
+                "ecosystem": "npm",
+            },
+            "ranges": [{
+                "type": "SEMVER",
+                "events": [
+                    {"introduced": "0"},
+                    {"fixed": "5.4"},
+                ],
+            }],
+        }])
+
+        assert osv().parse(record, INSTALLED) == []
+
+    def test_an_advisory_without_ecosystem_is_not_guessed_as_pypi(self):
+        record = dict(RECORD, affected=[{
+            "package": {"name": "pyyaml"},
+            "ranges": [{
+                "type": "ECOSYSTEM",
+                "events": [
+                    {"introduced": "0"},
+                    {"fixed": "5.4"},
+                ],
+            }],
+        }])
+
+        assert osv().parse(record, INSTALLED) == []
 # ================================================================== querybatch
 class TestQueryBatch:
     def test_identifiers_are_collected(self):

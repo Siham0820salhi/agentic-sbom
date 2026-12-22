@@ -8,7 +8,7 @@ from agenticsbom.reporting import cyclonedx
 from agenticsbom.schemas import AnalysisTarget, ReachabilityFinding, ROOT
 from agenticsbom.services import sbom_builder
 from agenticsbom.tools import lockfiles
-from helpers import finding_kwargs, make_vuln
+from helpers import comp, finding_kwargs, make_sbom, make_vuln
 
 STAMP = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
 TARGET = AnalysisTarget(target_type="REPOSITORY", location="C:/projects/demo")
@@ -37,6 +37,46 @@ version = "2.0.7"
 def sbom(tmp_path):
     (tmp_path / "uv.lock").write_text(LOCK, encoding="utf-8")
     return sbom_builder.build(lockfiles.parse(tmp_path / "uv.lock"), TARGET)
+
+@pytest.fixture
+def all_variants_sbom():
+    jinja2 = "pkg:pypi/jinja2@2.10"
+    old = "pkg:pypi/markupsafe@2.1.5"
+    new = "pkg:pypi/markupsafe@3.0.4"
+
+    return make_sbom(
+        components=[
+            comp(jinja2, "UNKNOWN", version="2.10", depth=None),
+            comp(old, "UNKNOWN", version="2.1.5", depth=None),
+            comp(new, "UNKNOWN", version="3.0.4", depth=None),
+        ],
+        edges=[],
+        status="PARTIAL",
+        qkw={
+            "limitations": [
+                "Dependency graph depends on the Python environment."
+            ],
+        },
+        resolution_mode="all_variants",
+        conditional_edges=[
+            {
+                "parent_purl": ROOT,
+                "child_purl": jinja2,
+            },
+            {
+                "parent_purl": jinja2,
+                "child_purl": old,
+                "dependency_marker": "python_full_version < '3.9'",
+                "child_markers": ["python_full_version < '3.9'"],
+            },
+            {
+                "parent_purl": jinja2,
+                "child_purl": new,
+                "dependency_marker": "python_full_version >= '3.9'",
+                "child_markers": ["python_full_version >= '3.9'"],
+            },
+        ],
+    )
 
 
 def finding(status="NOT_DEMONSTRATED", purl="pkg:pypi/urllib3@2.0.7"):
@@ -133,3 +173,75 @@ class TestDeterminism:
 
     def test_the_output_is_valid_json(self, sbom):
         assert json.loads(cyclonedx.dumps(cyclonedx.build(sbom, timestamp=STAMP)))
+
+
+class TestAllVariantsExport:
+    def test_resolution_mode_is_exported(self, all_variants_sbom):
+        document = cyclonedx.build(
+            all_variants_sbom,
+            timestamp=STAMP,
+        )
+
+        properties = {
+            item["name"]: item["value"]
+            for item in document["metadata"]["properties"]
+        }
+
+        assert properties["agenticsbom:resolution_mode"] == "all_variants"
+
+    def test_conditional_edges_are_exported_as_properties(
+        self, all_variants_sbom
+    ):
+        document = cyclonedx.build(
+            all_variants_sbom,
+            timestamp=STAMP,
+        )
+
+        properties = document["metadata"]["properties"]
+        exported = [
+            json.loads(item["value"])
+            for item in properties
+            if item["name"] == "agenticsbom:conditional_edge"
+        ]
+
+        expected = [
+            edge.model_dump(mode="json")
+            for edge in all_variants_sbom.conditional_edges
+        ]
+
+        assert exported == expected
+
+    def test_conditional_edges_are_not_exported_as_certain_dependencies(
+        self, all_variants_sbom
+    ):
+        document = cyclonedx.build(
+            all_variants_sbom,
+            timestamp=STAMP,
+        )
+
+        assert document["dependencies"] == []
+
+    def test_conditional_edge_markers_are_preserved(
+        self, all_variants_sbom
+    ):
+        document = cyclonedx.build(
+            all_variants_sbom,
+            timestamp=STAMP,
+        )
+
+        exported = [
+            json.loads(item["value"])
+            for item in document["metadata"]["properties"]
+            if item["name"] == "agenticsbom:conditional_edge"
+        ]
+
+        markers = {
+            edge["dependency_marker"]
+            for edge in exported
+            if edge["dependency_marker"]
+        }
+
+        assert markers == {
+            "python_full_version < '3.9'",
+            "python_full_version >= '3.9'",
+        }
