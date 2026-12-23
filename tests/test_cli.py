@@ -5,6 +5,9 @@ from agenticsbom.cli import build_report, run_scan
 from agenticsbom.runtime.contracts import RunStatus
 from helpers import comp, make_sbom
 
+from agenticsbom.orchestration.routing import REQUIRED_SECTIONS
+
+
 
 def test_run_scan_rejects_python_version_with_all_variants(tmp_path):
     with pytest.raises(
@@ -70,3 +73,62 @@ def test_build_report_preserves_all_variants_metadata(tmp_path):
     ]
 
     assert report["sbom"]["edges"] == []
+
+
+
+def test_build_report_marks_complete_narrative_as_validated(tmp_path):
+    state = {
+        "sbom": make_sbom(),
+        "run_status": RunStatus.COMPLETED,
+        "sections": {name: object() for name in REQUIRED_SECTIONS},
+        "a5_validation_errors": {},
+        "a5_validation_warnings": {},
+    }
+
+    report = build_report("valid-narrative", tmp_path, state)
+
+    validation = report["narrative_validation"]
+    assert validation["status"] == "VALIDATED"
+    assert validation["missing_sections"] == []
+    assert validation["invalid_sections"] == {}
+
+
+def test_build_report_marks_invalid_narrative_and_preserves_errors(tmp_path):
+    state = {
+        "sbom": make_sbom(),
+        "run_status": RunStatus.COMPLETED,
+        "sections": {name: None for name in REQUIRED_SECTIONS},
+        "a5_validation_errors": {
+            "executive_summary": ["Unsupported CVE identifier"]
+        },
+        "a5_validation_warnings": {
+            "methodology": ["Number written in words"]
+        },
+    }
+
+    report = build_report("invalid-narrative", tmp_path, state)
+
+    validation = report["narrative_validation"]
+    assert validation["status"] == "INVALID"
+    assert validation["invalid_sections"] == {
+        "executive_summary": ["Unsupported CVE identifier"]
+    }
+    assert validation["warnings"] == {
+        "methodology": ["Number written in words"]
+    }
+
+
+def test_build_report_marks_missing_narrative_sections_as_invalid(tmp_path):
+    state = {
+        "sbom": make_sbom(),
+        "run_status": RunStatus.COMPLETED,
+        "sections": {},
+        "a5_validation_errors": {},
+        "a5_validation_warnings": {},
+    }
+
+    report = build_report("missing-narrative", tmp_path, state)
+
+    validation = report["narrative_validation"]
+    assert validation["status"] == "INVALID"
+    assert validation["missing_sections"] == list(REQUIRED_SECTIONS)

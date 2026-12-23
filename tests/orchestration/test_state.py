@@ -173,6 +173,9 @@ class TestScanState:
         "findings", "remediation_items",
         "review_queue", "human_decisions",
         "fact_sheet", "sections", "report_paths",
+        "fact_sheet", "sections",
+        "a5_validation_errors", "a5_validation_warnings",
+        "report_paths",
     }
 
     def declared_reducers(self):

@@ -148,6 +148,8 @@ class ScanState(TypedDict, total=False):
     # --- agent 5: reporting ---
     fact_sheet: FactSheet
     sections: Annotated[dict[str, A5Section], merge_by_key]
+    a5_validation_errors: dict[str, list[str]]
+    a5_validation_warnings: dict[str, list[str]]
     report_paths: Annotated[dict[str, str], merge_by_key]
 
 
@@ -185,6 +187,8 @@ def new_state(scan_id: str, target: AnalysisTarget, run_config: RunConfig) -> Sc
         review_queue=[],
         human_decisions={},
         sections={},
+        a5_validation_errors={},
+        a5_validation_warnings={},
         report_paths={},
     )
 

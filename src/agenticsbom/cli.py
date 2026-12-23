@@ -23,7 +23,7 @@ from typing import Any, Optional
 from agenticsbom.config import Settings, ensure_directories, load_settings
 from agenticsbom.orchestration.errors import isolated_node, unknown_finding
 from agenticsbom.orchestration.graph import build_scan_graph, runnable_config
-from agenticsbom.orchestration.routing import Node
+from agenticsbom.orchestration.routing import Node, REQUIRED_SECTIONS
 from agenticsbom.orchestration.state import new_state
 from agenticsbom.runtime.contracts import (
     InventoryFile, RepoInventory, RunConfig, RunStatus, SourceRawResult,
@@ -38,7 +38,10 @@ from agenticsbom.security.paths import PathNotAllowed, check_shape, resolve_unde
 from agenticsbom.services import cvss as cvss_service
 from agenticsbom.services import metrics as metrics_service
 from agenticsbom.services import reachability, remediation, sbom_builder
-from agenticsbom.services.report_validator import fallback_section
+from agenticsbom.services.report_validator import (
+    check_a5_text,
+    fallback_section,
+)
 from agenticsbom.tools import grype, lockfiles, python_imports, syft
 from agenticsbom.tools.http import HttpClient
 from agenticsbom.tools.nvd import DEFAULT_MAX_CVES, NvdClient, merge_scores
@@ -305,30 +308,168 @@ class RealNodes:
 
     # ---------------------------------------------------------------- agent 5
     def a5_facts(self, state):
+        """Build the factual data used by Agent 5, without inventing values."""
         sbom = state["sbom"]
+        vuln_result = state.get("vuln_result")
+        vulnerabilities = (
+            vuln_result.vulnerabilities if vuln_result is not None else []
+        )
+
+        # A3: keep the four reachability states distinct.
         findings = state.get("findings") or {}
         counts = reachability.summarise(findings.values())
-        used = counts["REACHABLE"] + counts["POTENTIALLY_USED"]
+
+        # A2: distinguish queried sources from skipped sources.
+        availability = state.get("availability") or {}
+        queried = sorted(
+            name for name, entry in availability.items()
+            if entry.status.value != "SKIPPED"
+        )
+        skipped = sorted(
+            name for name, entry in availability.items()
+            if entry.status.value == "SKIPPED"
+        )
+
+        # A4: aggregate the actual remediation decisions.
+        remediation_items = list(
+            (state.get("remediation_items") or {}).values()
+        )
+        priority_counts = {
+            priority: sum(
+                1 for item in remediation_items
+                if item.risk_priority.value == priority
+            )
+            for priority in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")
+        }
+
         facts = [
-            ReportFact(fact_id="n_components", label="Composants", value_type="COUNT",
-                       value=sbom.quality.n_components,
-                       source_ref="a1_build.sbom.quality.n_components"),
-            ReportFact(fact_id="n_vulns", label="Vulnérabilités", value_type="COUNT",
-                       value=len(state.get("vuln_result").vulnerabilities),
-                       source_ref="a2_consolidate.vuln_result"),
-            ReportFact(fact_id="n_reachable", label="Composants utilisés",
-                       value_type="COUNT", value=used,
-                       source_ref="a3.findings.status"),
-            ReportFact(fact_id="n_unknown", label="Atteignabilité inconnue",
-                       value_type="COUNT", value=counts["UNKNOWN"],
-                       source_ref="a3.findings.status"),
-            ReportFact(fact_id="n_unknown_versions", label="Versions inconnues",
-                       value_type="COUNT", value=sbom.quality.n_unknown_versions,
-                       source_ref="a1_build.sbom.quality.n_unknown_versions"),
-            ReportFact(fact_id="sbom_status", label="Qualité du SBOM",
-                       value_type="STATUS", value=sbom.quality.status.value,
-                       source_ref="a1_build.sbom.quality.status"),
+            # A1: SBOM
+            ReportFact(
+                fact_id="n_components",
+                label="Composants",
+                value_type="COUNT",
+                value=sbom.quality.n_components,
+                source_ref="a1_build.sbom.quality.n_components",
+            ),
+            ReportFact(
+                fact_id="n_unknown_versions",
+                label="Versions inconnues",
+                value_type="COUNT",
+                value=sbom.quality.n_unknown_versions,
+                source_ref="a1_build.sbom.quality.n_unknown_versions",
+            ),
+            ReportFact(
+                fact_id="sbom_status",
+                label="Qualité du SBOM",
+                value_type="STATUS",
+                value=sbom.quality.status.value,
+                source_ref="a1_build.sbom.quality.status",
+            ),
+
+            # A2: vulnerabilities and source coverage
+            ReportFact(
+                fact_id="n_vulns",
+                label="Vulnérabilités",
+                value_type="COUNT",
+                value=len(vulnerabilities),
+                source_ref="a2_consolidate.vuln_result",
+            ),
+            ReportFact(
+                fact_id="n_sources_queried",
+                label="Sources interrogées",
+                value_type="COUNT",
+                value=len(queried),
+                source_ref="a2.availability",
+            ),
+            ReportFact(
+                fact_id="n_sources_skipped",
+                label="Sources ignorées",
+                value_type="COUNT",
+                value=len(skipped),
+                source_ref="a2.availability",
+            ),
+            ReportFact(
+                fact_id="sources_queried",
+                label="Liste des sources interrogées",
+                value_type="TEXT",
+                value=", ".join(queried) if queried else "aucune",
+                source_ref="a2.availability",
+            ),
+            ReportFact(
+                fact_id="sources_skipped",
+                label="Liste des sources ignorées",
+                value_type="TEXT",
+                value=", ".join(skipped) if skipped else "aucune",
+                source_ref="a2.availability",
+            ),
+
+            # A3: reachability
+            ReportFact(
+                fact_id="n_reachable",
+                label="Atteignabilités démontrées",
+                value_type="COUNT",
+                value=counts["REACHABLE"],
+                source_ref="a3.findings.REACHABLE",
+            ),
+            ReportFact(
+                fact_id="n_potentially_used",
+                label="Composants potentiellement utilisés",
+                value_type="COUNT",
+                value=counts["POTENTIALLY_USED"],
+                source_ref="a3.findings.POTENTIALLY_USED",
+            ),
+            ReportFact(
+                fact_id="n_not_demonstrated",
+                label="Composants sans chemin démontré",
+                value_type="COUNT",
+                value=counts["NOT_DEMONSTRATED"],
+                source_ref="a3.findings.NOT_DEMONSTRATED",
+            ),
+            ReportFact(
+                fact_id="n_unknown",
+                label="Atteignabilité inconnue",
+                value_type="COUNT",
+                value=counts["UNKNOWN"],
+                source_ref="a3.findings.UNKNOWN",
+            ),
+
+            # A4: risk priorities
+            *[
+                ReportFact(
+                    fact_id=f"n_priority_{priority.lower()}",
+                    label=f"Priorité {priority}",
+                    value_type="COUNT",
+                    value=priority_counts[priority],
+                    source_ref="a4.remediation_items.risk_priority",
+                )
+                for priority in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")
+            ],
+            ReportFact(
+                fact_id="n_remediation_items",
+                label="Recommandations de remédiation",
+                value_type="COUNT",
+                value=len(remediation_items),
+                source_ref="a4.remediation_items",
+            ),
+            ReportFact(
+                fact_id="n_fixes_verified",
+                label="Corrections vérifiées",
+                value_type="COUNT",
+                value=sum(1 for item in remediation_items if item.fix_verified),
+                source_ref="a4.remediation_items.fix_verified",
+            ),
+            ReportFact(
+                fact_id="n_human_review",
+                label="Validations humaines nécessaires",
+                value_type="COUNT",
+                value=sum(
+                    1 for item in remediation_items
+                    if item.requires_human_validation
+                ),
+                source_ref="a4.remediation_items.requires_human_validation",
+            ),
         ]
+
         return {"fact_sheet": FactSheet(facts=facts)}
 
     def a5_narrate(self, state):
@@ -343,7 +484,26 @@ class RealNodes:
         return {"sections": sections, "counters": {"a5_narrate_attempts": 1}}
 
     def a5_validate(self, state):
-        return {}
+        """Validate every narrative section against the factual sheet."""
+        sheet = state["fact_sheet"]
+        sections = state.get("sections") or {}
+
+        validation_errors = {}
+        validation_warnings = {}
+
+        for section_id, section in sections.items():
+            errors, warnings = check_a5_text(section, sheet)
+
+            if errors:
+                validation_errors[section_id] = errors
+
+            if warnings:
+                validation_warnings[section_id] = warnings
+
+        return {
+            "a5_validation_errors": validation_errors,
+            "a5_validation_warnings": validation_warnings,
+        }
 
     def a5_export(self, state):
         """Builds the CycloneDX document. Writing it to disk is the caller's job, so
@@ -398,6 +558,33 @@ def build_report(scan_id: str, root: Path, state: dict) -> dict:
     counts = reachability.summarise(findings.values())
     used = counts["REACHABLE"] + counts["POTENTIALLY_USED"]
     needs_attention = used + counts["UNKNOWN"]
+    # A5 narrative validation is independent from the technical scan status.
+    sections = state.get("sections") or {}
+    validation_errors = state.get("a5_validation_errors") or {}
+    validation_warnings = state.get("a5_validation_warnings") or {}
+
+    missing = [
+    name for name in REQUIRED_SECTIONS
+    if name not in sections or sections[name] is None
+    ]
+
+    narrative_validation = {
+        "status": (
+            "VALIDATED"
+            if not missing and not validation_errors
+            else "INVALID"
+        ),
+        "required_sections": list(REQUIRED_SECTIONS),
+        "missing_sections": missing,
+        "invalid_sections": {
+            name: errors
+            for name, errors in sorted(validation_errors.items())
+        },
+        "warnings": {
+            name: warnings
+            for name, warnings in sorted(validation_warnings.items())
+        },
+    }
 
     severities: dict[str, int] = {}
     for vulnerability in vulnerabilities:
@@ -418,6 +605,7 @@ def build_report(scan_id: str, root: Path, state: dict) -> dict:
         "scan_id": scan_id,
         "target": str(root),
         "status": state["run_status"].value,
+        "narrative_validation": narrative_validation,
         "tool_version": "0.1.0",
         "coverage": {
             "sources_queried": sorted(

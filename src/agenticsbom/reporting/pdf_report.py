@@ -225,6 +225,7 @@ def _story(report: Mapping[str, Any],
     passe fait échouer la pagination sur certains rapports (`LayoutError: too large on
     page`), et ce de façon dépendante des données — donc invisible sur un seul exemple.
     """
+
     styles = _styles()
     metrics = report["metrics"]
     quality = report["sbom"]["quality"]
@@ -588,8 +589,60 @@ def _story(report: Mapping[str, Any],
         "scan.json, le SBOM dans sbom.cdx.json au format CycloneDX 1.5.",
         styles["note"]))
 
-    return story
+    # --------------------------------------------------- 9. validation A5
+    story += [rich("9. Validation du rapport narratif A5", styles["h1"])]
 
+    validation = report.get("narrative_validation") or {}
+    validation_status = validation.get("status")
+
+    status_labels = {
+        "VALIDATED": "Validé",
+        "INVALID": "Non validé",
+    }
+    status_label = status_labels.get(
+        validation_status, "Non renseigné (ancien rapport ou validation absente)"
+    )
+
+    story.append(rich(
+        f"Statut de validation : <b>{safe_text(status_label, limit=150)}</b>",
+        styles["body"],
+    ))
+
+    missing = validation.get("missing_sections") or []
+    story.append(rich("Sections manquantes", styles["h2"]))
+    story.append(rich(
+        safe_text(", ".join(str(item) for item in missing), limit=1000)
+        if missing else "Aucune",
+        styles["body"],
+    ))
+
+    invalid = validation.get("invalid_sections") or {}
+    story.append(rich("Sections invalides", styles["h2"]))
+    if invalid:
+        rows = [["Section", "Erreurs"]]
+        for section, errors in sorted(invalid.items()):
+            rows.append([
+                safe_text(section, limit=100),
+                safe_text("; ".join(str(error) for error in errors), limit=500),
+            ])
+        story.append(_table(rows, [width * 0.25, width * 0.75], styles))
+    else:
+        story.append(rich("Aucune", styles["body"]))
+
+    warnings = validation.get("warnings") or {}
+    story.append(rich("Avertissements", styles["h2"]))
+    if warnings:
+        rows = [["Section", "Avertissements"]]
+        for section, items in sorted(warnings.items()):
+            rows.append([
+                safe_text(section, limit=100),
+                safe_text("; ".join(str(item) for item in items), limit=500),
+            ])
+        story.append(_table(rows, [width * 0.25, width * 0.75], styles))
+    else:
+        story.append(rich("Aucun", styles["body"]))
+
+    return story
 
 def render(report: Mapping[str, Any], destination: Path,
            *, generated_at: Optional[datetime] = None) -> Path:

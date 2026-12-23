@@ -432,6 +432,51 @@ def render(report: Mapping[str, Any], *, generated_at: Optional[datetime] = None
         f'{esc(report["target"])}</code>. Les données complètes sont dans '
         f'<code>scan.json</code> et le SBOM dans <code>sbom.cdx.json</code> '
         f'(CycloneDX 1.5).</p>')
+    # --------------------------------------------------- 9. validation A5
+    add("<h2>9. Validation du rapport narratif A5</h2>")
+    validation = report.get("narrative_validation") or {}
+    validation_status = validation.get("status")
+
+    status_labels = {
+        "VALIDATED": "Validé",
+        "INVALID": "Non validé",
+    }
+    add(
+        "<p>Statut de validation : <b>"
+        + esc(status_labels.get(validation_status, "Non renseigné"))
+        + "</b></p>"
+    )
+
+    missing = validation.get("missing_sections") or []
+    invalid = validation.get("invalid_sections") or {}
+    warnings = validation.get("warnings") or {}
+
+    add("<h3>Sections manquantes</h3>")
+    add(
+        "<p>" + (
+            esc(", ".join(missing)) if missing else "Aucune"
+        ) + "</p>"
+    )
+
+    add("<h3>Sections invalides</h3>")
+    if invalid:
+        rows = [
+            (section, "; ".join(str(error) for error in errors))
+            for section, errors in sorted(invalid.items())
+        ]
+        add(_table(["Section", "Erreurs"], rows))
+    else:
+        add("<p>Aucune</p>")
+
+    add("<h3>Avertissements</h3>")
+    if warnings:
+        rows = [
+            (section, "; ".join(str(warning) for warning in items))
+            for section, items in sorted(warnings.items())
+        ]
+        add(_table(["Section", "Avertissements"], rows))
+    else:
+        add("<p>Aucun</p>")
 
     add("<footer>AgenticSBOM — rapport généré automatiquement. "
         "Aucune partie de ce document n'a été rédigée par un modèle de langage. "
