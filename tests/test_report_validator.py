@@ -14,13 +14,33 @@ def fact(fid, vtype, value, unit=None):
 
 def sheet(**drop):
     facts = [
-        fact("n_vulns", "COUNT", 12), fact("n_reachable", "COUNT", 3),
-        fact("n_components", "COUNT", 1234), fact("n_unknown", "COUNT", 4),
-        fact("n_unknown_versions", "COUNT", 0), fact("sbom_status", "STATUS", "PARTIAL"),
-        fact("cvss_max", "NUMBER", 9.8), fact("pct_reachable", "PERCENT", 25),
-        fact("avg_time", "NUMBER", 1234.5), fact("fix_version", "VERSION", "5.4.1"),
+        fact("n_vulns", "COUNT", 12),
+        fact("n_reachable", "COUNT", 3),
+        fact("n_potentially_used", "COUNT", 5),
+        fact("n_not_demonstrated", "COUNT", 2),
+        fact("n_components", "COUNT", 1234),
+        fact("n_unknown", "COUNT", 4),
+        fact("n_unknown_versions", "COUNT", 0),
+        fact("sbom_status", "STATUS", "PARTIAL"),
+        fact("cvss_max", "NUMBER", 9.8),
+        fact("pct_reachable", "PERCENT", 25),
+        fact("avg_time", "NUMBER", 1234.5),
+        fact("fix_version", "VERSION", "5.4.1"),
         fact("top_cve", "ADVISORY_ID", "CVE-2020-14343"),
+        fact("n_sources_queried", "COUNT", 1),
+        fact("n_sources_skipped", "COUNT", 2),
+        fact("sources_queried", "TEXT", "OSV"),
+        fact("sources_skipped", "TEXT", "NVD, GHSA"),
+        fact("n_priority_critical", "COUNT", 1),
+        fact("n_priority_high", "COUNT", 2),
+        fact("n_priority_medium", "COUNT", 3),
+        fact("n_priority_low", "COUNT", 4),
+        fact("n_priority_unknown", "COUNT", 0),
+        fact("n_remediation_items", "COUNT", 10),
+        fact("n_fixes_verified", "COUNT", 6),
+        fact("n_human_review", "COUNT", 8),
     ]
+
     return FactSheet(facts=[f for f in facts if f.fact_id not in drop])
 
 
@@ -152,5 +172,10 @@ class TestNoLlmMode:
         assert sec is not None and "insuffisantes" in sec.text_fr and sec.fact_ids_used == []
         assert check_a5_text(sec, incomplete)[0] == []
 
-    def test_sections_without_a_template_return_none(self):
-        assert fallback_section("remediation", sheet()) is None
+    def test_remediation_template_is_generated_without_any_llm(self):
+        sec = fallback_section("remediation", sheet())
+
+        assert sec is not None
+        assert sec.generated_by == "TEMPLATE"
+        assert "ne sont pas exécutées automatiquement" in sec.text_fr
+        assert check_a5_text(sec, sheet())[0] == []

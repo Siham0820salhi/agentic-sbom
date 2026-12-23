@@ -11,9 +11,9 @@ import pytest
 from agenticsbom.orchestration import routing
 from agenticsbom.orchestration.routing import (
     ENRICHMENT_BATCH_SIZE, MAX_NARRATION_ATTEMPTS, PLANNERS, REQUIRED_SECTIONS, ROUTERS,
-    FanOut, Node, collect_cve_ids, dispatch, missing_sections, plan_enrichment,
-    plan_reachability, plan_remediation, plan_source_queries, route_after_a1,
-    route_after_a2, route_after_a3, route_after_a4, route_after_a5,
+    FanOut, Node, collect_cve_ids, dispatch, invalid_sections, missing_sections,
+    plan_enrichment, plan_reachability, plan_remediation, plan_source_queries,
+    route_after_a1, route_after_a2, route_after_a3, route_after_a4, route_after_a5,
 )
 from agenticsbom.orchestration.state import item_key, merge_by_key, new_state
 from agenticsbom.services import remediation
@@ -186,30 +186,104 @@ class TestRouteAfterA4:
 
 
 # ================================================================ after A5
+# ================================================================ after A5
 class TestRouteAfterA5:
+    def complete_sections(self):
+        return {name: section(name) for name in REQUIRED_SECTIONS}
+
     def test_missing_sections_are_retried(self):
         assert route_after_a5(state(sections={})) == Node.A5_NARRATE
 
     def test_retry_stops_at_the_cap(self):
-        """Then the deterministic templates are used; the export always happens."""
         counters = {"a5_narrate_attempts": MAX_NARRATION_ATTEMPTS}
-        assert route_after_a5(state(sections={}, counters=counters)) == Node.A5_EXPORT
+        assert route_after_a5(
+            state(sections={}, counters=counters)
+        ) == Node.A5_EXPORT
 
     def test_one_attempt_left(self):
         counters = {"a5_narrate_attempts": MAX_NARRATION_ATTEMPTS - 1}
-        assert route_after_a5(state(sections={}, counters=counters)) == Node.A5_NARRATE
+        assert route_after_a5(
+            state(sections={}, counters=counters)
+        ) == Node.A5_NARRATE
 
     def test_complete_narration_exports(self):
-        sections = {name: section(name) for name in REQUIRED_SECTIONS}
-        assert route_after_a5(state(sections=sections)) == Node.A5_EXPORT
+        assert route_after_a5(
+            state(sections=self.complete_sections())
+        ) == Node.A5_EXPORT
 
     def test_missing_sections_are_listed_in_report_order(self):
         produced = {REQUIRED_SECTIONS[0]: section(REQUIRED_SECTIONS[0])}
-        assert missing_sections(state(sections=produced)) == list(REQUIRED_SECTIONS[1:])
+        assert missing_sections(state(sections=produced)) == list(
+            REQUIRED_SECTIONS[1:]
+        )
+
+    def test_invalid_section_is_retried(self):
+        errors = {
+            "executive_summary": [
+                "number or version not supported by the fact sheet"
+            ]
+        }
+        assert route_after_a5(
+            state(
+                sections=self.complete_sections(),
+                a5_validation_errors=errors,
+            )
+        ) == Node.A5_NARRATE
+
+    def test_all_invalid_sections_are_identified(self):
+        errors = {
+            "remediation": ["unsupported number"],
+            "executive_summary": ["unknown advisory"],
+        }
+        assert invalid_sections(
+            state(a5_validation_errors=errors)
+        ) == ["executive_summary", "remediation"]
+
+    def test_invalid_section_with_one_attempt_left_is_retried(self):
+        errors = {"risk_priorities": ["unsupported number"]}
+        counters = {
+            "a5_narrate_attempts": MAX_NARRATION_ATTEMPTS - 1
+        }
+
+        assert route_after_a5(
+            state(
+                sections=self.complete_sections(),
+                a5_validation_errors=errors,
+                counters=counters,
+            )
+        ) == Node.A5_NARRATE
+
+    def test_invalid_section_after_retry_cap_goes_to_export(self):
+        errors = {"remediation": ["unsupported number"]}
+        counters = {
+            "a5_narrate_attempts": MAX_NARRATION_ATTEMPTS
+        }
+
+        assert route_after_a5(
+            state(
+                sections=self.complete_sections(),
+                a5_validation_errors=errors,
+                counters=counters,
+            )
+        ) == Node.A5_EXPORT
+
+    def test_valid_sections_without_errors_export(self):
+        assert route_after_a5(
+            state(
+                sections=self.complete_sections(),
+                a5_validation_errors={},
+            )
+        ) == Node.A5_EXPORT
+
+    def test_missing_sections_are_listed_in_report_order(self):
+        produced = {REQUIRED_SECTIONS[0]: section(REQUIRED_SECTIONS[0])}
+        assert missing_sections(state(sections=produced)) == list(
+            REQUIRED_SECTIONS[1:]
+        )
 
     def test_the_eight_sections_of_the_prompt(self):
-        assert len(REQUIRED_SECTIONS) == 8 and "executive_summary" in REQUIRED_SECTIONS
-
+        assert len(REQUIRED_SECTIONS) == 8
+        assert "executive_summary" in REQUIRED_SECTIONS
 
 # ============================================================ source fan-out
 class TestPlanSourceQueries:

@@ -200,16 +200,21 @@ def missing_sections(state: ScanState) -> list[str]:
     produced = set(state.get("sections") or {})
     return [name for name in REQUIRED_SECTIONS if name not in produced]
 
+def invalid_sections(state) -> list[str]:
+    """Return sections rejected by the latest A5 validation."""
+    errors = state.get("a5_validation_errors") or {}
+    return sorted(errors)
 
-def route_after_a5(state: ScanState) -> str:
-    """Retry the narration at most twice, then export with what exists.
+def route_after_a5(state):
+    """Retry narration when required sections are missing or invalid."""
+    missing = missing_sections(state)
+    invalid = invalid_sections(state)
 
-    The export always happens: a missing narrative section is replaced by its
-    deterministic template, it never blocks the report.
-    """
     attempts = (state.get("counters") or {}).get("a5_narrate_attempts", 0)
-    if missing_sections(state) and attempts < MAX_NARRATION_ATTEMPTS:
+
+    if (missing or invalid) and attempts < MAX_NARRATION_ATTEMPTS:
         return Node.A5_NARRATE
+
     return Node.A5_EXPORT
 
 
@@ -292,7 +297,7 @@ ROUTERS = (route_after_a1, route_after_a2, route_after_a3, route_after_a4, route
 __all__ = [
     "Node", "FanOut", "dispatch",
     "REQUIRED_SECTIONS", "MAX_NARRATION_ATTEMPTS", "ENRICHMENT_BATCH_SIZE",
-    "collect_cve_ids", "missing_sections",
+    "collect_cve_ids", "missing_sections", "invalid_sections",
     "route_after_a1", "route_after_a2", "route_after_a3", "route_after_a4",
     "route_after_a5",
     "plan_source_queries", "plan_enrichment", "plan_reachability", "plan_remediation",

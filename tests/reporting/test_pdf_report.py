@@ -103,10 +103,10 @@ def test_la_couverture_porte_la_cible_et_le_chiffre_clef(tmp_path):
     assert "composants" in first and "alertes" in first
 
 
-def test_les_huit_sections_sont_des_signets(tmp_path):
+def test_les_neuf_sections_sont_des_signets(tmp_path):
     titres = [entry["/Title"] for entry in PdfReader(str(render(tmp_path))).outline]
     assert [t.split(".")[0] for t in titres] == [
-        "1", "2", "3", "4", "5", "6", "7", "8"]
+        "1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
 
 def test_la_pagination_annonce_le_total(tmp_path):
@@ -262,3 +262,45 @@ def test_un_texte_tres_long_est_borne(tmp_path):
     data = report()
     data["sbom"]["quality"]["justification"] = "mot " * 5000
     assert len(pages(render(tmp_path, data))) <= 6
+
+def test_validation_a5_validee_visible_dans_pdf(tmp_path):
+    data = report(narrative_validation={
+        "status": "VALIDATED",
+        "required_sections": ["executive_summary"],
+        "missing_sections": [],
+        "invalid_sections": {},
+        "warnings": {},
+    })
+
+    texte = flat(render(tmp_path, data))
+    assert "Validation du rapport narratif A5" in texte
+    assert "Validé" in texte
+    assert "Sections manquantes" in texte
+    assert "Aucune" in texte
+
+
+def test_validation_a5_invalide_visible_dans_pdf(tmp_path):
+    data = report(narrative_validation={
+        "status": "INVALID",
+        "required_sections": ["executive_summary", "methodology"],
+        "missing_sections": ["methodology"],
+        "invalid_sections": {
+            "executive_summary": ["Identifiant de fait inconnu"]
+        },
+        "warnings": {
+            "executive_summary": ["Nombre écrit en toutes lettres"]
+        },
+    })
+
+    texte = flat(render(tmp_path, data))
+    assert "Non validé" in texte
+    assert "methodology" in texte
+    assert "executive_summary" in texte
+    assert "Identifiant de fait inconnu" in texte
+    assert "Nombre écrit en toutes lettres" in texte
+
+
+def test_ancien_rapport_sans_validation_a5_reste_compatible(tmp_path):
+    texte = flat(render(tmp_path, report()))
+    assert "Validation du rapport narratif A5" in texte
+    assert "Non renseigné" in texte
