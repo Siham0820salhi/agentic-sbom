@@ -343,11 +343,120 @@ def _story(report: Mapping[str, Any],
     story += [Spacer(1, 2 * mm),
               _table(rows, [width * 0.38, width * 0.22, width * 0.22, width * 0.18],
                      styles)]
+
     note = _truncation(len(components), len(rows) - 1, "ordre alphabétique", styles)
     if note:
         story.append(note)
 
+    # --------------------------------------------------- Inventaire complémentaire Syft
+    syft_info = report.get("syft") or {}
+    syft_status = syft_info.get("status")
+
+    # Compatibilité avec les anciens rapports sans champ status.
+    if not syft_status:
+        if not syft_info.get("queried"):
+            syft_status = "NOT_REQUESTED"
+        elif syft_info.get("available"):
+            syft_status = "OK"
+        else:
+            syft_status = "UNAVAILABLE"
+
+    story.append(rich("Inventaire complémentaire Syft", styles["h2"]))
+
+    if syft_status == "NOT_REQUESTED":
+        story.append(rich(
+            "Syft n'a pas été demandé pendant cette analyse.",
+            styles["body"],
+        ))
+
+    elif syft_status == "UNAVAILABLE":
+        error = safe_text(
+            syft_info.get("error") or "Outil Syft introuvable.",
+            limit=400,
+        )
+        story.append(rich(
+            f"Syft était indisponible : {error}. "
+            "L'analyse a continué sans son inventaire complémentaire.",
+            styles["body"],
+        ))
+
+    elif syft_status == "FAILED":
+        error = safe_text(
+            syft_info.get("error") or "Erreur non précisée.",
+            limit=400,
+        )
+        story.append(rich(
+            f"L'exécution de Syft a échoué : {error}. "
+            "L'analyse a continué sans son inventaire complémentaire.",
+            styles["body"],
+        ))
+
+    elif syft_status == "OK":
+        syft_components = syft_info.get("components") or []
+
+        story.append(_tiles([
+            (
+                str(syft_info.get("n_components", len(syft_components))),
+                "composants Syft",
+            ),
+            (
+                str(syft_info.get("tool_version") or "Inconnue"),
+                "version Syft",
+            ),
+            (
+                f'{syft_info.get("duration_s", 0.0)} s',
+                "durée du scan",
+            ),
+        ], styles, width))
+
+        story.append(Spacer(1, 3 * mm))
+
+        if syft_components:
+            syft_rows = [["Paquet", "Version", "PURL"]]
+
+            for component in syft_components[:MAX_ROWS]:
+                syft_rows.append([
+                    str(component.get("name") or "Inconnu"),
+                    str(component.get("version") or "Inconnue"),
+                    str(component.get("purl") or "Non disponible"),
+                ])
+
+            story.append(_table(
+                syft_rows,
+                [width * 0.32, width * 0.20, width * 0.48],
+                styles,
+            ))
+
+            note = _truncation(
+                len(syft_components),
+                len(syft_rows) - 1,
+                "inventaire Syft",
+                styles,
+            )
+            if note:
+                story.append(note)
+        else:
+            story.append(rich(
+                "Syft a terminé correctement, mais n'a trouvé aucun composant.",
+                styles["body"],
+            ))
+
+        story.append(rich(
+            "Cet inventaire est complémentaire. Il ne démontre pas les relations "
+            "directes ou transitives entre les composants et ne remplace pas "
+            "le SBOM principal.",
+            styles["note"],
+        ))
+
+    else:
+        story.append(rich(
+            "Statut Syft non reconnu : "
+            + safe_text(syft_status, limit=100),
+            styles["body"],
+        ))
+
     # --------------------------------------------------- 4. vulnérabilités
+
     story += [rich("3. Vulnérabilités détectées", styles["h1"])]
     severity = metrics.get("severity", {})
     if severity:
@@ -560,6 +669,42 @@ def _story(report: Mapping[str, Any],
         "Les commandes sont <b>proposées, jamais exécutées</b> par le système. Les "
         "contraintes du projet ne sont pas vérifiées : chaque mise à jour demande une "
         "validation humaine.", styles["note"]))
+    human_validation_items = [
+        item for item in items
+        if item.get("requires_human_validation", False)
+    ]
+
+    if human_validation_items:
+        story.append(rich(
+            "Validations humaines requises", styles["h2"]
+        ))
+
+        for item in human_validation_items[:MAX_ROWS]:
+            package = item["purl"].split("/")[-1]
+            story.append(rich(
+                f"<b>{safe_text(package, limit=150)}</b> "
+                f"({safe_text(item['vuln_id'], limit=100)})",
+                styles["body"],
+            ))
+
+            reasons = item.get("human_validation_reasons") or [
+                "Une validation humaine est nécessaire."
+            ]
+
+            for reason in reasons:
+                story.append(rich(
+                    f"• {safe_text(str(reason), limit=400)}",
+                    styles["body"],
+                ))
+
+        note = _truncation(
+            len(human_validation_items),
+            min(len(human_validation_items), MAX_ROWS),
+            "validations humaines",
+            styles,
+        )
+        if note:
+            story.append(note)
 
     # --------------------------------------------------- 7. limites
     limits = [

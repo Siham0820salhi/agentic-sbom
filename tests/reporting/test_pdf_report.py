@@ -304,3 +304,15 @@ def test_ancien_rapport_sans_validation_a5_reste_compatible(tmp_path):
     texte = flat(render(tmp_path, report()))
     assert "Validation du rapport narratif A5" in texte
     assert "Non renseigné" in texte
+
+def test_les_motifs_de_validation_humaine_sont_affiches(tmp_path):
+    data = report()
+    item = next(iter(data["remediation"].values()))
+    item["requires_human_validation"] = True
+    item["human_validation_reasons"] = [
+        "package usage must be verified before applying the proposed remediation"
+    ]
+
+    texte = flat(render(tmp_path, data))
+
+    assert "package usage must be verified" in texte

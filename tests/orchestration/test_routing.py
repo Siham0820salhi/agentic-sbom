@@ -13,7 +13,7 @@ from agenticsbom.orchestration.routing import (
     ENRICHMENT_BATCH_SIZE, MAX_NARRATION_ATTEMPTS, PLANNERS, REQUIRED_SECTIONS, ROUTERS,
     FanOut, Node, collect_cve_ids, dispatch, invalid_sections, missing_sections,
     plan_enrichment, plan_reachability, plan_remediation, plan_source_queries,
-    route_after_a1, route_after_a2, route_after_a3, route_after_a4, route_after_a5,
+    route_after_a1,route_after_a1_build, route_after_a2, route_after_a3, route_after_a4, route_after_a5,
 )
 from agenticsbom.orchestration.state import item_key, merge_by_key, new_state
 from agenticsbom.services import remediation
@@ -22,7 +22,7 @@ from agenticsbom.schemas import (
     A5Section, AnalysisTarget, ReachabilityFinding, SourceAvailability,
     VulnerabilityResult,
 )
-from helpers import finding_kwargs, make_sbom, make_vuln
+from helpers import comp, finding_kwargs, make_sbom, make_vuln
 
 
 def finding(status="UNKNOWN"):
@@ -134,6 +134,52 @@ class TestRouteAfterA1:
         config = RunConfig(stop_after="a1")
         assert route_after_a1(state(run_config=config, sbom=make_sbom())) == Node.FINALIZE
 
+    def test_syft_is_selected_when_enabled(self):
+        assert (
+            route_after_a1_build(
+            state(sbom=make_sbom(), use_syft=True)
+            )
+            == Node.A1_SYFT
+        )
+
+
+    def test_syft_is_skipped_when_disabled(self):
+        assert (
+            route_after_a1_build(
+            state(sbom=make_sbom(), use_syft=False)
+            )
+            == Node.A2_PLAN
+        )
+
+
+    def test_insufficient_sbom_still_runs_syft(self):
+        sbom = make_sbom(
+            status="INSUFFICIENT_DATA",
+            qkw={"limitations": ["Insufficient SBOM data for analysis"]},
+        )
+        assert route_after_a1_build(
+            state(sbom=sbom, use_syft=True)
+        ) == Node.A1_SYFT
+
+
+    def test_missing_sbom_still_runs_syft(self):
+        assert route_after_a1_build(
+            state(use_syft=True)
+        ) == Node.A1_SYFT
+
+
+    def test_stop_after_a1_still_runs_syft_when_enabled(self):
+        config = RunConfig(stop_after="a1")
+        assert (
+            route_after_a1_build(
+                state(
+                    run_config=config,
+                    sbom=make_sbom(),
+                    use_syft=True,
+                )
+            )
+            == Node.A1_SYFT
+        )
 
 # ================================================================ after A2
 class TestRouteAfterA2:
@@ -304,6 +350,104 @@ class TestPlanSourceQueries:
         config = RunConfig(enabled_sources=["OSV"])
         assert len(plan_source_queries(state(run_config=config))) == 1
 
+    def test_primary_sbom_packages_are_preserved(self):
+        sbom = make_sbom(
+            components=[
+                comp(
+                    "pkg:pypi/requests@2.31.0",
+                    dep="UNKNOWN",
+                    version="2.31.0",
+                )
+            ],
+            edges=[],
+            status="PARTIAL",
+        )
+
+        packages = routing._analysis_packages(state(sbom=sbom))
+
+        assert len(packages) == 1
+        assert packages[0]["name"] == "requests"
+        assert packages[0]["version"] == "2.31.0"
+        assert packages[0]["origin"] == "LOCKFILE"
+
+    def test_syft_only_packages_are_included(self):
+        packages = routing._analysis_packages(
+            state(
+                analysis_packages=[
+                    {
+                        "name": "urllib3",
+                        "version": "2.2.0",
+                        "purl": "pkg:pypi/urllib3@2.2.0",
+                        "origin": "SYFT",
+                    }
+                ]
+            )
+        )
+
+        assert len(packages) == 1
+        assert packages[0]["name"] == "urllib3"
+        assert packages[0]["origin"] == "SYFT"
+
+    def test_duplicate_packages_are_merged_as_both(self):
+        sbom = make_sbom(
+            components=[
+                comp(
+                    "pkg:pypi/requests@2.31.0",
+                    dep="UNKNOWN",
+                    version="2.31.0",
+                )
+            ],
+            edges=[],
+            status="PARTIAL",
+        )
+
+        packages = routing._analysis_packages(
+            state(
+                sbom=sbom,
+                analysis_packages=[
+                    {
+                        "name": "Requests",
+                        "version": "2.31.0",
+                        "purl": "pkg:pypi/requests@2.31.0",
+                        "origin": "SYFT",
+                    }
+                ],
+            )
+        )
+
+        assert len(packages) == 1
+        assert packages[0]["origin"] == "BOTH"
+
+    def test_syft_purl_fills_missing_primary_purl(self):
+        primary_component = comp(
+            "pkg:pypi/requests@2.31.0",
+            dep="UNKNOWN",
+            version="2.31.0",
+        ).model_copy(update={"purl": ""})
+
+        sbom = make_sbom(
+            components=[primary_component],
+            edges=[],
+            status="PARTIAL",
+        )
+
+        packages = routing._analysis_packages(
+            state(
+                sbom=sbom,
+                analysis_packages=[
+                    {
+                        "name": "requests",
+                        "version": "2.31.0",
+                        "purl": "pkg:pypi/requests@2.31.0",
+                        "origin": "SYFT",
+                    }
+                ],
+            )
+        )
+
+        assert len(packages) == 1
+        assert packages[0]["origin"] == "BOTH"
+        assert packages[0]["purl"] == "pkg:pypi/requests@2.31.0"
 
 # ======================================================== enrichment fan-out
 class TestPlanEnrichment:

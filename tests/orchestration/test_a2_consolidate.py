@@ -137,3 +137,66 @@ def test_a2_consolidate_keeps_vulnerabilities_for_multiple_variants():
         "pkg:pypi/pyyaml@5.3.1",
         "pkg:pypi/pyyaml@5.3.2",
     }
+
+
+def test_a2_consolidate_without_primary_sbom():
+    class OsvSyftSpy:
+        def __init__(self):
+            self.installed_versions = None
+
+        def parse(self, record, installed):
+            self.installed_versions = installed
+
+            return [
+                make_vuln(
+                    purl="pkg:pypi/pyyaml@5.3.1",
+                    installed_version="5.3.1",
+                )
+            ]
+
+    osv = OsvSyftSpy()
+
+    nodes = RealNodes(
+        Path(__file__).resolve().parents[2],
+        Settings.from_env({}),
+        osv,
+        nvd=None,
+        nvd_max=0,
+    )
+
+    # Aucun SBOM principal.
+    nodes.sbom = None
+
+    # Un composant provenant uniquement de l'inventaire Syft.
+    syft_packages = [
+        {
+            "name": "PyYAML",
+            "version": "5.3.1",
+            "purl": "pkg:pypi/pyyaml@5.3.1",
+            "origin": "SYFT",
+        }
+    ]
+
+    nodes.records = {
+        "GHSA-test": {"id": "GHSA-test"}
+    }
+    nodes.nvd_results = {}
+
+    result = nodes.a2_consolidate({
+        "availability": {},
+        "analysis_packages": syft_packages,
+    })
+
+    vuln_result = result["vuln_result"]
+
+    # A2 a bien transmis le composant Syft à OSV.
+    assert osv.installed_versions == {
+        "pyyaml": ["5.3.1"]
+    }
+
+    # La vulnérabilité retournée par OSV est conservée.
+    assert len(vuln_result.vulnerabilities) == 1
+    assert vuln_result.vulnerabilities[0].installed_version == "5.3.1"
+
+    # La qualité du SBOM principal reste honnête.
+    assert vuln_result.sbom_quality == SBOMQuality.INSUFFICIENT_DATA

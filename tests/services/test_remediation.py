@@ -120,6 +120,20 @@ class TestPlan:
         assert item.priority_inputs.reachability is ReachabilityStatus.UNKNOWN
         assert item.risk_priority is RiskPriority.HIGH
 
+    def test_unknown_reachability_requires_usage_verification(self):
+        item = remediation.plan(vuln(), finding(status="UNKNOWN"))
+
+        assert item.priority_inputs.reachability is ReachabilityStatus.UNKNOWN
+        assert item.risk_priority is RiskPriority.HIGH
+        assert item.recommended_version == "5.4"
+        assert item.proposed_commands == ["pip install pyyaml==5.4"]
+        assert item.executed is False
+        assert item.requires_human_validation is True
+        assert any(
+            "usage" in reason.lower()
+            for reason in item.human_validation_reasons
+        )
+
     def test_a_major_update_requires_a_human(self):
         item = remediation.plan(
             vuln(installed="1.0", fixed=("2.0",),

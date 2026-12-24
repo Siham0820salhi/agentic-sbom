@@ -29,8 +29,19 @@ from agenticsbom.runtime.contracts import (
     InventoryFile, RepoInventory, RunConfig, RunStatus, SourceRawResult,
 )
 from agenticsbom.schemas import (
-    A2Reconciliation, A5Section, AnalysisTarget, FactSheet, ReachabilityStatus,
-    ReportFact, SourceAvailability, SourceRecord, TargetEnvironment,
+    A2Reconciliation,
+    A5Section,
+    AnalysisLevel,
+    AnalysisTarget,
+    DependencyType,
+    FactSheet,
+    ReachabilityFinding,
+    ReachabilityStatus,
+    SBOMQuality,
+    ReportFact,
+    SourceAvailability,
+    SourceRecord,
+    TargetEnvironment,
     VulnerabilityResult,
 )
 from agenticsbom.reporting import cyclonedx, html_report, pdf_report
@@ -57,7 +68,7 @@ class Clock:
 
 
 class RealNodes:
-    """The 19 nodes, for real. Holds between-node context a `Send` payload cannot carry."""
+    """The real graph nodes. Holds between-node context a `Send` payload cannot carry."""
 
     def __init__(self, root: Path, settings: Settings, osv: OsvClient,
                  nvd: Optional[NvdClient] = None, nvd_max: int = DEFAULT_MAX_CVES):
@@ -74,6 +85,7 @@ class RealNodes:
         self.cyclonedx: Optional[dict] = None
         self.nvd_results: dict = {}
         self.records: dict = {}
+        self.syft_components = []
 
     # ---------------------------------------------------------------- agent 1
     def a1_detect(self, state):
@@ -115,6 +127,108 @@ class RealNodes:
         self.sbom = sbom_builder.build(self.parsed, state["target"])
         return {"sbom": self.sbom}
 
+    def a1_syft(self, state):
+        """Collecte un inventaire Syft complémentaire sans remplacer le SBOM."""
+
+        empty_result = {
+            "queried": True,
+            "available": False,
+            "status": "UNAVAILABLE",
+            "tool_version": None,
+            "spec_version": None,
+            "duration_s": 0.0,
+            "error": None,
+            "n_components": 0,
+            "comparison": None,
+            "components": [],
+        }
+
+        # Réinitialiser l'inventaire pour éviter toute donnée résiduelle.
+        self.syft_components = []
+
+        try:
+            result = syft.scan(self.root)
+
+            if not result.ok:
+                empty_result.update({
+                    "status": "FAILED" if result.available else "UNAVAILABLE",
+                    "available": result.available,
+                    "tool_version": result.tool_version,
+                    "duration_s": result.duration_s,
+                    "error": result.error or "Syft inventory unavailable",
+                })
+                return {
+                    "syft_result": empty_result,
+                    "analysis_packages": [],
+                }
+
+            self.syft_components = list(result.components)
+
+            components = [
+                {
+                    "name": component.name,
+                    "version": component.version,
+                    "purl": component.purl,
+                }
+                for component in self.syft_components
+            ]
+
+            # Le SBOM principal peut être absent.
+            primary_components = (
+                self.sbom.components
+                if self.sbom is not None
+                else []
+            )
+
+            comparison = syft.compare(
+                primary_components,
+                self.syft_components,
+            )
+
+            # Seuls les composants identifiés avec une version
+            # peuvent être transmis à A2 pour la recherche OSV.
+            analysis_packages = [
+                {
+                    "name": component.name,
+                    "version": component.version,
+                    "purl": component.purl,
+                    "origin": "SYFT",
+                }
+                for component in self.syft_components
+                if component.name and component.version
+            ]
+
+            syft_result = {
+                "queried": True,
+                "available": True,
+                "status": "OK",
+                "tool_version": result.tool_version,
+                "spec_version": result.spec_version,
+                "duration_s": result.duration_s,
+                "error": None,
+                "n_components": len(components),
+                "comparison": comparison,
+                "components": components,
+            }
+
+            return {
+                "syft_result": syft_result,
+                "analysis_packages": analysis_packages,
+            }
+
+        except Exception as exc:
+            self.syft_components = []
+
+            empty_result.update({
+                "status": "FAILED",
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+
+            return {
+                "syft_result": empty_result,
+                "analysis_packages": [],
+            }
+
     # ---------------------------------------------------------------- agent 2
     def a2_plan(self, state):
         return {}
@@ -140,9 +254,27 @@ class RealNodes:
                     "availability": {source: SourceAvailability(
                         source=source, status="SKIPPED", detail=detail)}}
 
-        packages = [{"name": component.name, "version": component.version}
-                    for component in (self.sbom.components if self.sbom else [])
-                    if component.version]
+        # Le routeur fournit l'inventaire fusionné :
+        # SBOM principal + composants supplémentaires de Syft.
+        # Le fallback conserve la compatibilité avec les anciens appels.
+        if "packages" in payload:
+            packages = [
+                {
+                    "name": package["name"],
+                    "version": package["version"],
+                }
+                for package in payload["packages"]
+                if package.get("name") and package.get("version")
+            ]
+        else:
+            packages = [
+                {
+                    "name": component.name,
+                    "version": component.version,
+                }
+                for component in (self.sbom.components if self.sbom else [])
+                if component.name and component.version
+            ]
         ids, result = self.osv.query_batch(packages)
         self.advisory_ids = ids
         status = "OK" if result.ok else ("RATE_LIMITED" if result.outcome == "RATE_LIMITED"
@@ -228,44 +360,105 @@ class RealNodes:
         }
 
     def a2_consolidate(self, state):
+        """Consolide les vulnérabilités OSV sur l'inventaire SBOM + Syft."""
+
         installed_versions: dict[str, set[str]] = {}
-        for component in self.sbom.components:
-            if not component.version:
-                continue
 
-            package_name = component.purl.split("/")[-1].split("@")[0].lower()
-            installed_versions.setdefault(package_name, set()).add(component.version)
+        def add_package(name: str, version: str, purl: str = ""):
+            if not name or not version:
+                return
 
+            # Conserver la même clé que OsvClient.parse().
+            # Le PURL est prioritaire pour rester cohérent avec
+            # la construction actuelle de l'inventaire principal.
+            package_name = (
+                purl.split("/")[-1].split("@")[0].lower()
+                if purl
+                else name.strip().lower()
+            )
+
+            if package_name:
+                installed_versions.setdefault(
+                    package_name, set()
+                ).add(version.strip())
+
+        # 1. Composants du SBOM principal.
+        for component in (self.sbom.components if self.sbom else []):
+            add_package(
+                name=component.name,
+                version=component.version,
+                purl=component.purl,
+            )
+
+        # 2. Composants supplémentaires détectés par Syft.
+        for component in (state.get("analysis_packages") or []):
+            add_package(
+                name=component.get("name", ""),
+                version=component.get("version", ""),
+                purl=component.get("purl", ""),
+            )
+
+        # 3. Fusion des versions sans doublons.
         installed = {
             package_name: sorted(versions)
             for package_name, versions in installed_versions.items()
         }
 
+        # 4. Analyse des avis OSV.
         vulnerabilities = []
         for record in self.records.values():
             vulnerabilities.extend(self.osv.parse(record, installed))
-        vulnerabilities = [v for v in vulnerabilities
-                           if v.version_check and v.version_check.status.value == "AFFECTED"]
+
+        vulnerabilities = [
+            vulnerability
+            for vulnerability in vulnerabilities
+            if (
+                vulnerability.version_check
+                and vulnerability.version_check.status.value == "AFFECTED"
+            )
+        ]
+
+        # 5. Enrichissement NVD : comportement existant conservé.
         if self.nvd_results:
             enriched = []
+
             for vuln in vulnerabilities:
                 extra = self.nvd_results.get(vuln.cve_id or "")
+
                 if extra is None:
                     enriched.append(vuln)
                     continue
+
                 enriched.append(vuln.model_copy(update={
                     "cvss": merge_scores(vuln.cvss, extra.cvss),
                     "cpe_matches": extra.cpe_matches,
                     "source_records": vuln.source_records + [SourceRecord(
-                        source="NVD", advisory_id=extra.cve_id,
+                        source="NVD",
+                        advisory_id=extra.cve_id,
                         upstream_origin="NVD",
-                        retrieved_at=datetime.now(timezone.utc))],
+                        retrieved_at=datetime.now(timezone.utc),
+                    )],
                 }))
+
             vulnerabilities = enriched
+
         availability = list((state.get("availability") or {}).values())
-        return {"vuln_result": VulnerabilityResult(
-            vulnerabilities=vulnerabilities, availability=availability,
-            sbom_quality=self.sbom.quality.status)}
+
+        # Le SBOM principal peut être absent si l'inventaire
+        # utilisé pour l'analyse provient uniquement de Syft.
+        sbom_quality = (
+            self.sbom.quality.status
+            if self.sbom is not None
+            else SBOMQuality.INSUFFICIENT_DATA
+        )
+
+        return {
+            "vuln_result": VulnerabilityResult(
+                vulnerabilities=vulnerabilities,
+                availability=availability,
+                sbom_quality=sbom_quality,
+            )
+        }
 
     def a2_reconcile(self, state):
         """Les notes de couverture décrivent ce qui a réellement été interrogé."""
@@ -287,9 +480,39 @@ class RealNodes:
 
     # ---------------------------------------------------------------- agent 3
     def a3_analyze_vuln(self, payload):
-        finding = reachability.analyse(
-            payload["vulnerability"], self.sbom, self.scan,
-            analysed_scope=[f"{self.scan.files_scanned} Python file(s) under the project root"])
+        vulnerability = payload["vulnerability"]
+
+        if payload.get("in_primary_sbom", True):
+            # Comportement existant : analyse normale du SBOM principal.
+            finding = reachability.analyse(
+                vulnerability,
+                self.sbom,
+                self.scan,
+                analysed_scope=[
+                    f"{self.scan.files_scanned} Python file(s) under the project root"
+                ],
+            )
+        else:
+            # Composant Syft-only : pas de relation de dépendance vérifiable.
+            finding = ReachabilityFinding(
+                vuln_id=vulnerability.vuln_id,
+                purl=vulnerability.purl,
+                dependency_type=DependencyType.UNKNOWN,
+                status=ReachabilityStatus.UNKNOWN,
+                level=AnalysisLevel.PACKAGE_LEVEL,
+                analyzed_scope=[
+                    "Inventaire complémentaire Syft uniquement"
+                ],
+                limitations=[
+                    "Composant détecté uniquement par Syft, absent du SBOM principal.",
+                    "Aucune relation de dépendance vérifiable pour ce composant.",
+                ],
+                confidence="LOW",
+                confidence_justification=(
+                    "No dependency relationship is available for this Syft-only component."
+                ),
+            )
+
         return {"findings": {payload["key"]: finding}}
 
     def a3_collect(self, state):
@@ -526,7 +749,8 @@ class RealNodes:
         clock = Clock()
         plain = {
             Node.A1_DETECT: self.a1_detect, Node.A1_CHOOSE: self.a1_choose,
-            Node.A1_BUILD: self.a1_build, Node.A2_PLAN: self.a2_plan,
+            Node.A1_BUILD: self.a1_build, Node.A1_SYFT: self.a1_syft,
+            Node.A2_PLAN: self.a2_plan,
             Node.A2_MERGE: self.a2_merge, Node.A2_CONSOLIDATE: self.a2_consolidate,
             Node.A2_RECONCILE: self.a2_reconcile, Node.A3_COLLECT: self.a3_collect,
             Node.A4_CONSOLIDATE: self.a4_consolidate, Node.HUMAN_REVIEW: self.human_review,
@@ -741,14 +965,28 @@ def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
         nvd = NvdClient(http, api_key=key) if use_nvd else None
         nodes = RealNodes(root, settings, OsvClient(http), nvd=nvd, nvd_max=nvd_max)
         graph = build_scan_graph(nodes.mapping())
-        state = graph.invoke(new_state(scan_id, target, config),
-                             runnable_config(scan_id, config))
+        state = graph.invoke(
+            new_state(scan_id, target, config, use_syft=use_syft),
+            runnable_config(scan_id, config),
+        )
     report = build_report(scan_id, root, state)
     report["cyclonedx"] = nodes.cyclonedx
-    # Syft est un second avis sur l'inventaire : il est demande apres coup, et
-    # n'influence aucun resultat d'analyse.
-    report["syft"] = (syft_section(root, report["sbom"]["components"]) if use_syft
-                      else {"queried": False})
+    # Le résultat Syft provient désormais du nœud A1_SYFT.
+    report["syft"] = state.get(
+        "syft_result",
+        {
+            "queried": False,
+            "available": False,
+            "status": "NOT_REQUESTED",
+            "tool_version": None,
+            "spec_version": None,
+            "duration_s": 0.0,
+            "error": None,
+            "n_components": 0,
+            "comparison": None,
+            "components": [],
+        },
+    )
     # Grype analyse le SBOM que l'on vient de produire. Il est ecrit dans un fichier
     # temporaire plutot que d'attendre l'ecriture finale : run_scan reste ainsi
     # utilisable seul, notamment par le script d'evaluation.
@@ -844,10 +1082,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     scan.add_argument("--grype", action="store_true",
                       help="analyser le SBOM produit avec Grype : troisieme source et "
                            "reference externe. Grype doit etre installe")
-    scan.add_argument("--syft", action="store_true",
-                      help="demander a Syft un second avis sur l'inventaire ; sans "
-                           "effet sur les resultats d'analyse. Syft doit etre installe")
-
+    scan.add_argument(
+       "--syft",
+        action="store_true",
+        help="completer l'inventaire avec Syft ; les composants supplementaires "
+             "peuvent etre analyses par OSV. Syft doit etre installe",
+    )
     args = parser.parse_args(argv)
     settings = load_settings()
 

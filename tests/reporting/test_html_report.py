@@ -137,6 +137,79 @@ def grype_data(**over):
     base.update(over)
     return base
 
+def syft_data(**over):
+    base = {
+        "queried": True,
+        "available": True,
+        "status": "OK",
+        "tool_version": "1.57.2",
+        "spec_version": "1.5",
+        "duration_s": 1.25,
+        "error": None,
+        "n_components": 1,
+        "comparison": None,
+        "components": [
+            {
+                "name": "requests",
+                "version": "2.31.0",
+                "purl": "pkg:pypi/requests@2.31.0",
+            }
+        ],
+    }
+    base.update(over)
+    return base
+
+
+def test_syft_non_demande_est_signale():
+    document = render(report(syft={"queried": False, "status": "NOT_REQUESTED"}))
+    assert "Syft n’a pas été demandé" in document
+
+
+def test_syft_indisponible_est_signale():
+    document = render(report(syft={
+        "queried": True,
+        "available": False,
+        "status": "UNAVAILABLE",
+        "error": "outil introuvable",
+    }))
+    assert "outil introuvable" in document
+    assert "a continué sans son inventaire" in document
+
+
+def test_syft_en_erreur_est_signale():
+    document = render(report(syft={
+        "queried": True,
+        "available": True,
+        "status": "FAILED",
+        "error": "erreur pendant le scan",
+    }))
+    assert "erreur pendant le scan" in document
+
+
+def test_inventaire_syft_est_affiche():
+    document = render(report(syft=syft_data()))
+    assert "Inventaire complémentaire Syft" in document
+    assert "requests" in document
+    assert "2.31.0" in document
+    assert "pkg:pypi/requests@2.31.0" in document
+    assert "1.57.2" in document
+
+
+def test_syft_accepte_un_inventaire_vide():
+    document = render(report(syft=syft_data(
+        n_components=0,
+        components=[],
+    )))
+    assert "n’a trouvé aucun composant" in document
+
+
+def test_syft_echappe_les_donnees_externes():
+    data = syft_data()
+    data["components"][0]["name"] = '<script>alert("x")</script>'
+    document = render(report(syft=data))
+    assert "<script>alert" not in document
+    assert "&lt;script&gt;" in document
+
 
 def test_le_document_html_est_autonome():
     document = render()
@@ -317,3 +390,15 @@ def test_le_texte_externe_est_echappe_dans_les_autres_sections():
 
     assert "<script>alert" not in document
     assert "&lt;script&gt;" in document
+
+def test_les_motifs_de_validation_humaine_sont_affiches():
+    data = report()
+    item = next(iter(data["remediation"].values()))
+    item["requires_human_validation"] = True
+    item["human_validation_reasons"] = [
+        "package usage must be verified before applying the proposed remediation"
+    ]
+
+    document = render(data)
+
+    assert "package usage must be verified" in document

@@ -132,3 +132,39 @@ def test_build_report_marks_missing_narrative_sections_as_invalid(tmp_path):
     validation = report["narrative_validation"]
     assert validation["status"] == "INVALID"
     assert validation["missing_sections"] == list(REQUIRED_SECTIONS)
+
+def test_run_scan_reports_syft_not_requested_when_disabled(monkeypatch, tmp_path):
+    from agenticsbom import cli
+
+    class FakeNodes:
+        cyclonedx = None
+
+        def mapping(self):
+            return {}
+
+    class FakeGraph:
+        def invoke(self, state, config):
+            # Le graphe ne fournit aucun résultat Syft.
+            return state
+
+    monkeypatch.setattr(cli, "RealNodes", lambda *args, **kwargs: FakeNodes())
+    monkeypatch.setattr(cli, "build_scan_graph", lambda mapping: FakeGraph())
+    monkeypatch.setattr(
+        cli,
+        "build_report",
+        lambda scan_id, root, state: {"status": "COMPLETED"},
+    )
+
+    report = cli.run_scan(
+        tmp_path,
+        settings=cli.Settings.from_env({}),
+        use_syft=False,
+    )
+
+    assert report["syft"]["queried"] is False
+    assert report["syft"]["available"] is False
+    assert report["syft"]["status"] == "NOT_REQUESTED"
+    assert report["syft"]["components"] == []
+    assert report["syft"]["n_components"] == 0
+    assert report["syft"]["comparison"] is None
+    assert report["syft"]["error"] is None

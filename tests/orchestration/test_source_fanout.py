@@ -11,7 +11,10 @@ quelque chose du comportement réel.
 from pathlib import Path
 
 import pytest
+import agenticsbom.cli as cli
 
+from agenticsbom.tools import syft
+from helpers import make_sbom
 from agenticsbom.cli import RealNodes
 from agenticsbom.config import Settings
 from agenticsbom.orchestration.graph import build_scan_graph
@@ -77,3 +80,91 @@ def test_le_noeud_de_collecte_recoit_bien_la_source_a_interroger():
     osv = run_with(["OSV", "NVD"])
     assert osv.sources_seen == ["OSV"], (
         "le nœud doit interroger OSV pour la tâche OSV, et ignorer la tâche NVD")
+
+def test_syft_only_packages_reach_osv_when_primary_sbom_is_insufficient(
+    monkeypatch,
+):
+    """Syft doit alimenter A2 même si le SBOM principal est insuffisant."""
+
+    if not CORPUS.exists():
+        pytest.skip("Evaluation corpus unavailable")
+
+    # 1. Simuler un SBOM principal insuffisant et sans composant.
+    insufficient_sbom = make_sbom(
+        components=[],
+        edges=[],
+        status="INSUFFICIENT_DATA",
+        qkw={"limitations": ["Aucun fichier de dépendances exploitable"]},
+    )
+
+    monkeypatch.setattr(
+        cli.sbom_builder,
+        "build",
+        lambda parsed, target: insufficient_sbom,
+    )
+
+    # 2. Simuler un inventaire Syft contenant requests.
+    syft_result = syft.SyftResult(
+        available=True,
+        components=[
+            syft.SyftComponent(
+                name="requests",
+                version="2.31.0",
+                purl="pkg:pypi/requests@2.31.0",
+            )
+        ],
+        tool_version="test",
+        spec_version="1.5.0",
+        duration_s=0.1,
+    )
+
+    monkeypatch.setattr(
+        cli.syft,
+        "scan",
+        lambda root: syft_result,
+    )
+
+    # 3. Construire le vrai graphe avec OSV.
+    osv = OsvCounter()
+    target = AnalysisTarget(
+        target_type="REPOSITORY",
+        location=str(CORPUS),
+    )
+    nodes = RealNodes(
+        CORPUS,
+        Settings.from_env({}),
+        osv,
+        nvd=None,
+        nvd_max=0,
+    )
+    graph = build_scan_graph(nodes.mapping())
+
+    config = RunConfig(
+        enabled_sources=["OSV"],
+        interactive=False,
+    )
+
+    # 4. Activer Syft dans l'état initial.
+    initial_state = new_state(
+        "syft-only-integration",
+        target,
+        config,
+        use_syft=True,
+    )
+
+    graph.invoke(initial_state, {"recursion_limit": 80})
+
+    # 5. Vérifier que le composant Syft est arrivé jusqu'à OSV.
+    assert len(osv.batches) == 1
+
+    queried_packages = [
+        package
+        for batch in osv.batches
+        for package in batch
+    ]
+
+    assert any(
+        package.get("name") == "requests"
+        and package.get("version") == "2.31.0"
+        for package in queried_packages
+    )

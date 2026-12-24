@@ -98,12 +98,25 @@ def parse(document: Mapping[str, Any]) -> tuple[list[SyftComponent], Optional[st
     for entry in raw:
         if not isinstance(entry, Mapping):
             continue
+
+        # On conserve uniquement les composants logiciels de type library.
+        # Les fichiers détectés par Syft (ex. /uv.lock) ne sont pas des paquets.
+        component_type = _clean(entry.get("type"))
+
+        # Ignorer les types explicitement différents de "library".
+        # Accepter aussi les anciens documents et fixtures sans champ "type".
+        if component_type is not None and component_type != "library":
+            continue
+
         name = _clean(entry.get("name"))
         if not name:
             continue
-        components.append(SyftComponent(name=name,
-                                        version=_clean(entry.get("version"), 80),
-                                        purl=_clean(entry.get("purl"), 400)))
+
+        components.append(SyftComponent(
+            name=name,
+            version=_clean(entry.get("version"), 80),
+            purl=_clean(entry.get("purl"), 400),
+        ))
     return components, None
 
 
@@ -145,21 +158,29 @@ def scan(root: Path, *, timeout_s: float = DEFAULT_TIMEOUT_S,
                       duration_s=outcome.duration_s, error=error)
 
 
-def compare(ours: Sequence[Mapping[str, Any]],
+
+def compare(ours: Sequence[Any],
             theirs: Sequence[SyftComponent]) -> dict[str, Any]:
     """Compare notre inventaire à celui de Syft, sans trancher.
 
-    Aucune des deux listes n'est déclarée juste. Un écart est une **question ouverte** :
-    Syft lit les fichiers du disque, le projet lit un fichier de verrouillage, et les
-    deux peuvent légitimement différer — par exemple lorsqu'un verrou porte plusieurs
-    résolutions conditionnelles d'un même paquet.
+    Accepte les composants sous forme de dictionnaires ou de modèles
+    Pydantic, sans modifier les objets d'origine.
     """
-    def ours_key(component: Mapping[str, Any]) -> str:
-        name = canonical(str(component.get("name") or ""))
-        return f"{name}@{component.get('version') or '?'}"
 
-    nous = {ours_key(c) for c in ours}
-    eux = {c.key for c in theirs}
+    def ours_key(component: Any) -> str:
+        if isinstance(component, Mapping):
+            name = component.get("name")
+            version = component.get("version")
+        else:
+            name = getattr(component, "name", None)
+            version = getattr(component, "version", None)
+
+        normalized_name = canonical(str(name or ""))
+        return f"{normalized_name}@{version or '?'}"
+
+    nous = {ours_key(component) for component in ours}
+    eux = {component.key for component in theirs}
+
     return {
         "ours": len(nous),
         "syft": len(eux),
@@ -168,10 +189,13 @@ def compare(ours: Sequence[Mapping[str, Any]],
         "only_syft": sorted(eux - nous)[:50],
         "n_only_ours": len(nous - eux),
         "n_only_syft": len(eux - nous),
-        "note": "Aucun des deux inventaires n'est déclaré juste. Syft lit les fichiers "
-                "présents sur le disque ; le projet lit un fichier de verrouillage. Un "
-                "verrou portant plusieurs résolutions conditionnelles d'un même paquet "
-                "explique une partie des écarts.",
+        "note": (
+            "Aucun des deux inventaires n'est déclaré juste. Syft lit "
+            "les fichiers présents sur le disque ; le projet lit un "
+            "fichier de verrouillage. Un verrou portant plusieurs "
+            "résolutions conditionnelles d'un même paquet explique "
+            "une partie des écarts."
+        ),
     }
 
 

@@ -43,6 +43,7 @@ class Node:
     A1_DETECT = "a1_detect"
     A1_CHOOSE = "a1_choose"
     A1_BUILD = "a1_build"
+    A1_SYFT = "a1_syft"
     A2_PLAN = "a2_plan"
     A2_QUERY_SOURCE = "a2_query_source"
     A2_MERGE = "a2_merge"
@@ -146,20 +147,36 @@ def _component_purls(state: ScanState) -> list[str]:
 
 
 # ------------------------------------------------------------------ routers
-def route_after_a1(state: ScanState) -> str:
-    """Stop when the user asked to, or when there is not enough data to go on.
+def route_after_a1_build(state: ScanState) -> str:
+    """Run Syft whenever it was requested, even if the primary SBOM is insufficient."""
 
-    A PARTIAL SBOM is not a reason to stop: the analysis continues and the quality is
-    carried to A2, which will mark the coverage as partial.
+    if state.get("use_syft", False):
+        return Node.A1_SYFT
+
+    return route_after_a1(state)
+
+
+def route_after_a1(state: ScanState) -> str:
+    """Continue when either the primary SBOM or the Syft inventory provides packages.
+
+    A PARTIAL SBOM remains sufficient to continue. Syft can also provide an
+    independent inventory when the primary SBOM is missing or insufficient.
     """
     if _stop_after(state) == "a1":
         return Node.FINALIZE
+
     sbom = state.get("sbom")
-    if sbom is None:
-        return Node.FINALIZE
-    if sbom.quality.status == SBOMQuality.INSUFFICIENT_DATA:
-        return Node.FINALIZE
-    return Node.A2_PLAN
+    primary_usable = (
+        sbom is not None
+        and sbom.quality.status != SBOMQuality.INSUFFICIENT_DATA
+    )
+
+    syft_packages = state.get("analysis_packages") or []
+
+    if primary_usable or syft_packages:
+        return Node.A2_PLAN
+
+    return Node.FINALIZE
 
 
 def route_after_a2(state: ScanState) -> str:
@@ -219,16 +236,93 @@ def route_after_a5(state):
 
 
 # ----------------------------------------------------------------- planners
+def _analysis_packages(state: ScanState) -> list[dict[str, str]]:
+    """Merge lockfile and Syft inventories without changing the main SBOM."""
+
+    packages: dict[tuple[str, str], dict[str, str]] = {}
+
+    def key(name: str, version: str) -> tuple[str, str]:
+        normalized = re.sub(r"[-_.]+", "-", name).lower()
+        return normalized, version
+
+    sbom = state.get("sbom")
+
+    # 1. Inventory from the primary SBOM.
+    for component in getattr(sbom, "components", ()) or ():
+        if not component.name or not component.version:
+            continue
+
+        package_key = key(component.name, component.version)
+        packages[package_key] = {
+            "name": component.name,
+            "version": component.version,
+            "purl": component.purl,
+            "origin": "LOCKFILE",
+        }
+
+    # 2. Supplementary inventory from Syft.
+    for component in state.get("analysis_packages") or []:
+        name = component.get("name")
+        version = component.get("version")
+
+        if not name or not version:
+            continue
+
+        package_key = key(name, version)
+
+        if package_key in packages:
+            packages[package_key]["origin"] = "BOTH"
+
+            # Conserver le PURL du SBOM principal s'il existe.
+            # Sinon, récupérer celui fourni par Syft.
+            if not packages[package_key].get("purl") and component.get("purl"):
+                packages[package_key]["purl"] = component["purl"]
+
+        else:
+            packages[package_key] = {
+                "name": name,
+                "version": version,
+                "purl": component.get("purl", ""),
+                "origin": "SYFT",
+            }
+
+    return sorted(
+        packages.values(),
+        key=lambda package: (
+            package["name"].lower(),
+            package["version"],
+        ),
+    )
+
 def plan_source_queries(state: ScanState) -> FanOut:
-    """One task per enabled source. OSV queries several packages in one request, so
-    the fan-out is by source, never by package."""
+    """One task per enabled source, using the merged package inventory."""
+
     config = state.get("run_config")
     sources = list(getattr(config, "enabled_sources", ()) or ())
     context = _context(state)
-    purls = _component_purls(state)
-    items = tuple({**context, "source": source.value, "purls": purls} for source in sources)
-    return FanOut(node=Node.A2_QUERY_SOURCE, join=Node.A2_MERGE, items=items)
 
+    packages = _analysis_packages(state)
+    purls = [
+        package["purl"]
+        for package in packages
+        if package.get("purl")
+    ]
+
+    items = tuple(
+        {
+            **context,
+            "source": source.value,
+            "purls": purls,
+            "packages": packages,
+        }
+        for source in sources
+    )
+
+    return FanOut(
+        node=Node.A2_QUERY_SOURCE,
+        join=Node.A2_MERGE,
+        items=items,
+    )
 
 def plan_enrichment(state: ScanState) -> FanOut:
     """Second step of A2: NVD by batch of CVE, then the priority signals.
@@ -254,19 +348,34 @@ def plan_enrichment(state: ScanState) -> FanOut:
 
 
 def plan_reachability(state: ScanState) -> FanOut:
-    """One task per vulnerability. The key is the one the reducer uses, so a task that
-    runs twice overwrites its own result instead of adding a second one.
+    """One task per vulnerability, with its primary-SBOM provenance."""
 
-    The vulnerability object travels with the task: the node cannot read the state.
-    """
     context = _context(state)
+    sbom = state.get("sbom")
+
+    primary_purls = {
+        component.purl
+        for component in (getattr(sbom, "components", ()) or ())
+        if getattr(component, "purl", None)
+    }
+
     items = tuple(
-        {**context, "key": item_key(vuln.vuln_id, vuln.purl), "vuln_id": vuln.vuln_id,
-         "purl": vuln.purl, "vulnerability": vuln}
+        {
+            **context,
+            "key": item_key(vuln.vuln_id, vuln.purl),
+            "vuln_id": vuln.vuln_id,
+            "purl": vuln.purl,
+            "vulnerability": vuln,
+            "in_primary_sbom": vuln.purl in primary_purls,
+        }
         for vuln in _vulnerabilities(state)
     )
-    return FanOut(node=Node.A3_ANALYZE_VULN, join=Node.A3_COLLECT, items=items)
 
+    return FanOut(
+        node=Node.A3_ANALYZE_VULN,
+        join=Node.A3_COLLECT,
+        items=items,
+    )
 
 def plan_remediation(state: ScanState) -> FanOut:
     """One task per vulnerability as well. Grouping by package happens afterwards, in
@@ -291,14 +400,21 @@ def plan_remediation(state: ScanState) -> FanOut:
 PLANNERS = (plan_source_queries, plan_enrichment, plan_reachability, plan_remediation)
 
 #: Every router of the graph, for the same reason.
-ROUTERS = (route_after_a1, route_after_a2, route_after_a3, route_after_a4, route_after_a5)
+ROUTERS = (
+    route_after_a1_build,
+    route_after_a1,
+    route_after_a2,
+    route_after_a3,
+    route_after_a4,
+    route_after_a5,
+)
 
 
 __all__ = [
     "Node", "FanOut", "dispatch",
     "REQUIRED_SECTIONS", "MAX_NARRATION_ATTEMPTS", "ENRICHMENT_BATCH_SIZE",
     "collect_cve_ids", "missing_sections", "invalid_sections",
-    "route_after_a1", "route_after_a2", "route_after_a3", "route_after_a4",
+    "route_after_a1", "route_after_a1_build", "route_after_a2", "route_after_a3", "route_after_a4",
     "route_after_a5",
     "plan_source_queries", "plan_enrichment", "plan_reachability", "plan_remediation",
     "PLANNERS", "ROUTERS",

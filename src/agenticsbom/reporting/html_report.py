@@ -204,6 +204,76 @@ def render(report: Mapping[str, Any], *, generated_at: Optional[datetime] = None
     add(_table(["Paquet", "Version", "Type", "Profondeur"], rows, numeric=(3,)))
     add(_truncation(len(components), len(rows), "ordre alphabétique du PURL"))
 
+    # Inventaire complémentaire fourni par Syft (sans remplacer le SBOM).
+    syft_info = report.get("syft") or {}
+    syft_status = syft_info.get("status")
+
+    # Compatibilité avec les anciens rapports qui n'ont pas de champ status.
+    if not syft_status:
+        if not syft_info.get("queried"):
+            syft_status = "NOT_REQUESTED"
+        elif syft_info.get("available"):
+            syft_status = "OK"
+        else:
+            syft_status = "UNAVAILABLE"
+
+    add("<h3>Inventaire complémentaire Syft</h3>")
+
+    if syft_status == "NOT_REQUESTED":
+        add('<p class="empty">Syft n’a pas été demandé pour cette analyse.</p>')
+
+    elif syft_status == "UNAVAILABLE":
+        error = syft_info.get("error") or "Outil Syft introuvable."
+        add(f'<p class="empty">Syft était indisponible : {esc(error)}. '
+            "L’analyse a continué sans son inventaire complémentaire.</p>")
+
+    elif syft_status == "FAILED":
+        error = syft_info.get("error") or "Erreur non précisée."
+        add(f'<p class="empty">L’exécution de Syft a échoué : {esc(error)}. '
+            "L’analyse a continué sans son inventaire complémentaire.</p>")
+
+    elif syft_status == "OK":
+        syft_components = syft_info.get("components") or []
+        add('<div class="tiles">'
+            + _tile(syft_info.get("n_components", len(syft_components)),
+                    "composants Syft")
+            + _tile(syft_info.get("tool_version") or "Inconnue",
+                    "version Syft")
+            + _tile(f'{syft_info.get("duration_s", 0.0):.2f} s',
+                    "durée du scan")
+            + "</div>")
+
+        if syft_components:
+            syft_rows = [
+                (
+                    component.get("name") or "Inconnu",
+                    component.get("version") or "Inconnue",
+                    component.get("purl") or "Non disponible",
+                )
+                for component in syft_components[:MAX_ROWS]
+            ]
+            add(_table(
+                ["Paquet", "Version", "PURL"],
+                syft_rows,
+            ))
+            add(_truncation(
+                len(syft_components),
+                len(syft_rows),
+                "inventaire Syft",
+            ))
+        else:
+            add('<p class="empty">Syft a terminé correctement, '
+                "mais n’a trouvé aucun composant.</p>")
+
+        add('<p class="note">Cet inventaire est complémentaire. '
+            "Il ne démontre pas les relations directes ou transitives "
+            "entre les composants et ne remplace pas le SBOM principal.</p>")
+
+    else:
+        add(f'<p class="empty">Statut Syft non reconnu : '
+            f'{esc(syft_status)}.</p>')
+
+
     # ------------------------------------------------------- 4. vulnérabilités
     add("<h2>3. Vulnérabilités détectées</h2>")
     add(charts.severity_bars(metrics.get("severity", {})))
@@ -383,6 +453,33 @@ def render(report: Mapping[str, Any], *, generated_at: Optional[datetime] = None
     add(_table(["Avis", "Paquet", "Priorité", "Règle appliquée", "Version recommandée",
                 "Commande proposée"], rows))
     add(_truncation(len(items), len(rows), "priorité décroissante"))
+    human_validation_items = [
+        item for item in items
+        if item.get("requires_human_validation", False)
+    ]
+
+    if human_validation_items:
+        add("<h3>Validations humaines requises</h3>")
+        add("<ul>")
+        for item in human_validation_items[:MAX_ROWS]:
+            package = item["purl"].split("/")[-1]
+            add(
+                f"<li><b>{esc(package)}</b> "
+                f"({esc(item['vuln_id'])})"
+            )
+            reasons = item.get("human_validation_reasons") or [
+                "Une validation humaine est nécessaire."
+            ]
+            add("<ul>")
+            for reason in reasons:
+                add(f"<li>{esc(str(reason))}</li>")
+            add("</ul></li>")
+        add("</ul>")
+        add(_truncation(
+            len(human_validation_items),
+            min(len(human_validation_items), MAX_ROWS),
+            "validations humaines"
+        ))
     add('<p class="note">Les commandes sont <b>proposées, jamais exécutées</b> par le '
         "système, et chacune passe une liste blanche stricte. Les contraintes du projet "
         "ne sont pas vérifiées (aucun résolveur n'est lancé) : chaque mise à jour "
