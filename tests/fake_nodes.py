@@ -109,6 +109,10 @@ class FakeNodes:
         self._record(Node.A1_BUILD)
         return {"sbom": self._sbom()}
 
+    def a1_syft(self, state):
+        self._record(Node.A1_SYFT)
+        return {}
+
     # ---------------------------------------------------------------- agent 2
     def a2_plan(self, state):
         self._record(Node.A2_PLAN)
@@ -266,6 +270,7 @@ class FakeNodes:
             Node.A1_DETECT: self.a1_detect,
             Node.A1_CHOOSE: self.a1_choose,
             Node.A1_BUILD: self.a1_build,
+            Node.A1_SYFT: self.a1_syft,
             Node.A2_PLAN: self.a2_plan,
             Node.A2_QUERY_SOURCE: self.a2_query_source,
             Node.A2_MERGE: self.a2_merge,

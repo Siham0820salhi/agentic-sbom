@@ -166,13 +166,13 @@ class TestScanState:
     HINTS = get_type_hints(ScanState, include_extras=True)
 
     EXPECTED_KEYS = {
-        "scan_id", "target", "run_config",
+        "scan_id", "target", "run_config", "use_syft",
         "run_status", "errors", "events", "counters",
         "inventory", "a1_choices", "a1_choice_id", "sbom",
+        "syft_result", "analysis_packages",
         "source_results", "availability", "vuln_result", "a2_issues",
         "findings", "remediation_items",
         "review_queue", "human_decisions",
-        "fact_sheet", "sections", "report_paths",
         "fact_sheet", "sections",
         "a5_validation_errors", "a5_validation_warnings",
         "report_paths",

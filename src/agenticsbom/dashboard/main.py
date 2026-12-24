@@ -598,6 +598,114 @@ def status_banner(report: dict) -> None:
         st.info(f"**{label}**")
 
 
+def syft_banner(report: dict) -> None:
+    """Affiche le résultat de l'inventaire complémentaire Syft."""
+    syft_info = report.get("syft") or {}
+    status = syft_info.get("status")
+
+    # Compatibilité avec les anciens rapports sans champ status.
+    if not status:
+        if not syft_info.get("queried"):
+            status = "NOT_REQUESTED"
+        elif syft_info.get("available"):
+            status = "OK"
+        else:
+            status = "UNAVAILABLE"
+
+    st.subheader("Inventaire complémentaire Syft")
+
+    if status == "NOT_REQUESTED":
+        st.info(
+            "Syft n'a pas été demandé pendant cette analyse. "
+            "Le rapport repose sur l'inventaire principal."
+        )
+        return
+
+    if status == "UNAVAILABLE":
+        st.warning(
+            "Syft n'est pas disponible. "
+            "L'analyse a continué sans son inventaire complémentaire."
+        )
+        if syft_info.get("error"):
+            st.text(str(syft_info["error"]))
+        return
+
+    if status == "FAILED":
+        st.warning(
+            "L'exécution de Syft a échoué. "
+            "L'analyse a continué sans son inventaire complémentaire."
+        )
+        if syft_info.get("error"):
+            st.text(str(syft_info["error"]))
+        return
+
+    if status != "OK":
+        st.warning(f"Statut Syft non reconnu : {status}")
+        return
+
+    components = syft_info.get("components") or []
+    if not isinstance(components, list):
+        components = []
+
+    # Indicateurs de l'exécution Syft.
+    columns = st.columns(3)
+    columns[0].metric(
+        "Composants trouvés",
+        syft_info.get("n_components", len(components)),
+        border=True,
+    )
+    columns[1].metric(
+        "Version Syft",
+        syft_info.get("tool_version") or "Inconnue",
+        border=True,
+    )
+
+    try:
+        duration = float(syft_info.get("duration_s") or 0.0)
+    except (TypeError, ValueError):
+        duration = 0.0
+
+    columns[2].metric(
+        "Durée du scan",
+        f"{duration:.2f} s",
+        border=True,
+    )
+
+    st.caption(
+        "Cet inventaire est complémentaire au SBOM principal. "
+        "Il ne démontre pas les relations directes ou transitives "
+        "entre les composants."
+    )
+
+    if not components:
+        st.info(
+            "Syft a terminé correctement, mais aucun composant "
+            "n'a été trouvé."
+        )
+        return
+
+    rows = []
+    for component in components:
+        if not isinstance(component, dict):
+            continue
+
+        rows.append({
+            "Paquet": component.get("name") or "Inconnu",
+            "Version": component.get("version") or "Inconnue",
+            "PURL": component.get("purl") or "Non disponible",
+        })
+
+    if rows:
+        st.write("**Composants détectés par Syft**")
+        st.dataframe(
+            rows,
+            hide_index=True,
+            width="stretch",
+        )
+    else:
+        st.info("Aucun composant exploitable dans le résultat Syft.")
+
+
 def run(scans_directory: str = "output/scans") -> None:
     st.set_page_config(page_title="AgenticSBOM", page_icon="🛡", layout="wide",
                        initial_sidebar_state="expanded")
@@ -638,6 +746,8 @@ def run(scans_directory: str = "output/scans") -> None:
         return
 
     status_banner(report)
+    syft_banner(report)
+
     st.sidebar.text(f"Cible :\n{report['target']}")
     downloads(directory, name)
     PAGES[page](report)

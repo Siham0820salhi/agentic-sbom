@@ -12,6 +12,7 @@ import json
 import pytest
 
 from agenticsbom.tools import runner, syft
+from agenticsbom.schemas import Component, Ecosystem
 
 
 def outcome(stdout="", returncode=0, error=None, truncated=False, stderr=""):
@@ -146,6 +147,23 @@ def test_deux_inventaires_identiques_n_ont_aucun_ecart():
     assert result["common"] == 1 and result["n_only_ours"] == 0 == result["n_only_syft"]
 
 
+def test_la_comparaison_accepte_les_composants_pydantic():
+    component = Component(
+        purl="pkg:pypi/requests@2.19.0",
+        name="requests",
+        version="2.19.0",
+        ecosystem=Ecosystem.PYPI,
+    )
+
+    result = syft.compare(
+        [component],
+        [theirs("requests", "2.19.0")],
+    )
+
+    assert result["common"] == 1
+    assert result["n_only_ours"] == 0
+    assert result["n_only_syft"] == 0
+
 def test_la_comparaison_ignore_la_casse():
     """`PyYAML` et `pyyaml` sont le même paquet ; un écart ici serait un faux écart."""
     result = syft.compare([comp("PyYAML", "5.3.1")], [theirs("pyyaml", "5.3.1")])
@@ -202,3 +220,25 @@ def test_syft_reel_inventorie_le_corpus():
     result = syft.scan(racine)
     assert result.ok, result.error
     assert any(c.name == "requests" for c in result.components)
+
+def test_parse_ignore_les_fichiers_non_library():
+    document = {
+        "components": [
+            {
+                "name": "requests",
+                "version": "2.32.3",
+                "type": "library",
+                "purl": "pkg:pypi/requests@2.32.3",
+            },
+            {
+                "name": "/uv.lock",
+                "type": "file",
+            },
+        ]
+    }
+
+    components, error = syft.parse(document)
+
+    assert error is None
+    assert len(components) == 1
+    assert components[0].name == "requests"

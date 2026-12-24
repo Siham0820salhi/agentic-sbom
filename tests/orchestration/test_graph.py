@@ -26,8 +26,22 @@ def run(nodes, run_config=None, **state_over):
 
 # =================================================================== building
 class TestBuilding:
-    def test_the_graph_has_nineteen_nodes(self):
-        assert len(NODE_NAMES) == 19 and len(set(NODE_NAMES)) == 19
+    def test_the_graph_has_twenty_nodes(self):
+        assert len(NODE_NAMES) == 20 and len(set(NODE_NAMES)) == 20
+
+    def test_syft_is_skipped_by_default(self):
+        nodes = FakeNodes()
+        run(nodes)
+
+        assert not nodes.ran(Node.A1_SYFT)
+
+
+    def test_syft_runs_when_enabled(self):
+        nodes = FakeNodes()
+        run(nodes, use_syft=True)
+
+        assert nodes.ran(Node.A1_SYFT)
+        assert nodes.ran(Node.A2_PLAN)
 
     def test_a_missing_node_is_refused_loudly(self):
         mapping = FakeNodes().mapping()

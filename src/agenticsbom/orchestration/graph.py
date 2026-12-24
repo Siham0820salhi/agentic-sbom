@@ -33,6 +33,7 @@ from agenticsbom.orchestration.routing import (
     plan_remediation,
     plan_source_queries,
     route_after_a1,
+    route_after_a1_build,
     route_after_a2,
     route_after_a3,
     route_after_a4,
@@ -44,7 +45,7 @@ NodeFn = Callable[..., Mapping[str, Any]]
 
 #: Every node of the graph, in the order of the design (step 7, section 3).
 NODE_NAMES: tuple[str, ...] = (
-    Node.A1_DETECT, Node.A1_CHOOSE, Node.A1_BUILD,
+    Node.A1_DETECT, Node.A1_CHOOSE, Node.A1_BUILD, Node.A1_SYFT,
     Node.A2_PLAN, Node.A2_QUERY_SOURCE, Node.A2_MERGE, Node.A2_ENRICH,
     Node.A2_CONSOLIDATE, Node.A2_RECONCILE,
     Node.A3_ANALYZE_VULN, Node.A3_COLLECT,
@@ -68,6 +69,10 @@ def _as_edges(plan: FanOut) -> Union[str, list[Send]]:
 
 def _after_a1(state: ScanState) -> str:
     return route_after_a1(state)
+
+
+def _after_a1_build(state: ScanState) -> str:
+    return route_after_a1_build(state)
 
 
 def _fan_out_sources(state: ScanState) -> Union[str, list[Send]]:
@@ -130,8 +135,17 @@ def build_scan_graph(
     builder.add_edge(START, Node.A1_DETECT)
     builder.add_edge(Node.A1_DETECT, Node.A1_CHOOSE)
     builder.add_edge(Node.A1_CHOOSE, Node.A1_BUILD)
+
     builder.add_conditional_edges(
-        Node.A1_BUILD, _after_a1, [Node.A2_PLAN, Node.FINALIZE]
+        Node.A1_BUILD,
+        _after_a1_build,
+        [Node.A1_SYFT, Node.A2_PLAN, Node.FINALIZE],
+    )
+
+    builder.add_conditional_edges(
+        Node.A1_SYFT,
+        _after_a1,
+        [Node.A2_PLAN, Node.FINALIZE],
     )
 
     # --- agent 2: two fan-out steps ---------------------------------------

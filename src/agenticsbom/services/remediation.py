@@ -124,6 +124,11 @@ def plan(vuln: Vulnerability, finding: Optional[ReachabilityFinding]) -> Remedia
     option = build_options(vuln)[0]
     reasons: list[str] = []
 
+    if status is ReachabilityStatus.UNKNOWN:
+        reasons.append(
+            "package usage must be verified before applying the proposed remediation"
+        )
+
     if option.strategy is Strategy.NO_FIX_AVAILABLE:
         reasons.append("no fixed version is available: the fix must be decided by a human")
         return RemediationItem(

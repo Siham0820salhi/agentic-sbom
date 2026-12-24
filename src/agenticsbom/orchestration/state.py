@@ -116,6 +116,7 @@ class ScanState(TypedDict, total=False):
     scan_id: str
     target: AnalysisTarget
     run_config: RunConfig
+    use_syft: bool
 
     # --- tracking ---
     run_status: RunStatus
@@ -123,11 +124,13 @@ class ScanState(TypedDict, total=False):
     events: Annotated[list[TraceEvent], concat]
     counters: Annotated[dict[str, int], sum_counters]
 
-    # --- agent 1: SBOM ---
+    # --- agent 1: SBOM and supplementary inventory ---
     inventory: RepoInventory
     a1_choices: list[A1Choice]
     a1_choice_id: str
     sbom: SBOMResult
+    syft_result: dict[str, Any]
+    analysis_packages: list[dict[str, str]]
 
     # --- agent 2: vulnerabilities (fan-out by source, then by batch of CVE) ---
     source_results: Annotated[dict[str, SourceRawResult], merge_by_key]
@@ -168,14 +171,20 @@ REDUCED_KEYS: dict[str, Any] = {
     "report_paths": merge_by_key,
 }
 
-
-def new_state(scan_id: str, target: AnalysisTarget, run_config: RunConfig) -> ScanState:
+def new_state(
+    scan_id: str,
+    target: AnalysisTarget,
+    run_config: RunConfig,
+    *,
+    use_syft: bool = False,
+) -> ScanState:
     """The state a run starts from. Every reduced key starts empty, never None, so a
     node can read it without checking."""
     return ScanState(
         scan_id=scan_id,
         target=target,
         run_config=run_config,
+        use_syft=use_syft,
         run_status=RunStatus.QUEUED,
         errors=[],
         events=[],
