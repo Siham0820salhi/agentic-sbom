@@ -14,3 +14,6 @@ _backup_v1/
 evaluation/results/run.log
 
 .venv312/
+
+# Guide de démonstration personnel
+DEMO.md
