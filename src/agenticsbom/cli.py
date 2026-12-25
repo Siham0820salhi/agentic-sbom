@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -34,14 +35,21 @@ from agenticsbom.schemas import (
     AnalysisLevel,
     AnalysisTarget,
     DependencyType,
+    Ecosystem,
     FactSheet,
     ReachabilityFinding,
     ReachabilityStatus,
     SBOMQuality,
     ReportFact,
+    ScannerTool,
     SourceAvailability,
     SourceRecord,
+    SourceStatus,
     TargetEnvironment,
+    VerificationLevel,
+    VersionCheck,
+    VersionCheckStatus,
+    Vulnerability,
     VulnerabilityResult,
 )
 from agenticsbom.reporting import cyclonedx, html_report, pdf_report
@@ -67,11 +75,179 @@ class Clock:
         return datetime.now(timezone.utc)
 
 
+def _grype_ecosystem(purl: str) -> Ecosystem:
+    """Déduit l'écosystème depuis le type du PURL."""
+    package_type = (
+        purl.split(":", 1)[1].split("/", 1)[0].lower()
+        if purl.startswith("pkg:")
+        else ""
+    )
+
+    return {
+        "pypi": Ecosystem.PYPI,
+        "npm": Ecosystem.NPM,
+        "deb": Ecosystem.DEB,
+        "apk": Ecosystem.APK,
+    }.get(package_type, Ecosystem.OTHER)
+
+
+def _grype_identifiers(match: grype.GrypeMatch) -> list[str]:
+    """Retourne les identifiants uniques fournis par Grype."""
+    return list(dict.fromkeys(
+        value.strip()
+        for value in [match.vuln_id, *match.aliases]
+        if value and value.strip()
+    ))
+
+
+def _integrate_grype_matches(
+    vulnerabilities: list[Vulnerability],
+    matches: list[grype.GrypeMatch],
+) -> list[Vulnerability]:
+    """Fusionne prudemment les détections Grype avec les avis existants."""
+
+    result = list(vulnerabilities)
+
+    for match in matches:
+        identifiers = _grype_identifiers(match)
+
+        if not identifiers:
+            continue
+
+        grype_record = SourceRecord(
+            source=ScannerTool.GRYPE,
+            advisory_id=match.vuln_id,
+            aliases=[
+                identifier
+                for identifier in identifiers
+                if identifier != match.vuln_id
+            ],
+            upstream_origin=None,
+            retrieved_at=datetime.now(timezone.utc),
+        )
+
+        existing_index = next(
+            (
+                index
+                for index, vulnerability in enumerate(result)
+                if match.purl
+                and vulnerability.purl == match.purl
+                and bool(
+                    set(identifiers)
+                    & {
+                        vulnerability.vuln_id,
+                        vulnerability.cve_id,
+                        vulnerability.ghsa_id,
+                        vulnerability.osv_id,
+                        *vulnerability.aliases,
+                    }
+                )
+            ),
+            None,
+        )
+
+        if existing_index is not None:
+            existing = result[existing_index]
+
+            source_records = list(existing.source_records)
+            grype_record_identifiers = {
+                grype_record.advisory_id,
+                *grype_record.aliases,
+            }
+
+            already_recorded = any(
+                record.source == grype_record.source
+                and bool(
+                    grype_record_identifiers
+                    & {
+                        record.advisory_id,
+                        *record.aliases,
+                    }
+                )
+                for record in source_records
+            )
+
+            if not already_recorded:
+                source_records.append(grype_record)
+
+            aliases = list(dict.fromkeys(
+                existing.aliases + identifiers
+            ))
+
+            result[existing_index] = existing.model_copy(update={
+                "aliases": aliases,
+                "source_records": source_records,
+            })
+            continue
+
+        if not match.purl or not match.version or not match.package:
+            continue
+
+        cve_id = next(
+            (
+                identifier for identifier in identifiers
+                if re.fullmatch(r"CVE-\d{4}-\d{4,}", identifier)
+            ),
+            None,
+        )
+
+        ghsa_id = next(
+            (
+                identifier for identifier in identifiers
+                if re.fullmatch(
+                    r"GHSA(-[a-z0-9]{4}){3}",
+                    identifier,
+                )
+            ),
+            None,
+        )
+
+        vuln_id = cve_id or ghsa_id or match.vuln_id
+
+        result.append(Vulnerability(
+            vuln_id=vuln_id,
+            cve_id=cve_id,
+            ghsa_id=ghsa_id,
+            aliases=list(dict.fromkeys(identifiers)),
+            purl=match.purl,
+            package=match.package,
+            ecosystem=_grype_ecosystem(match.purl),
+            installed_version=match.version,
+            source_records=[grype_record],
+            affected_ranges=[],
+            fixed_versions=[],
+            cvss=[],
+            version_check=VersionCheck(
+                status=VersionCheckStatus.UNDETERMINED,
+                method="GRYPE",
+                detail=(
+                    "Détection Grype : la plage affectée "
+                    "n'a pas été vérifiée indépendamment."
+                ),
+            ),
+            verification_level=VerificationLevel.NEEDS_VERIFICATION,
+            missing_info=[
+                "Plage de versions affectées non vérifiée indépendamment.",
+                "Score CVSS non vérifié indépendamment.",
+                "Versions corrigées Grype non vérifiées indépendamment.",
+            ],
+        ))
+
+    return result
+
+
 class RealNodes:
     """The real graph nodes. Holds between-node context a `Send` payload cannot carry."""
 
-    def __init__(self, root: Path, settings: Settings, osv: OsvClient,
-                 nvd: Optional[NvdClient] = None, nvd_max: int = DEFAULT_MAX_CVES):
+    def __init__(
+            self,
+            root: Path,
+            settings: Settings,
+            osv: OsvClient,
+            nvd: Optional[NvdClient] = None,
+            nvd_max: int = DEFAULT_MAX_CVES,
+            use_grype: bool = False,
+    ):
         self.root = root
         self.settings = settings
         self.osv = osv
@@ -86,6 +262,9 @@ class RealNodes:
         self.nvd_results: dict = {}
         self.records: dict = {}
         self.syft_components = []
+        self.use_grype = use_grype
+        self.grype_result: Optional[grype.GrypeResult] = None
+        self.grype_comparison_vulnerabilities: list[Vulnerability] = []
 
     # ---------------------------------------------------------------- agent 1
     def a1_detect(self, state):
@@ -441,8 +620,93 @@ class RealNodes:
                 }))
 
             vulnerabilities = enriched
+        # 6. Exécution de Grype pendant A2, sur le SBOM principal.
+        self.grype_result = None
 
-        availability = list((state.get("availability") or {}).values())
+        if self.use_grype:
+            if self.sbom is None:
+                self.grype_result = grype.GrypeResult(
+                    available=grype.available(),
+                    matches=[],
+                    tool_version=None,
+                    duration_s=0.0,
+                    error="Aucun SBOM principal disponible pour lancer Grype.",
+                )
+            else:
+                try:
+                    grype_sbom = cyclonedx.build(
+                        self.sbom,
+                        timestamp=Clock().now(),
+                        project_name="agenticsbom-grype-scan",
+                    )
+
+                    with tempfile.TemporaryDirectory(
+                        prefix="agenticsbom-grype-"
+                    ) as dossier:
+                        sbom_path = Path(dossier) / "sbom.cdx.json"
+                        sbom_path.write_text(
+                            cyclonedx.dumps(grype_sbom),
+                            encoding="utf-8",
+                        )
+
+                        self.grype_result = grype.scan_sbom(sbom_path)
+
+                except Exception as exc:
+                    self.grype_result = grype.GrypeResult(
+                        available=grype.available(),
+                        matches=[],
+                        tool_version=None,
+                        duration_s=0.0,
+                        error=(
+                            "Échec de l'exécution Grype : "
+                            f"{type(exc).__name__}"
+                        ),
+                    )
+
+        # Conserver la référence OSV/NVD avant d'ajouter les détections Grype.
+        # Elle servira à calculer une comparaison indépendante dans le rapport.
+        self.grype_comparison_vulnerabilities = list(vulnerabilities)
+
+        # Disponibilité des sources déjà interrogées.
+        availability = list(
+            (state.get("availability") or {}).values()
+        )
+
+        # Ajouter Grype aux vulnérabilités et à la couverture A2.
+        if self.use_grype and self.grype_result is not None:
+            if self.grype_result.ok:
+                vulnerabilities = _integrate_grype_matches(
+                    vulnerabilities,
+                    self.grype_result.matches,
+                )
+                grype_status = SourceStatus.OK
+                grype_detail = (
+                    f"{len(self.grype_result.matches)} détection(s) "
+                    "retournée(s) par Grype."
+                )
+            elif not self.grype_result.available:
+                grype_status = SourceStatus.UNAVAILABLE
+                grype_detail = self.grype_result.error or (
+                    "Grype n'est pas disponible."
+                )
+            else:
+                grype_status = SourceStatus.PARTIAL
+                grype_detail = self.grype_result.error or (
+                    "L'exécution de Grype n'a pas abouti."
+                )
+
+            # Éviter une disponibilité GRYPE en double.
+            availability = [
+                entry
+                for entry in availability
+                if entry.source != ScannerTool.GRYPE
+            ]
+
+            availability.append(SourceAvailability(
+                source=ScannerTool.GRYPE,
+                status=grype_status,
+                detail=grype_detail,
+            ))
 
         # Le SBOM principal peut être absent si l'inventaire
         # utilisé pour l'analyse provient uniquement de Syft.
@@ -462,7 +726,16 @@ class RealNodes:
 
     def a2_reconcile(self, state):
         """Les notes de couverture décrivent ce qui a réellement été interrogé."""
-        availability = state.get("availability") or {}
+        vuln_result = state.get("vuln_result")
+
+        if vuln_result is not None:
+            availability = {
+                entry.source.value: entry
+                for entry in vuln_result.availability
+            }
+        else:
+            availability = state.get("availability") or {}
+
         queried = sorted(name for name, entry in availability.items()
                          if entry.status.value != "SKIPPED")
         skipped = sorted(name for name, entry in availability.items()
@@ -902,9 +1175,11 @@ def syft_section(root: Path, components: list[dict]) -> dict:
 
 
 
-def grype_section(sbom_path: Path, vulnerabilities: list[dict]) -> dict:
-    """Grype analyse notre SBOM et conserve ses résultats détaillés."""
-    result = grype.scan_sbom(sbom_path)
+def grype_result_section(
+    result: grype.GrypeResult,
+    vulnerabilities: list[dict],
+) -> dict:
+    """Construit la section du rapport depuis le résultat A2, sans rescanner."""
 
     section = {
         "queried": True,
@@ -930,7 +1205,8 @@ def grype_section(sbom_path: Path, vulnerabilities: list[dict]) -> dict:
 
     if result.ok:
         section["comparison"] = grype.compare(
-            vulnerabilities, result.matches
+            vulnerabilities,
+            result.matches,
         )
 
     return section
@@ -963,7 +1239,14 @@ def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
     with HttpClient(settings=settings) as http:
         key = settings.nvd_api_key.get_secret_value() if settings.has_nvd_key else None
         nvd = NvdClient(http, api_key=key) if use_nvd else None
-        nodes = RealNodes(root, settings, OsvClient(http), nvd=nvd, nvd_max=nvd_max)
+        nodes = RealNodes(
+            root,
+            settings,
+            OsvClient(http),
+            nvd=nvd,
+            nvd_max=nvd_max,
+            use_grype=use_grype,
+        )
         graph = build_scan_graph(nodes.mapping())
         state = graph.invoke(
             new_state(scan_id, target, config, use_syft=use_syft),
@@ -992,15 +1275,25 @@ def run_scan(root: Path, settings: Settings, *, scan_id: str = "scan",
     # utilisable seul, notamment par le script d'evaluation.
     report["grype"] = {"queried": False}
     if use_grype:
-        document = report.get("cyclonedx")
-        if document is None:
-            report["grype"] = {"queried": True, "available": grype.available(),
-                               "error": "aucun SBOM n'a ete produit par cette analyse"}
-        else:
-            with tempfile.TemporaryDirectory(prefix="agenticsbom-grype-") as dossier:
-                chemin = Path(dossier) / "sbom.cdx.json"
-                chemin.write_text(cyclonedx.dumps(document), encoding="utf-8")
-                report["grype"] = grype_section(chemin, report["vulnerabilities"])
+        result = nodes.grype_result
+
+        if result is None:
+            result = grype.GrypeResult(
+                available=grype.available(),
+                matches=[],
+                tool_version=None,
+                duration_s=0.0,
+                error="Aucun résultat Grype retourné par A2.",
+            )
+
+        report["grype"] = grype_result_section(
+            result,
+            [
+                vulnerability.model_dump(mode="json")
+                for vulnerability
+                in nodes.grype_comparison_vulnerabilities
+            ],
+        )
     return report
 
 

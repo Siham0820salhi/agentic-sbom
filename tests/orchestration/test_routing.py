@@ -499,6 +499,76 @@ class TestPerVulnerabilityPlans:
         plan = plan_reachability(state(vuln_result=self.two_vulns()))
         assert len(plan) == 2 and plan.join == Node.A3_COLLECT
 
+    def test_grype_only_vulnerability_is_sent_to_a3(self):
+        """A Grype-only detection must not be filtered before reachability."""
+        vuln = make_vuln(
+            vuln_id="CVE-2025-1234",
+            cve_id="CVE-2025-1234",
+            purl="pkg:pypi/example@1.0",
+            installed_version="1.0",
+        )
+
+        sbom = make_sbom(
+            components=[
+                comp(
+                    vuln.purl,
+                    "UNKNOWN",
+                    version="1.0",
+                )
+            ],
+            edges=[],
+            status="PARTIAL",
+        )
+
+        plan = plan_reachability(
+            state(
+                sbom=sbom,
+                vuln_result=vuln_result(vuln),
+            )
+        )
+
+        assert len(plan.items) == 1
+
+        task = plan.items[0]
+        assert task["vulnerability"] is vuln
+        assert task["vuln_id"] == vuln.vuln_id
+        assert task["purl"] == vuln.purl
+        assert task["in_primary_sbom"] is True
+        assert task["key"] == item_key(vuln.vuln_id, vuln.purl)
+
+    def test_grype_only_vulnerability_and_a3_finding_are_sent_to_a4(self):
+        """A Grype-only detection must receive an A4 remediation task."""
+        vuln = make_vuln(
+            vuln_id="CVE-2025-1234",
+            cve_id="CVE-2025-1234",
+            purl="pkg:pypi/example@1.0",
+            installed_version="1.0",
+        )
+
+        key = item_key(vuln.vuln_id, vuln.purl)
+        a3_finding = finding(status="UNKNOWN").model_copy(
+            update={
+                "vuln_id": vuln.vuln_id,
+                "purl": vuln.purl,
+            }
+        )
+
+        plan = plan_remediation(
+            state(
+                vuln_result=vuln_result(vuln),
+                findings={key: a3_finding},
+            )
+        )
+
+        assert len(plan.items) == 1
+
+        task = plan.items[0]
+        assert task["vulnerability"] is vuln
+        assert task["finding"] is a3_finding
+        assert task["key"] == key
+        assert task["vuln_id"] == vuln.vuln_id
+        assert task["purl"] == vuln.purl
+
     def test_remediation_one_task_per_vulnerability(self):
         plan = plan_remediation(state(vuln_result=self.two_vulns()))
         assert len(plan) == 2 and plan.join == Node.A4_CONSOLIDATE

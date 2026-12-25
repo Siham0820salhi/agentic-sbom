@@ -168,3 +168,85 @@ def test_run_scan_reports_syft_not_requested_when_disabled(monkeypatch, tmp_path
     assert report["syft"]["n_components"] == 0
     assert report["syft"]["comparison"] is None
     assert report["syft"]["error"] is None
+    assert report["grype"] == {"queried": False}
+
+def test_run_scan_uses_original_vulnerabilities_for_grype_comparison(
+    monkeypatch,
+    tmp_path,
+):
+    from agenticsbom import cli
+
+    original_vulnerability = {
+        "vuln_id": "CVE-2025-1234",
+        "aliases": [],
+        "purl": "pkg:pypi/example@1.0",
+    }
+
+    class FakeVulnerability:
+        def model_dump(self, mode="python"):
+            return original_vulnerability
+
+    class FakeNodes:
+        cyclonedx = None
+        grype_result = object()
+        grype_comparison_vulnerabilities = [
+            FakeVulnerability()
+        ]
+
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def mapping(self):
+            return {}
+
+    class FakeGraph:
+        def invoke(self, state, config):
+            return state
+
+    captured = {}
+
+    def fake_grype_result_section(result, vulnerabilities):
+        captured["result"] = result
+        captured["vulnerabilities"] = vulnerabilities
+        return {"queried": True}
+
+    monkeypatch.setattr(cli, "RealNodes", FakeNodes)
+    monkeypatch.setattr(
+        cli,
+        "build_scan_graph",
+        lambda mapping: FakeGraph(),
+    )
+    monkeypatch.setattr(
+        cli,
+        "build_report",
+        lambda scan_id, root, state: {
+            "status": "COMPLETED",
+            "vulnerabilities": [
+                original_vulnerability,
+                {
+                    "vuln_id": "GRYPE-ONLY-999",
+                    "aliases": [],
+                    "purl": "pkg:pypi/other@1.0",
+                },
+            ],
+        },
+    )
+    monkeypatch.setattr(
+        cli,
+        "grype_result_section",
+        fake_grype_result_section,
+    )
+
+    report = cli.run_scan(
+        tmp_path,
+        settings=cli.Settings.from_env({}),
+        use_grype=True,
+    )
+
+    assert report["grype"] == {"queried": True}
+
+    assert captured["vulnerabilities"] == [
+        original_vulnerability
+    ]
+
+    assert captured["vulnerabilities"] != report["vulnerabilities"]
