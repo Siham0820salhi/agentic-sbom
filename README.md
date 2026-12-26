@@ -77,7 +77,6 @@ Les éléments suivants ne doivent pas être considérés comme des fonctionnali
 - Analyse dynamique du comportement du projet.
 - Démonstration expérimentale indépendante de la précision et du rappel de la détection.
 
-Les cinq fichiers de prompts présents dans le projet ne signifient pas que les agents effectuent actuellement des appels à un modèle de langage.
 
 Pour connaître les limites détaillées et l'état des fonctionnalités, consulter [FEATURES.md](FEATURES.md) et [docs/limitations.md](docs/limitations.md).
 
@@ -187,13 +186,10 @@ Cette commande régénère les rapports à partir des données existantes. Elle 
 | [PIPELINE.md](PIPELINE.md) | Fonctionnement du pipeline et rôle des cinq agents. |
 | [AUDIT.md](AUDIT.md) | Informations relatives à l'audit du projet. |
 | [docs/architecture.md](docs/architecture.md) | Architecture du système. |
-| [docs/limitations.md](docs/limitations.md) | Limites connues et périmètre fonctionnel. |
-| [docs/threat_model.md](docs/threat_model.md) | Modèle de menace. |
 | [docs/step7_langgraph_workflow.md](docs/step7_langgraph_workflow.md) | Workflow LangGraph. |
 | [docs/step8_dashboard_design.md](docs/step8_dashboard_design.md) | Conception du tableau de bord. |
 | [docs/step9_pdf_report_design.md](docs/step9_pdf_report_design.md) | Conception du rapport PDF. |
 | [docs/step10_project_structure.md](docs/step10_project_structure.md) | Structure du projet. |
-| [docs/step11_backlog.md](docs/step11_backlog.md) | Backlog du projet. |
 
 ## Évaluation
 

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, Mapping, Optional, Sequence, Union
+from typing import Any, Mapping, Optional, Union
 
 from agenticsbom.orchestration.state import ScanState, item_key
 from agenticsbom.schemas import AdvisorySource, EnrichmentSource, SBOMQuality
@@ -34,8 +34,6 @@ REQUIRED_SECTIONS = (
 #: Narration is attempted at most twice, then the deterministic template is used.
 MAX_NARRATION_ATTEMPTS = 2
 
-#: NVD is queried by CVE; the batch bounds the size of one task.
-ENRICHMENT_BATCH_SIZE = 50
 
 
 class Node:
@@ -104,9 +102,6 @@ def _stop_after(state: ScanState) -> Optional[str]:
     config = state.get("run_config")
     return getattr(config, "stop_after", None)
 
-
-def _chunks(values: Sequence[str], size: int) -> list[list[str]]:
-    return [list(values[i:i + size]) for i in range(0, len(values), size)]
 
 
 def collect_cve_ids(state: ScanState) -> list[str]:
@@ -325,11 +320,11 @@ def plan_source_queries(state: ScanState) -> FanOut:
     )
 
 def plan_enrichment(state: ScanState) -> FanOut:
-    """Second step of A2: NVD by batch of CVE, then the priority signals.
+    """Second step of A2: one NVD task, then the priority signals.
 
     NVD depends on the CVE aliases found in the first step, which is why A2 needs two
-    steps rather than one. KEV is a single catalogue download; the identifiers are
-    passed so the client can filter without a second pass.
+    steps rather than one. The NVD client applies the per-scan CVE cap once, while
+    EPSS and KEV receive the complete CVE list.
     """
     cve_ids = collect_cve_ids(state)
     if not cve_ids:
@@ -340,8 +335,11 @@ def plan_enrichment(state: ScanState) -> FanOut:
     context = _context(state)
     items: list[Mapping[str, Any]] = []
     if AdvisorySource.NVD in enabled:
-        items.extend({**context, "source": AdvisorySource.NVD.value, "cve_ids": batch}
-                     for batch in _chunks(cve_ids, ENRICHMENT_BATCH_SIZE))
+        items.append({
+            **context,
+            "source": AdvisorySource.NVD.value,
+            "cve_ids": cve_ids,
+        })
     items.append({**context, "source": EnrichmentSource.EPSS.value, "cve_ids": cve_ids})
     items.append({**context, "source": EnrichmentSource.KEV.value, "cve_ids": cve_ids})
     return FanOut(node=Node.A2_ENRICH, join=Node.A2_CONSOLIDATE, items=tuple(items))
@@ -412,7 +410,7 @@ ROUTERS = (
 
 __all__ = [
     "Node", "FanOut", "dispatch",
-    "REQUIRED_SECTIONS", "MAX_NARRATION_ATTEMPTS", "ENRICHMENT_BATCH_SIZE",
+    "REQUIRED_SECTIONS", "MAX_NARRATION_ATTEMPTS",
     "collect_cve_ids", "missing_sections", "invalid_sections",
     "route_after_a1", "route_after_a1_build", "route_after_a2", "route_after_a3", "route_after_a4",
     "route_after_a5",

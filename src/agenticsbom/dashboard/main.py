@@ -460,11 +460,12 @@ def scan_form(directory: str) -> None:
         columns = st.columns(2)
         use_nvd = columns[0].toggle(
             "Enrichir avec NVD", value=False,
-            help="Ajoute les scores CVSS manquants. Sans clé d'API, NVD limite à "
-                 "5 requêtes par 30 secondes : l'analyse devient nettement plus lente.")
+            help="Ajoute les scores CVSS et les correspondances CPE disponibles. "
+                 "Le nombre de CVE s?lectionn?es est limit? par le plafond ci-dessous. "
+                 "Le connecteur espace les requ?tes selon la configuration NVD.")
 
         nvd_max = columns[1].number_input(
-            "Avis enrichis au maximum",
+            "Nombre maximal de CVE s?lectionn?es par NVD",
             1, 100, 10,
             disabled=not use_nvd,
         )

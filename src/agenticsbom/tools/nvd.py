@@ -4,14 +4,15 @@ NVD complète OSV, elle ne le remplace pas. Elle apporte deux choses qu'OSV ne d
 pas toujours : une **notation CVSS officielle du NIST**, et les **correspondances CPE**
 qui disent quels produits et quelles versions sont concernés.
 
-Contrainte opérationnelle décisive : sans clé d'API, NVD limite à **5 requêtes par
-30 secondes**. Enrichir cent avis prendrait donc une dizaine de minutes. L'enrichissement
-est pour cette raison :
+L'enrichissement NVD est d?sactiv? par d?faut (`--nvd` pour l'activer).
+Deux param?tres ind?pendants encadrent son utilisation :
 
-- **désactivé par défaut** (`--nvd` pour l'activer) ;
-- **plafonné** à un nombre d'avis, les plus sévères d'abord ;
-- **jamais bloquant** : un enrichissement qui échoue laisse la vulnérabilité telle
-  qu'OSV l'a donnée, et la couverture partielle est signalée.
+- **D?bit des requ?tes** : le connecteur espace les appels selon la configuration,
+  avec ou sans cl? d'API.
+- **Plafond du scan** : `--nvd-max` limite le nombre de CVE s?lectionn?es
+  (10 par d?faut). Ce plafond s'applique une seule fois au scan.
+- **Jamais bloquant** : un enrichissement qui ?choue laisse la vuln?rabilit? telle
+  qu'OSV l'a donn?e, et la couverture partielle est signal?e.
 
 NVD est interrogée **par identifiant CVE**. Un avis qui n'a pas d'alias CVE — un GHSA ou
 un PYSEC isolé — ne peut pas être enrichi, et c'est dit plutôt que masqué.
@@ -28,7 +29,7 @@ from agenticsbom.tools.http import HttpClient, HttpResult
 
 NVD_BASE = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 
-#: Sans clé : 5 requêtes / 30 s. Avec clé : 50 / 30 s. On reste en dessous.
+#: Espacement entre deux requ?tes NVD, selon la pr?sence d'une cl? API.
 DELAY_WITHOUT_KEY = 6.5
 DELAY_WITH_KEY = 0.7
 
@@ -130,8 +131,8 @@ class NvdClient:
         selected = list(cve_ids)[:max_cves]
         if len(cve_ids) > max_cves:
             notes.append(
-                f"NVD : {len(selected)} avis enrichis sur {len(cve_ids)} ; le plafond "
-                f"existe parce que NVD limite à 5 requêtes par 30 secondes sans clé.")
+                f"NVD : {len(selected)} CVE s?lectionn?es sur {len(cve_ids)} "
+                f"candidates (plafond configur? : {max_cves}).")
         if not self.api_key:
             notes.append("NVD interrogée sans clé d'API : débit réduit.")
 

@@ -188,7 +188,7 @@ class TraceEvent(Strict):
 # ------------------------------------------------------------------ agent 1
 class InventoryFile(Strict):
     """A dependency file seen in the target. Never its content: A1 reasons on names
-    and parse statuses only (see prompts/a1_sbom_strategy.md)."""
+    and parse statuses only."""
     path: str = Field(min_length=1, max_length=512)
     status: InventoryFileStatus
     ecosystem: Optional[Ecosystem] = None

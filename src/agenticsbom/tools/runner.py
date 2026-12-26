@@ -144,11 +144,26 @@ def run(
                            error=f"{tool} n'est pas installé sur ce poste")
 
     command = [chemin, *arguments]
+
+    # Grype utilise sa base locale pendant les scans.
+    # Les mises à jour sont effectuées séparément.
+    env = clean_environment()
+
+    if tool == "grype":
+        # Utiliser le cache situé sur D: pour éviter de saturer C:.
+        env["GRYPE_DB_CACHE_DIR"] = r"D:\GrypeCache\db"
+        env["TEMP"] = r"D:\GrypeTemp"
+        env["TMP"] = r"D:\GrypeTemp"
+
+        # Les mises à jour sont gérées séparément.
+        env["GRYPE_DB_AUTO_UPDATE"] = "false"
+        env["GRYPE_CHECK_FOR_APP_UPDATE"] = "false"
+
     from time import monotonic
     started = monotonic()
     try:
         completed = runner(command, capture_output=True, text=True, timeout=timeout_s,
-                           cwd=str(cwd) if cwd else None, env=clean_environment(),
+                           cwd=str(cwd) if cwd else None, env=env,
                            shell=False)
     except subprocess.TimeoutExpired:
         return ToolOutcome(tool=tool, returncode=-1, command=command,

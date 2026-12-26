@@ -237,7 +237,7 @@ class FakeNodes:
         attempt = self.count(Node.A5_NARRATE)
         update: dict[str, Any] = {"counters": {"a5_narrate_attempts": 1}}
         if self.toolbox is not None and getattr(state.get("run_config"), "uses_llm", False):
-            answer = self.toolbox.llm.complete_json("a5_report_narrator", {})
+            answer = self.toolbox.llm.complete_json("a5_test_narration", {})
             update["counters"]["llm_calls"] = 1
             if not answer.usable:  # deterministic fallback: the normal path
                 update["counters"]["llm_fallbacks"] = 1

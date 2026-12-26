@@ -82,7 +82,7 @@ class TestRequest:
         assert "apikey" not in calls[0].headers
 
     def test_the_delay_depends_on_the_key(self):
-        """Sans clé : 5 requêtes / 30 s. L'attente est donc beaucoup plus longue."""
+        """Sans cl?, le connecteur utilise un d?lai plus long entre les requ?tes."""
         assert client().delay == DELAY_WITHOUT_KEY
         assert client(api_key="k").delay == DELAY_WITH_KEY
 
