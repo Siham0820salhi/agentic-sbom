@@ -1,271 +1,265 @@
-# Étape 7 : conception du workflow LangGraph
+# Étape 7 — Workflow d'orchestration avec LangGraph
 
-**Statut : conception uniquement. Rien de ce document n'est implémenté.** Le seul code exécuté est un essai jetable (hors dépôt) qui a vérifié des comportements de l'API, listés au §0.
+## 1. Objectif
 
-## 0. Ce qui a été vérifié, et ce qui ne l'a pas été
+Cette étape présente le workflow d'orchestration d'AgenticSBOM, construit avec **LangGraph**.
 
-Essai réalisé dans un environnement Linux, Python 3.12.3, `langgraph 1.2.25`, `langgraph-checkpoint 4.3.2`, `langgraph-checkpoint-sqlite 3.1.3`, `aiosqlite 0.22.1`, `pydantic 2.14.4`, avec les vrais objets `Vulnerability` et `SBOMResult` du projet.
+L'objectif est de coordonner les différentes phases d'une analyse de dépendances logicielles et de vulnérabilités, depuis l'inventaire du projet jusqu'à la génération du rapport final.
 
-| # | Comportement | Résultat observé |
-|---|---|---|
-| 1 | Fan-out `Send` par source, réducteurs liste et fusion de dict | OK. Une source qui renvoie un statut typé `RATE_LIMITED` n'arrête pas les autres. |
-| 2 | **Piège** : un routeur qui renvoie `[]` (aucun `Send`) | Le nœud de jointure en aval **n'est pas exécuté**. Corrigé en renvoyant explicitement le nom du nœud de jointure quand la liste est vide (vérifié). |
-| 3 | `max_concurrency` dans la config | OK : avec 2, pic de 2 tâches parallèles sur 8 ; sans limite, pic de 8. |
-| 4 | Boucle proposition → validation → nouvel essai (3 maximum) dans un sous-graphe appelé par un nœud enveloppe, un par vulnérabilité | OK. |
-| 5 | `RetryPolicy` et `recursion_limit` | OK : 3 tentatives ; une boucle infinie lève `GraphRecursionError`. |
-| 6 | `interrupt()` + `AsyncSqliteSaver`, reprise après « redémarrage » (nouvelle connexion, nouveau graphe) | OK : `next == ('human',)`, reprise avec `Command(resume=...)`. **Le corps du nœud est exécuté deux fois.** |
-| 7 | Objets Pydantic dans le State, après aller-retour SQLite | Restitués en objets Pydantic, avec énumérations, tuples et datetimes avec fuseau. |
-| 8 | Sérialiseur | Par défaut, des messages « Deserializing unregistered type … will be blocked in a future version » apparaissent (6 lignes dans l'essai). Avec une **allow-list explicite** construite depuis `agenticsbom.schemas` (54 classes) : 0 message. |
+Le workflow repose sur cinq agents spécialisés :
 
-**Non vérifié** : Windows et Python 3.11, comportement exact du mode strict du sérialiseur (mon essai ne l'a pas fait bloquer, je ne conclus donc pas), sous-graphe utilisé directement comme nœud avec clés partagées, `step_timeout`, performance sur de gros états, compatibilité des checkpoints après un changement de schéma, idempotence des réducteurs par clé, interruption à l'intérieur d'une tâche `Send` (le design l'évite).
+- **A1 — SBOM** : inventaire des dépendances et construction du SBOM.
+- **A2 — Vulnerability Analysis** : recherche et consolidation des vulnérabilités.
+- **A3 — Reachability Analysis** : analyse statique de l'utilisation potentielle des dépendances.
+- **A4 — Remediation** : évaluation des possibilités de correction et des risques associés.
+- **A5 — Reporting** : préparation des résultats et génération des rapports.
 
-## 1. Principes
+L'orchestration permet de structurer les traitements, de transmettre les résultats entre les agents et de gérer les situations dans lesquelles les informations disponibles sont incomplètes.
 
-1. **Un seul graphe pour tous les modes.** `llm_mode=off` ne crée pas un autre graphe : les nœuds LLM prennent leur repli déterministe.
-2. **Les échecs attendus sont des valeurs, pas des exceptions** (`SourceStatus`, `UNKNOWN`, `coverage_partial`).
-3. **Les routeurs sont des fonctions pures** (`routing.py`) testables sans LangGraph ni LLM.
-4. **Aucun nœud n'a d'outil d'écriture sur le dépôt analysé.** Les sorties vont dans un répertoire séparé.
-5. **Aucun secret, aucun client réseau, aucun limiteur de débit dans le State.**
-6. **Un échec dans une tâche parallèle ne tue pas les autres** : chaque tâche `Send` est enveloppée.
-7. **Les nœuds doivent être idempotents** : après une reprise, un nœud repart du début de sa fonction.
-8. **Pas d'interruption à l'intérieur d'un fan-out.** Une seule revue humaine consolidée.
-9. **Toute boucle a un compteur et un plafond ;** `recursion_limit` est le filet de sécurité, pas le mécanisme normal.
-10. **Une absence de vulnérabilité connue ne conclut jamais que le projet est sûr.**
+## 2. Principes de fonctionnement
 
-## 2. State partagé
+Le workflow suit plusieurs principes :
 
-Un `TypedDict` (`ScanState`) dont les **valeurs** sont les objets Pydantic déjà testés. Les clés alimentées par du parallélisme ont un réducteur ; les autres s'écrasent.
+1. **Orchestration centralisée** : les différentes étapes sont coordonnées par LangGraph.
+2. **Agents spécialisés** : chaque agent possède une responsabilité précise dans le processus d'analyse.
+3. **Traitement déterministe** : le fonctionnement principal ne dépend pas d'un appel à un LLM.
+4. **Traçabilité** : les résultats et les informations nécessaires au suivi de l'analyse sont conservés.
+5. **Gestion des résultats incomplets** : une source indisponible ou une information manquante ne doit pas être interprétée comme une absence de vulnérabilité.
+6. **Séparation des responsabilités** : l'inventaire, l'enrichissement, l'analyse de reachability, la remédiation et le reporting sont traités séparément.
+7. **Sécurité de l'analyse** : le projet analysé n'est pas exécuté pour déterminer l'utilisation de ses dépendances.
 
-| Zone | Clé | Type | Réducteur |
-|---|---|---|---|
-| Entrée | `scan_id` | `str` | écrasement |
-| Entrée | `target` | `AnalysisTarget` | écrasement |
-| Entrée | `run_config` | `RunConfig` *(à créer)* | écrasement |
-| Suivi | `run_status` | `RunStatus` *(à créer)* | écrasement |
-| Suivi | `errors` | `list[NodeError]` *(à créer)* | concaténation |
-| Suivi | `events` | `list[TraceEvent]` *(à créer, sans secret)* | concaténation |
-| Suivi | `counters` | `dict[str, int]` (appels API, tokens, cache) | somme par clé |
-| A1 | `inventory` | `RepoInventory` *(à créer)* | écrasement |
-| A1 | `a1_choices`, `a1_choice_id` | `list[A1Choice]`, `str` | écrasement |
-| A1 | `sbom` | `SBOMResult` | écrasement |
-| A2 | `source_results` | `dict[source, SourceRawResult]` *(à créer)* | fusion par clé |
-| A2 | `availability` | `dict[source, SourceAvailability]` | fusion par clé |
-| A2 | `vuln_result` | `VulnerabilityResult` | écrasement |
-| A2 | `a2_issues` | `A2Reconciliation` | écrasement |
-| A3 | `findings` | `dict[(vuln_id, purl), ReachabilityFinding]` | **fusion par clé** |
-| A4 | `remediation_items` | `dict[(vuln_id, purl), RemediationItem]` | **fusion par clé** |
-| Revue | `review_queue`, `human_decisions` | `list[ReviewItem]`, `dict` *(à créer)* | écrasement, fusion |
-| A5 | `fact_sheet`, `sections`, `report_paths` | `FactSheet`, `dict[str, A5Section]`, `dict` | écrasement, fusion par clé |
+## 3. Vue générale du workflow
 
-**Choix : fusion par clé plutôt que concaténation de listes pour `findings` et `remediation_items`.** Un résultat réécrit deux fois (reprise, nouvel essai) remplace l'ancien au lieu d'être compté deux fois. Ce point est à tester.
-
-**Hors State :** clés API, clients HTTP, limiteurs de débit, connexions SQLite, contenu brut des fichiers du dépôt, textes bruts d'avis (relus à la demande depuis le cache).
-
-## 3. Graphe
+Le traitement suit le parcours général suivant :
 
 ```mermaid
 flowchart TD
-  S([START]) --> a1_detect --> a1_choose --> a1_build --> r1{route_after_a1}
-  r1 -->|INSUFFICIENT_DATA ou stop_after a1| finalize
-  r1 --> a2_plan
-  a2_plan -->|Send par source: OSV, GHSA, Grype| a2_query_source
-  a2_plan -->|aucune source activée| a2_merge
-  a2_query_source --> a2_merge
-  a2_merge -->|Send par lot de CVE: NVD, EPSS, KEV| a2_enrich
-  a2_merge -->|aucune CVE| a2_consolidate
-  a2_enrich --> a2_consolidate
-  a2_consolidate --> a2_reconcile --> r2{route_after_a2}
-  r2 -->|aucune vulnérabilité| a5_facts
-  r2 -->|stop_after a2| finalize
-  r2 -->|vulnérabilités| a3_analyze_vuln
-  a3_analyze_vuln -->|Send par vulnérabilité| a3_collect
-  a3_collect --> r3{route_after_a3}
-  r3 -->|stop_after a3| finalize
-  r3 --> a4_plan_vuln
-  a4_plan_vuln -->|Send par vulnérabilité| a4_consolidate
-  a4_consolidate --> r4{route_after_a4}
-  r4 -->|revue nécessaire et mode interactif| human_review
-  r4 --> a5_facts
-  human_review --> a5_facts
-  a5_facts --> a5_narrate --> a5_validate --> r5{route_after_a5}
-  r5 -->|échec, moins de 2 essais| a5_narrate
-  r5 --> a5_export --> finalize --> E([END])
+    START([Début de l'analyse])
+    A1["A1 — SBOM<br/>Inventaire des dépendances"]
+    A2["A2 — Vulnerability Analysis<br/>OSV et sources complémentaires"]
+    A3["A3 — Reachability Analysis<br/>Analyse statique"]
+    A4["A4 — Remediation<br/>Évaluation des corrections"]
+    A5["A5 — Reporting<br/>Synthèse et génération des rapports"]
+    END([Fin de l'analyse])
+
+    START --> A1
+    A1 --> A2
+    A2 --> A3
+    A3 --> A4
+    A4 --> A5
+    A5 --> END
 ```
 
-### Sous-graphe A3, un par vulnérabilité (nœud enveloppe)
+Ce schéma représente les grandes responsabilités fonctionnelles. Les conditions de routage, les traitements facultatifs et la gestion des erreurs sont pris en charge par l'orchestration.
 
-```mermaid
-flowchart TD
-  s([START]) --> pkg[package_level: imports, chemin, parent importé] --> q{niveau fonction possible?}
-  q -->|non| fin[construire le finding]
-  q -->|oui| det[symboles déclarés par l'avis, extraction déterministe] --> val[validate_symbol: existence + lien, par code]
-  val --> r{validé ?}
-  r -->|oui| call[recherche d'appels AST] --> fin
-  r -->|non, llm_mode actif, essai < 3| llm[llm_propose, hypothèses] --> val
-  r -->|non, sinon| fin
-  fin --> e([END])
-```
+## 4. Responsabilités des agents
 
-Le LLM n'intervient que dans la boucle `llm_propose → validate_symbol`, jamais dans la décision de statut.
+### 4.1. A1 — Construction du SBOM
 
-## 4. Nœuds
+A1 identifie les dépendances du projet analysé et construit son inventaire logiciel.
 
-| Nœud | Agent | Nature | Écrit |
-|---|---|---|---|
-| `a1_detect` | A1 | code | `inventory`, `a1_choices` |
-| `a1_choose` | A1 | code ; LLM seulement pour départager des options de même rang | `a1_choice_id` |
-| `a1_build` | A1 | code (lockfile, manifeste, Syft, qualité) | `sbom` |
-| `a2_plan` / `a2_query_source` / `a2_merge` | A2 | code (connecteurs) | `source_results`, `availability` |
-| `a2_enrich` | A2 | code (NVD par CVE, EPSS, KEV) | `source_results`, `availability` |
-| `a2_consolidate` | A2 | code (normalisation, déduplication, `version_matcher`) | `vuln_result` |
-| `a2_reconcile` | A2 | LLM optionnel, sinon divergences brutes | `a2_issues` |
-| `a3_analyze_vuln` | A3 | sous-graphe, code + boucle LLM bornée | `findings` |
-| `a3_collect` | A3 | code (alimente `review_queue`) | `review_queue` |
-| `a4_plan_vuln` | A4 | code construit les options ; LLM s'il reste 2 options valides ou plus | `remediation_items` |
-| `a4_consolidate` | A4 | code (regroupe par paquet, moteur de risque) | `remediation_items`, `review_queue` |
-| `human_review` | – | interruption | `human_decisions` |
-| `a5_facts` | A5 | code (tous les chiffres) | `fact_sheet` |
-| `a5_narrate` / `a5_validate` | A5 | LLM ou gabarit / code | `sections` |
-| `a5_export` | A5 | code (PDF, JSON, CycloneDX) | `report_paths` |
-| `finalize` | – | code (statut final, écriture en base) | `run_status` |
+Ses responsabilités comprennent notamment :
 
-## 5. Arêtes conditionnelles
+- L'identification des fichiers de dépendances pris en charge.
+- L'extraction des dépendances directes et transitives.
+- La résolution des versions lorsque les informations disponibles le permettent.
+- La prise en compte des lockfiles et des informations de résolution.
+- La production d'un SBOM au format CycloneDX 1.5.
+- L'évaluation de la qualité et de la couverture de l'inventaire.
 
-| Routeur | Après | Condition | Destination |
-|---|---|---|---|
-| `route_after_a1` | A1 | SBOM `INSUFFICIENT_DATA` | `finalize` avec `STOPPED_INSUFFICIENT_DATA` et erreur explicite |
-| | | SBOM `PARTIAL` | continue ; la qualité est transmise à A2 |
-| | | `stop_after == "a1"` | `finalize` |
-| `route_after_a2` | A2 | aucune vulnérabilité | `a5_facts`, **sans conclure « sûr »** (`no_vulnerability_found_is_conclusive` décide du texte) |
-| | | source indisponible | continue ; la couverture partielle est portée par `availability` |
-| | | versions inconnues | marquées `UNVERIFIED` avec `missing_info` ; une recherche de complément déterministe est tentée au plus 2 fois |
-| | | `stop_after == "a2"` | `finalize` |
-| `route_after_a3` | A3 | REACHABLE | transmis à A4 avec preuves et priorité |
-| | | NOT_DEMONSTRATED | conservé avec preuves et limites, transmis à A4 |
-| | | UNKNOWN | analyse complémentaire déjà faite dans le sous-graphe (3 essais), puis ajouté à `review_queue` |
-| `route_after_a4` | A4 | `requires_human_validation` et mode interactif | `human_review` |
-| | | option compatible | recommandée |
-| | | option avec risque de compatibilité | option suivante dans l'ordre du code ; sinon `MANUAL_REVIEW` ou `NO_FIX_AVAILABLE` |
-| `route_after_a5` | A5 | validation des faits échouée | nouvel essai (2 maximum), puis gabarit |
+Le résultat de cette étape constitue l'entrée principale de l'analyse des vulnérabilités.
 
-## 6. Parallélisme
+### 4.2. A2 — Recherche et consolidation des vulnérabilités
 
-| Fan-out | Par | Condition | Remarque |
-|---|---|---|---|
-| Étape 1 de A2 | source (OSV, GHSA, Grype) | toujours | OSV utilise `querybatch` : une requête pour plusieurs paquets, pas un `Send` par paquet |
-| Étape 2 de A2 | lot de CVE (NVD, EPSS, KEV) | après l'étape 1 | NVD **dépend** des alias CVE d'OSV, d'où deux étapes ; KEV est un seul téléchargement |
-| A3 | vulnérabilité | si vulnérabilités | un nœud enveloppe appelle le sous-graphe |
-| A4 | vulnérabilité | si vulnérabilités | regroupement par paquet en code, après |
+A2 recherche les vulnérabilités associées aux composants identifiés dans le SBOM.
 
-Règles : `max_concurrency` limite les tâches du graphe ; un **limiteur de débit global par API** (jeton + sémaphore), placé dans la couche `tools/`, limite les appels réels. Les deux sont nécessaires. Tout routeur qui peut renvoyer une liste vide **renvoie le nom du nœud de jointure** (piège vérifié). Les appels LLM ont leur propre sémaphore et un budget compté dans `counters`.
+Les principales responsabilités sont :
 
-## 7. Boucles et limites
+- L'interrogation d'OSV comme source principale.
+- L'utilisation facultative de NVD.
+- La normalisation des résultats provenant des sources.
+- La consolidation et la déduplication des informations.
+- La prise en compte des versions et des informations manquantes.
+- Le suivi de la disponibilité des sources.
 
-| Boucle | Plafond | À l'épuisement |
-|---|---|---|
-| Symboles A3 (proposition, validation) | 3 essais | `UNKNOWN` au niveau fonction, limites écrites |
-| Récupération de versions manquantes A2 | 2 tours | versions laissées inconnues |
-| Sortie LLM invalide (tous agents) | 2 réessais | repli déterministe |
-| Narration A5 | 2 essais | gabarit |
-| Retry HTTP (429, 5xx, timeout) | dans `tools/`, avec `Retry-After` et backoff exponentiel | source marquée `RATE_LIMITED` ou `UNAVAILABLE` |
-| Garde-fou global | `recursion_limit` | `GraphRecursionError`, run `FAILED` avec résultats partiels |
+Les intégrations facultatives permettent également de compléter ou de comparer les résultats selon la configuration de l'analyse.
 
-**Décision :** les retries réseau vivent **uniquement** dans la couche `tools/`, pas dans `RetryPolicy` de LangGraph, pour ne pas empiler deux niveaux de tentatives. `RetryPolicy` fonctionne (vérifié) mais n'est pas utilisé.
+Une source indisponible ne signifie pas qu'un composant ne présente aucune vulnérabilité. La couverture de l'analyse doit tenir compte de ces indisponibilités.
 
-## 8. Revue humaine
+### 4.3. A3 — Analyse de reachability
 
-- **MVP : un seul nœud `human_review`**, avant A5, qui regroupe les éléments à revoir (A3 `UNKNOWN` prioritaires, A4 `requires_human_validation`).
-- Charge utile de l'interruption : identifiants et résumés courts, jamais de secret.
-- Réponse : `HumanDecision` par élément *(à créer)* : `ACKNOWLEDGED`, `APPROVED`, `REJECTED`, plus une note.
-- **Une décision humaine ne change jamais un statut d'atteignabilité** (aucune preuve de code n'est produite). Elle fixe un statut de revue.
-- **Mode non interactif** (`interactive=False`) : pas d'interruption ; les éléments restent `PENDING_HUMAN_REVIEW` dans le rapport. C'est obligatoire pour l'évaluation et les tests.
-- `human_review` ne fait rien d'autre que calculer avant `interrupt()` (le corps est exécuté deux fois).
-- Amélioration : approbation d'une résolution contrôlée de dépendances (A1).
+A3 cherche à déterminer si l'utilisation d'un composant potentiellement vulnérable est démontrée par les éléments statiques disponibles dans le projet.
 
-## 9. Checkpoints et persistance
+L'analyse repose notamment sur :
 
-- `AsyncSqliteSaver`, fichier **séparé** de la base applicative SQLAlchemy (`output/checkpoints.db`). `thread_id = scan_id`.
-- Sérialiseur : `JsonPlusSerializer(allowed_msgpack_modules=...)` avec une liste **générée** à partir des classes de `agenticsbom.schemas` (vérifié : 0 message d'avertissement).
-- Test à prévoir : aucun avertissement « unregistered type » dans un run complet.
-- Un checkpoint écrit avant un changement de schéma peut devenir illisible : un scan interrompu n'est pas repris après une mise à jour du code (non vérifié ; à documenter).
-- Dépendances à ajouter à `pyproject.toml` à l'implémentation : `langgraph`, `langgraph-checkpoint-sqlite`, avec versions fixées.
+- Les dépendances et les relations entre composants.
+- Les informations d'importation disponibles.
+- Les indices d'utilisation identifiables dans le code source.
+- Les limites de l'analyse statique.
 
-## 10. Gestion des erreurs
+L'analyse actuelle est principalement **au niveau du package**. Elle ne démontre pas systématiquement qu'une fonction vulnérable est effectivement appelée pendant l'exécution.
 
-| Catégorie | Exemple | Traitement |
-|---|---|---|
-| Attendue | source 429, SBOM partiel, symbole non validé | valeur typée dans le State, le flux continue |
-| Transitoire | timeout réseau | retry dans `tools/`, puis statut de source |
-| Inattendue dans une tâche parallèle | exception dans une analyse A3 | l'enveloppe la capte : finding `UNKNOWN` avec limite « erreur d'analyse » et `NodeError` ; les autres tâches continuent |
-| Inattendue dans un nœud séquentiel | bug | propagée ; le checkpoint permet de relancer à partir du dernier pas réussi |
-| LLM indisponible ou budget épuisé | quota gratuit atteint | repli déterministe, événement enregistré |
+Les statuts utilisés doivent donc être interprétés avec prudence :
 
-`RunStatus` : `RUNNING`, `WAITING_HUMAN`, `COMPLETED`, `COMPLETED_PARTIAL`, `STOPPED_INSUFFICIENT_DATA`, `FAILED`. `finalize` calcule `COMPLETED_PARTIAL` par une règle déterministe : une source en échec, un SBOM non `COMPLETE`, une erreur de nœud, ou un `UNKNOWN` dû à une erreur.
-
-## 11. Modes et configurations d'évaluation
-
-`RunConfig` : `llm_mode` (`off`, `cloud`, `local`), `interactive`, `enable_function_level`, `enabled_sources`, `max_concurrency`, `llm_budget`, `stop_after`.
-
-| Besoin | Réalisation |
+| Statut | Signification |
 |---|---|
-| Configuration A (Grype seul) | script de référence hors graphe, qui appelle l'outil Grype directement |
-| Configuration B | graphe, `llm_mode=off` |
-| Configuration C | graphe, `llm_mode=cloud` ou `local` |
-| Détection : Grype seul contre Agent 2 | graphe avec `stop_after="a2"` |
+| `POTENTIALLY_USED` | Des indices suggèrent une utilisation potentielle du composant. |
+| `NOT_DEMONSTRATED` | L'utilisation n'a pas été démontrée par l'analyse effectuée. |
+| `UNKNOWN` | Les informations disponibles ne permettent pas de conclure. |
 
-## 12. Sécurité dans le graphe
+Le statut `REACHABLE` n'est pas produit par l'analyse actuelle.
 
-- Liste d'outils explicite par nœud ; aucun nœud n'écrit dans le dépôt ni n'exécute de commande produite par un LLM.
-- Les textes d'avis, README et diffs sont des données non fiables, passés au LLM encadrés par `<untrusted_data>` ; seul un sous-ensemble minimal part vers un LLM cloud.
-- Les sorties LLM passent par Pydantic, puis par les contrôles croisés, avant d'entrer dans le State.
-- Le State ne contient ni clé API ni contenu brut du dépôt.
+En particulier, `NOT_DEMONSTRATED` ne signifie pas que le composant est définitivement inutilisé ou qu'il ne présente aucun risque.
 
-## 13. Disposition du code (à créer dans les étapes suivantes)
+### 4.4. A4 — Évaluation de la remédiation
 
-```
-src/agenticsbom/
-├── orchestration/  state.py · routing.py (fonctions pures) · graph.py · a3_subgraph.py · config.py
-├── agents/         a1_*.py … a5_*.py (nœuds ; appellent tools/ et services/)
-├── tools/          osv.py · nvd.py · ghsa.py · grype.py · syft.py · epss_kev.py · ratelimit.py · llm_client.py
-└── storage/        modèles SQLAlchemy, checkpointer
-```
+A4 exploite les informations issues des étapes précédentes pour évaluer les possibilités de correction.
 
-## 14. Stratégie de tests du graphe
+Ses responsabilités comprennent :
 
-1. Tests unitaires des routeurs (fonctions pures, sans LangGraph).
-2. Tests de graphe avec **outils factices et LLM factice** : chemin sans LLM, source en échec, SBOM insuffisant, zéro vulnérabilité, fan-out vide.
-3. Test de reprise : interruption puis reprise avec une nouvelle connexion.
-4. Test d'idempotence : réexécuter un nœud ne double pas les résultats (fusion par clé).
-5. Test d'invariant : aucun nœud n'écrit dans le dépôt analysé ; aucun secret dans les événements ni dans le State.
-6. Test du sérialiseur : aucun avertissement de type non enregistré.
+- L'identification des dépendances concernées.
+- L'évaluation des possibilités de mise à jour.
+- La prise en compte des informations de vulnérabilité.
+- L'analyse des risques et des contraintes de compatibilité disponibles.
+- La préparation de recommandations de remédiation.
 
-## 15. MVP et améliorations
+Une recommandation ne constitue pas une garantie que la mise à jour est compatible avec toutes les fonctionnalités du projet.
 
-| MVP | Améliorations |
+La décision finale doit tenir compte du contexte technique et des validations nécessaires.
+
+### 4.5. A5 — Génération des rapports
+
+A5 rassemble les résultats produits par les agents et prépare leur restitution.
+
+Cette étape comprend :
+
+- La synthèse des informations du SBOM.
+- La présentation des vulnérabilités détectées.
+- La restitution des résultats de reachability.
+- La présentation des recommandations de remédiation.
+- La prise en compte des limites et des informations manquantes.
+- La génération des rapports HTML et PDF.
+
+Les rapports doivent distinguer les résultats confirmés, les résultats potentiels et les informations inconnues.
+
+## 5. Gestion des résolutions de dépendances
+
+Le workflow prend en compte deux modes de résolution.
+
+| Mode | Fonctionnement |
 |---|---|
-| Graphe complet avec modes `llm_mode=off` et `cloud` | `local` (Ollama) |
-| Fan-out par source, par CVE, par vulnérabilité | Combinaison avancée et optimisation des lots |
-| Boucle A3 bornée | Niveau fonction hors Python |
-| `human_review` unique, mode non interactif | Approbation de la résolution contrôlée (A1) |
-| Checkpoints SQLite et reprise | Comparaison d'historique entre scans |
+| `selected` | Utilise la résolution sélectionnée pour l'analyse. |
+| `all_variants` | Préserve les différentes variantes de résolution présentes dans le lockfile UV. |
 
-## 16. Difficultés et risques de cette étape
+Le mode `selected` constitue le mode par défaut.
 
-- **Piège du fan-out vide** : vérifié et traité, mais tout nouveau routeur peut le réintroduire. D'où le test dédié.
-- **Reprise et effets de bord** : un nœud repart du début après une interruption. Un nœud qui appelle une API payante ou écrit avant `interrupt()` répéterait l'action.
-- **Sérialisation** : le comportement strict du sérialiseur n'est pas vérifié ; l'allow-list évite les avertissements mais doit être regénérée à chaque nouveau modèle.
-- **Checkpoints et évolution du schéma** : un scan interrompu peut devenir irrécupérable après une modification du code.
-- **Quotas gratuits** : les appels LLM peuvent s'épuiser en cours de run ; le repli déterministe est donc le chemin normal sous contrainte, pas une exception.
-- **Données manquantes** : peu d'avis OSV pour PyPI nomment un symbole vulnérable (hypothèse non vérifiée sur de vraies données). Beaucoup de résultats seront `UNKNOWN` au niveau fonction.
-- **Parallélisme** : le gain réel n'est pas mesuré ; il dépendra des limites des API.
-- **Faux négatifs** : l'analyse statique rate les appels dynamiques et la réflexion ; `NOT_DEMONSTRATED` ne prouve rien.
-- **Nouveaux contrats non testés** : `RunConfig`, `NodeError`, `TraceEvent`, `RepoInventory`, `SourceRawResult`, `HumanDecision`, `ReviewItem` n'existent pas encore.
-- **Prompt injection** : défendue au niveau des contrats ; sa résistance sémantique reste non testée avec un vrai LLM.
+Le mode `all_variants` permet de conserver plusieurs variantes dépendant des marqueurs d'environnement, plutôt que de sélectionner arbitrairement une seule version.
 
-## 17. Statuts à ajouter à `FEATURES.md`
+Ce mode ne peut pas être combiné avec l'option `--python-version`, car les deux paramètres correspondent à des stratégies de résolution différentes.
 
-| Fonctionnalité | Statut |
+Lorsque plusieurs variantes sont conservées, la qualité et la portée du SBOM doivent être interprétées en tenant compte de cette multiplicité.
+
+## 6. Gestion des erreurs et de la couverture
+
+Le workflow doit distinguer les erreurs techniques, les indisponibilités de sources et les limites intrinsèques de l'analyse.
+
+Quelques exemples :
+
+| Situation | Conséquence |
 |---|---|
-| Conception du workflow LangGraph (ce document) | conception, non implémentée |
-| Comportements LangGraph vérifiés (essai jetable, Linux) | PARTIALLY_VALIDATED (non vérifiés sous Windows) |
-| Graphe, nœuds, routeurs, sous-graphe A3, revue humaine | NOT_SUPPORTED (non implémentés) |
+| Source de vulnérabilités indisponible | Couverture potentiellement incomplète. |
+| Informations de version manquantes | Correspondance de vulnérabilité incertaine. |
+| SBOM partiel | Inventaire incomplet des dépendances. |
+| Analyse statique insuffisante | Résultat de reachability potentiellement `UNKNOWN`. |
+| Informations de remédiation insuffisantes | Recommandation limitée ou incertaine. |
+
+Les raisons d'une couverture incomplète doivent être conservées et présentées dans les résultats lorsque cela est pertinent.
+
+Un résultat sans vulnérabilité détectée ne constitue pas une preuve que le projet est sécurisé.
+
+## 7. Parallélisme et intégrations externes
+
+Certaines opérations peuvent faire intervenir plusieurs sources ou traitements indépendants.
+
+Le parallélisme permet notamment d'organiser les recherches et les enrichissements lorsque leur exécution indépendante est possible.
+
+Les intégrations externes comprennent notamment :
+
+| Outil ou source | Rôle |
+|---|---|
+| OSV | Recherche principale de vulnérabilités. |
+| NVD | Source complémentaire facultative. |
+| Syft | Inventaire logiciel complémentaire et comparaison du SBOM. |
+| Grype | Analyse externe des vulnérabilités et comparaison des résultats. |
+
+Syft et Grype sont des intégrations complémentaires et facultatives. Ils ne remplacent pas les responsabilités des agents A1 et A2.
+
+La disponibilité de ces outils dépend de leur configuration et de leur présence dans l'environnement d'exécution.
+
+## 8. Persistance et traçabilité
+
+L'application utilise une persistance SQLite pour les informations de suivi et les mécanismes de checkpointing de l'orchestration.
+
+Il faut distinguer :
+
+- **Les résultats d'analyse** : informations produites pendant le scan et artefacts exportés.
+- **Les checkpoints** : informations utilisées par l'orchestration pour conserver son état.
+- **La base applicative** : données persistées par les composants de stockage.
+
+Ces éléments ont des responsabilités différentes et ne doivent pas être confondus.
+
+Les fichiers de sortie et les données de suivi sont gérés dans les emplacements prévus par la configuration de l'application.
+
+## 9. Sécurité de l'orchestration
+
+Le workflow applique plusieurs précautions :
+
+- Le dépôt analysé est traité comme une entrée non fiable.
+- Le code du projet analysé n'est pas exécuté pour déterminer la reachability.
+- Les opérations d'analyse et les sorties sont séparées du dépôt cible.
+- Les intégrations externes sont facultatives et dépendent de la configuration.
+- Les erreurs et les indisponibilités doivent être distinguées des résultats négatifs.
+- Les recommandations produites ne doivent pas être considérées comme des modifications automatiquement appliquées au dépôt.
+
+L'objectif est d'évaluer les risques sans transformer le processus d'analyse en exécution du projet cible.
+
+## 10. Tests et validation
+
+La validation du workflow doit couvrir les différentes étapes et leurs interactions.
+
+Les catégories de tests importantes sont :
+
+1. **Tests des agents** : vérifier les responsabilités et les résultats de chaque agent.
+2. **Tests de l'orchestration** : vérifier le passage des données entre les étapes.
+3. **Tests de routage** : vérifier les chemins conditionnels et les arrêts anticipés.
+4. **Tests des erreurs** : vérifier le comportement face aux sources indisponibles et aux résultats incomplets.
+5. **Tests de résolution** : vérifier les modes `selected` et `all_variants`.
+6. **Tests de persistance** : vérifier les données de suivi et les checkpoints.
+7. **Tests de bout en bout** : exécuter le workflow sur des projets de test représentatifs.
+8. **Tests de sécurité** : vérifier que l'analyse ne provoque pas l'exécution du code du projet cible.
+
+Les résultats de validation doivent être consultés dans la suite de tests et les rapports d'évaluation correspondants, plutôt que reproduits ici sous forme de compteurs susceptibles de devenir obsolètes.
+
+## 11. Limites actuelles
+
+Le workflow présente plusieurs limites qu'il est important de communiquer :
+
+- La reachability reste principalement une analyse statique au niveau du package.
+- L'absence de preuve d'utilisation ne prouve pas l'absence d'utilisation réelle.
+- Les appels dynamiques, la réflexion et certains mécanismes d'exécution peuvent échapper à l'analyse statique.
+- La qualité des résultats dépend des informations fournies par les sources externes.
+- Les versions inconnues ou les variantes de résolution peuvent limiter la précision des correspondances.
+- Une recommandation de remédiation nécessite une validation dans le contexte réel du projet.
+
+Ces limites doivent être prises en compte lors de l'interprétation des rapports.
+
+## 12. Documents associés
+
+- [README.md](../README.md) : présentation générale et démarrage du projet.
+- [FEATURES.md](../FEATURES.md) : fonctionnalités et niveau de maturité.
+- [PIPELINE.md](../PIPELINE.md) : description détaillée du pipeline.
+- [docs/architecture.md](architecture.md) : architecture logicielle.
+- [docs/threat_model.md](threat_model.md) : sécurité et modèle de menace.
+- [docs/step8_dashboard_design.md](step8_dashboard_design.md) : conception et fonctionnement du dashboard.
+- [docs/step9_pdf_report_design.md](step9_pdf_report_design.md) : génération et présentation des rapports.
+- [docs/step10_project_structure.md](step10_project_structure.md) : structure du projet.

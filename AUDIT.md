@@ -149,33 +149,149 @@ qu'elles sont le sujet et non l'outillage.
 
 ---
 
-## 7. Suivi après audit
+## 7. Suivi après audit — évolutions et vérifications
 
-Cette matrice est un **constat daté**. Elle n'est pas réécrite au fil des corrections :
-un audit qu'on met à jour ne prouve plus rien. Les écarts traités depuis sont donc
-consignés ici, avec leur preuve.
+> **Périmètre de lecture :** les sections 1 à 6 décrivent l'état du projet lors de l'audit initial du 11 décembre 2026, avant les modifications. Les statuts et les lacunes qui y figurent ne doivent donc pas être interprétés comme une description complète de l'implémentation actuelle. Cette section retrace les corrections et évolutions postérieures.
 
-| Date | Écart | Ce qui a été fait | Preuve |
-|---|---|---|---|
-| 2026-12-11 | **Rang 1 — 0 dépendance transitive analysée** | Second corpus `evaluation/corpus_locked`, décrit par `uv.lock`, avec graphe réel jusqu'à la profondeur 4. Le corpus de référence et ses chiffres publiés sont inchangés. | `evaluation/results_locked/RESULTS.md` ; `services/metrics.py` et ses 20 tests. Résultat : l'atteignabilité dépriorise les directes à 78 % et les transitives à 49 % |
-| 2026-12-11 | **Rang 2 — Syft non intégré** | `tools/runner.py` (porte d'exécution d'outils externes, prévue par l'architecture depuis l'étape 10) et `tools/syft.py` ; option `--syft`, désactivée par défaut | `tests/tools/test_runner.py` (50 tests), `tests/tools/test_syft.py` (24 tests), 2 tests `live` contre Syft 1.57.2, scan réel `output/scans/syft-essai/` : **18 composants sur 18 confirmés** |
+### 7.1. Traitement des cinq points identifiés
 
-| 2026-12-11 | **Rang 3 — Grype non intégré** | `tools/grype.py` ; option `--grype`, désactivée par défaut. Grype analyse le SBOM produit par le projet, pas le dossier, de sorte que les deux analyses portent sur les mêmes composants | `tests/tools/test_grype.py` (25 tests + 1 `live`), scan réel `output/scans/trois-sources/` : 87 avis chez nous, 50 chez Grype, **1 de chaque côté seulement** |
-| 2026-12-11 | **Rang 5 — anomalie §3.1** | **Confirmée par la mesure**, puis corrigée. `a2_query_source` ne lisait pas son `payload` : avec `--nvd`, OSV était interrogée deux fois | `tests/orchestration/test_source_fanout.py` : 3 tests exécutant le graphe complet, écrits **avant** le correctif et rouges à ce moment-là |
+| Point initial | Évolution constatée | État |
+|---|---|---|
+| Dépendances transitives insuffisamment évaluées | Corpus complémentaire avec fichiers de verrouillage et analyse des dépendances transitives. Ajout du mode `all_variants` pour conserver les variantes de résolution et leurs relations conditionnelles. | Traité, avec limites explicites |
+| Intégration de Syft | Ajout de `tools/syft.py`, du runner et du nœud `A1_SYFT`. Option CLI `--syft`. Inventaire complémentaire comparé au SBOM principal ; les composants supplémentaires peuvent alimenter l'analyse OSV. | Intégré, optionnel |
+| Intégration de Grype | Ajout de `tools/grype.py`. Grype analyse le SBOM CycloneDX produit par AgenticSBOM. Les détections sont intégrées sans supprimer les avis existants. Option CLI `--grype`. | Intégré, optionnel |
+| Validation du format CycloneDX | Ajout de tests dédiés à la validation contre les schémas CycloneDX 1.5. | Tests dédiés présents |
+| Anomalie du fan-out des sources A2 | Correction de `a2_query_source` afin que chaque tâche interroge la source indiquée dans son payload, au lieu d'interroger systématiquement OSV. Ajout de tests du graphe complet. | Corrigé |
 
-### Découvert en traitant le rang 3
+### 7.2. Syft : inventaire complémentaire
 
-Brancher Grype a mis au jour un défaut de comptage que personne n'avait vu : **45 % des
-609 avis du corpus de référence sont la même faille rapportée deux fois**, une fois sous
-`GHSA-…` et une fois sous `PYSEC-…`. Il y a **333 vulnérabilités distinctes** derrière
-les 609 avis.
+L'intégration est visible dans :
 
-Les deux comptages sont désormais publiés. Le chiffre de 609 n'est pas corrigé : il
-reste exact pour ce qu'il mesure, des enregistrements d'avis. Le taux de dépriorisation
-de 80 % n'est pas affecté, les doublons figurant des deux côtés du rapport.
+- `src/agenticsbom/tools/syft.py` : exécution de Syft, lecture de sa sortie JSON CycloneDX, nettoyage des données et comparaison des composants ;
+- `src/agenticsbom/cli.py` : nœud `a1_syft`, branchement dans le graphe et option `--syft` ;
+- `tests/tools/test_syft.py` et `tests/orchestration/test_a1_syft.py` : tests du module et de son intégration.
 
-| 2026-12-11 | **Rang 4 — CycloneDX jamais validé** | Validation contre les trois schémas officiels 1.5, versés au dépôt pour rester hors ligne | `tests/reporting/test_cyclonedx_schema.py` (18 tests). **Tous les documents produits sont conformes**, et 7 sondes prouvent que le validateur détecte un défaut avant que cette conformité soit invoquée |
+Syft est utilisé comme **second avis sur l'inventaire**. Il ne remplace pas le générateur SBOM du projet. Les différences entre les deux inventaires sont conservées et présentées comme des écarts à examiner, sans supposer qu'un outil a nécessairement raison.
 
-**Les cinq écarts de la matrice sont traités.** Restent les limites assumées et
-documentées : GHSA, EPSS et KEV non interrogées, aucun modèle de langage, pas de
-stockage persistant, et un corpus construit pour l'exercice sans vérité terrain.
+L'activation de Syft reste facultative. Son absence est représentée explicitement dans le résultat du scan.
+
+### 7.3. Grype : comparaison indépendante des vulnérabilités
+
+L'intégration est visible dans :
+
+- `src/agenticsbom/tools/grype.py` : exécution, lecture du rapport JSON et extraction des détections ;
+- `src/agenticsbom/cli.py` : exécution pendant A2, intégration des résultats et construction de la section Grype du rapport ;
+- `tests/tools/test_grype.py` : tests du module.
+
+Grype reçoit le SBOM CycloneDX produit par AgenticSBOM, et non directement le répertoire du projet. Cette approche permet de comparer les résultats sur un inventaire commun.
+
+Les avis trouvés par un seul outil ne sont pas supprimés. Le rapprochement s'appuie sur les identifiants et leurs alias, et non sur une simple correspondance de noms de paquets.
+
+La comparaison ne constitue pas une preuve de confirmation indépendante : les sources de vulnérabilités peuvent partager des données. Grype reste une option activée avec `--grype`.
+
+### 7.4. Dépendances transitives et résolutions conditionnelles
+
+Le traitement est implémenté dans `src/agenticsbom/services/sbom_builder.py`.
+
+Le mode `selected` permet de construire un inventaire associé à une résolution sélectionnée. Le mode `all_variants` conserve les différentes variantes de paquets et leurs relations conditionnelles.
+
+Dans ce second mode :
+
+- les variantes de résolution sont préservées ;
+- les relations conditionnelles sont représentées par des `ConditionalEdge` ;
+- une relation ambiguë n'est pas inventée lorsqu'une dépendance correspond à plusieurs variantes ;
+- les types de dépendances restent `UNKNOWN` lorsque l'environnement n'a pas été sélectionné ;
+- les relations conditionnelles ne sont pas transformées en graphe inconditionnel ;
+- la qualité du SBOM est volontairement forcée à `PARTIAL`.
+
+Cette dernière règle est importante : conserver toutes les variantes ne signifie pas connaître avec certitude le graphe de dépendances correspondant à un environnement précis.
+
+Les résultats du corpus verrouillé restent distincts des résultats du corpus initial. Ils ne doivent pas être fusionnés en une seule mesure de performance.
+
+### 7.5. Correction du fan-out des sources A2
+
+Le problème initial venait du fait que `a2_query_source` ne respectait pas correctement la source transmise par le routeur. Plusieurs tâches pouvaient donc interroger OSV alors qu'elles correspondaient à des sources différentes.
+
+La correction est présente dans `src/agenticsbom/cli.py`, dans la fonction `a2_query_source`.
+
+Le test `tests/orchestration/test_source_fanout.py` vérifie le comportement du fan-out au niveau de l'orchestration, et pas uniquement celui d'une fonction isolée.
+
+Cette correction est importante pour la fiabilité des résultats : activer plusieurs sources doit réellement déclencher les traitements correspondant à chacune d'elles.
+
+### 7.6. Validation CycloneDX
+
+Le projet possède désormais un test dédié :
+
+`tests/reporting/test_cyclonedx_schema.py`
+
+Ce test complète les tests fonctionnels de génération présents dans `tests/reporting/test_cyclonedx.py`.
+
+La validation contre le schéma officiel CycloneDX 1.5 renforce la vérification de conformité des documents produits. Elle ne doit cependant pas être confondue avec une validation de l'exhaustivité de l'inventaire ou de la justesse des vulnérabilités détectées.
+
+### 7.7. Résultats historiques à ne pas confondre
+
+Deux évaluations doivent rester séparées :
+
+| Mesure | Corpus initial | Corpus verrouillé |
+|---|---:|---:|
+| Avis enregistrés | 609 | 679 |
+| Avis restant à examiner | 123 | 185 |
+| Avis dépriorisés | 486 | 494 |
+| Taux de dépriorisation | 80 % | 73 % |
+| Dépendances transitives | Non représentées dans cette évaluation | Présentes |
+
+Le corpus verrouillé contient 557 avis associés aux dépendances directes et 122 associés aux dépendances transitives. Parmi eux, 123 avis directs et 62 avis transitifs restent à examiner.
+
+Ces chiffres proviennent de campagnes d'évaluation distinctes. Ils ne constituent pas un benchmark unique et ne doivent pas être présentés comme les résultats d'un même scan.
+
+Les résultats publiés dans les fichiers `evaluation/results/RESULTS.md` et `evaluation/results_locked/RESULTS.md` sont des résultats historiques. Ils ne démontrent pas, à eux seuls, que Syft et Grype ont été activés pendant ces campagnes.
+
+### 7.8. État des tests au 25 décembre 2026
+
+Deux exécutions distinctes ont été réalisées.
+
+**Exécution complète du projet :**
+- **1 497 tests réussis** ;
+- **1 test ignoré** ;
+- **3 tests désélectionnés** ;
+- durée : **100,70 secondes**.
+
+**Exécution ciblée des intégrations et corrections :**
+
+Résultat :
+- **79 tests réussis** ;
+- **2 tests désélectionnés** ;
+- durée : **9,33 secondes**.
+
+Les tests dédiés aux intégrations et corrections sont présents dans le dépôt :
+
+- `tests/tools/test_syft.py`
+- `tests/tools/test_grype.py`
+- `tests/orchestration/test_a1_syft.py`
+- `tests/orchestration/test_source_fanout.py`
+- `tests/reporting/test_cyclonedx_schema.py`
+
+Ces deux résultats correspondent à des campagnes distinctes. Les tests ciblés peuvent également être inclus dans l'exécution complète : leurs nombres ne doivent donc pas être additionnés.
+
+Le nombre total de tests de l'exécution complète ne doit pas être confondu avec les **1 232 tests collectés lors de l'audit initial**.
+
+### 7.9. Limites qui restent à expliciter
+
+Les évolutions précédentes ne signifient pas que toutes les limites du projet ont disparu.
+
+Restent notamment à distinguer :
+
+- **Sources de vulnérabilités :** GHSA, EPSS et KEV ne sont pas systématiquement interrogés dans les évaluations historiques mentionnées.
+- **LLM :** les agents ne doivent pas être présentés comme des agents LLM exécutés si le traitement correspondant repose sur des règles déterministes ou des modèles de texte de secours.
+- **Persistance :** les tests d'intégration utilisant SQLite ne prouvent pas que le CLI de production utilise un checkpointer SQLite.
+- **Reachability :** l'analyse reste au niveau des paquets. `NOT_DEMONSTRATED` ne signifie pas qu'une vulnérabilité est sans risque, et `REACHABLE` ne doit pas être revendiqué sans preuve au niveau du code vulnérable.
+- **Évaluation :** les corpus ne disposent pas d'une vérité terrain complète permettant de mesurer précisément les faux positifs et les faux négatifs.
+- **Comparaison d'outils :** les résultats Syft et Grype sont des comparaisons complémentaires, pas une preuve automatique de supériorité d'un outil.
+
+### 7.10. Conclusion du suivi
+
+Les cinq points identifiés dans l'audit initial ont fait l'objet d'évolutions concrètes dans le code ou les tests : prise en charge des dépendances transitives, intégration optionnelle de Syft, intégration optionnelle de Grype, correction du fan-out des sources et validation du format CycloneDX.
+
+L'audit initial conserve sa valeur comme photographie de l'état du projet au 11 décembre 2026. Les évolutions ultérieures doivent être lues dans cette section, sans réécrire rétroactivement les constats historiques.
+
+Le projet dispose ainsi d'une couverture fonctionnelle plus large, mais ses limites doivent rester visibles dans les rapports et dans la présentation des résultats.

@@ -1,314 +1,513 @@
 # Le pipeline de A à Z
 
-Comment les agents se passent le travail, depuis un dossier de projet à analyser
-jusqu'au rapport remis.
+Comment AgenticSBOM transforme un dossier de projet en inventaire logiciel, analyse de vulnérabilités, évaluation de l'utilisation des dépendances et rapports.
 
-Ce document décrit **ce que le code fait**, pas ce qu'il devrait faire. Chaque étape
-cite le fichier et la fonction qui l'exécutent.
+Ce document présente le fonctionnement du pipeline, ses étapes principales et les limites à prendre en compte lors de l'interprétation des résultats.
 
 ---
 
-## 0. En une phrase
-
-```
-dossier du projet
-   → A1 inventaire et SBOM
-   → A2 vulnérabilités
-   → A3 atteignabilité
-   → A4 remédiation
-   → A5 restitution
-   → scan.json · sbom.cdx.json · rapport.html · rapport.pdf
-```
-
-Entre ces agents, **personne ne s'appelle directement**. Un graphe LangGraph décide
-quel nœud s'exécute, et le travail circule par un **état partagé** — jamais par un appel
-de fonction d'un agent à un autre. C'est ce qui permet le parallélisme, la reprise après
-interruption, et l'isolement des échecs.
-
----
-
-## 1. Ce qui déclenche une analyse
-
-Trois portes d'entrée, une seule mécanique derrière.
-
-| Entrée | Chemin |
-|---|---|
-| `agenticsbom scan --path <dossier>` | `cli.py` → `main()` → `run_scan()` |
-| Tableau de bord, page « Analyser un projet » | `dashboard/main.py` → `worker/service.py` → **sous-processus** → la commande ci-dessus |
-| `python evaluation/run_evaluation.py` | boucle sur le corpus → `run_scan()` |
-
-Le tableau de bord ne lance **jamais** l'analyse dans son propre processus. Il démarre
-un processus séparé, exactement comme vous le feriez depuis un terminal, et affiche la
-commande qu'il exécute.
-
-`run_scan()` (`cli.py`) fait trois choses, dans cet ordre :
-
-1. construit la configuration du scan (`RunConfig`) : quelles sources sont activées,
-   mode non interactif ;
-2. ouvre **un seul** client HTTP pour toute l'analyse (`tools/http.py`) ;
-3. construit le graphe avec les **vrais** nœuds (`RealNodes`) et l'exécute.
-
----
-
-## 2. L'état partagé : comment le travail circule
-
-Tous les nœuds reçoivent et renvoient des morceaux du même dictionnaire typé
-(`orchestration/state.py`, `ScanState`). Un nœud ne renvoie que **ce qu'il ajoute** ;
-LangGraph fusionne.
-
-La fusion n'est pas naïve. Chaque champ a sa règle :
-
-| Champ | Règle de fusion | Pourquoi |
-|---|---|---|
-| `findings`, `remediation_items` | `merge_by_key` | Rejouer une analyse après reprise ne doit pas créer de doublon |
-| `trace`, `errors` | `concat` | Une trace est un journal : rien ne s'écrase |
-| `counters` | `sum_counters` | Des tâches parallèles comptent chacune leur part |
-| le reste | dernière écriture | Valeur unique, pas d'accumulation |
-
-La clé d'un résultat est la chaîne `"<vuln_id>|<purl>"`, et non un tuple : elle doit
-survivre à la sérialisation d'un point de reprise.
-
----
-
-## 3. Agent 1 — Générateur-SBOM
-
-**Trois nœuds**, exécutés en séquence.
-
-| Nœud | Fonction | Ce qu'il fait |
-|---|---|---|
-| `a1_detect` | `cli.py:a1_detect` | Repère les fichiers de dépendances et **analyse les imports du code** par arbre syntaxique (`tools/python_imports.py`). Le code n'est jamais importé ni exécuté |
-| `a1_choose` | `cli.py:a1_choose` | Choisit **un** fichier : `uv.lock` et `poetry.lock` priment sur `requirements.txt`, qui prime sur `pyproject.toml` |
-| `a1_build` | `cli.py:a1_build` | Lit le fichier choisi (`tools/lockfiles.py`), construit le SBOM (`services/sbom_builder.py`) |
-
-**Ce que `a1_build` produit, et qui décide de tout le reste :**
-
-- les composants, avec leur PURL et leur version ;
-- les **arêtes parent → enfant**, donc le graphe de dépendances ;
-- la **profondeur** de chaque composant, calculée depuis la racine ;
-- le type : `DIRECT`, `TRANSITIVE`, ou `UNKNOWN` ;
-- une **qualité calculée** (`COMPLETE`, `PARTIAL`, `INSUFFICIENT_DATA`) et ses limites.
-
-> **Le point qui décide du reste.** Un `requirements.txt` ne porte aucune arête : les
-> dépendances transitives y sont **inconnues**, pas absentes. C'est pourquoi le corpus
-> d'origine compte zéro transitive, et pourquoi un second corpus décrit par `uv.lock`
-> a été construit.
-
-**Syft** (option `--syft`) intervient *après* le graphe, dans `run_scan()`. Il donne un
-second avis sur l'inventaire et **ne remplace rien** : aucune vulnérabilité ne dépend
-de lui.
-
----
-
-## 4. Agent 2 — Vérificateur-CVE
-
-**Six nœuds**, et c'est l'agent le plus complexe. Il compte deux étapes pour une raison
-précise, expliquée plus bas.
-
-### Étape 1 — collecte
-
-`a2_plan` → *fan-out* → `a2_query_source` (une tâche par source activée) → `a2_merge`
-
-Le routeur `plan_source_queries` crée **une tâche par source**. Chaque tâche lit la
-source qu'on lui confie :
-
-- **OSV** est interrogée par lot (`tools/osv.py`, `querybatch` paginé) ;
-- **NVD** est *reportée* : elle s'interroge par identifiant CVE, qui n'existe pas
-  encore à ce stade ;
-- toute autre source est marquée `SKIPPED`, jamais simulée.
-
-`a2_merge` récupère le détail de chaque avis et **réécrit les alias CVE** dans la liste
-des identifiants.
-
-> **Pourquoi deux étapes.** OSV répond en `GHSA-…` et `PYSEC-…`. NVD s'interroge par
-> `CVE-…`. Sans cette réécriture, l'étape d'enrichissement n'aurait rien à enrichir.
-
-### Étape 2 — enrichissement
-
-`plan_enrichment` → *fan-out* → `a2_enrich` → `a2_consolidate` → `a2_reconcile`
-
-`a2_enrich` interroge NVD lorsqu'elle est activée, et ajoute les notations CVSS
-officielles. **Une notation existante n'est jamais écrasée** : les scores s'ajoutent,
-avec leur source.
-
-`a2_consolidate` applique la comparaison de versions (`services/version_matcher.py`,
-PEP 440 et événements OSV) : un avis ne devient une vulnérabilité que si la version
-installée tombe réellement dans la plage affectée.
-
-`a2_reconcile` compare les sources entre elles et **écrit les contradictions** plutôt
-que de trancher.
-
-**Grype** (option `--grype`) intervient après le graphe : il analyse le SBOM que le
-projet vient de produire — pas le dossier — de sorte que les deux analyses portent sur
-exactement les mêmes composants.
-
----
-
-## 5. Agent 3 — Évaluateur-Atteignabilité
-
-`plan_reachability` → *fan-out* → `a3_analyze_vuln` (**une tâche par vulnérabilité**) →
-`a3_collect`
-
-Chaque tâche appelle `services/reachability.py:analyse()`, qui dispose de trois choses :
-la vulnérabilité, le SBOM (donc le graphe), et le relevé d'imports de `a1_detect`.
-
-**Les quatre statuts possibles, et pourquoi l'un est absent :**
-
-| Statut | Quand |
-|---|---|
-| `REACHABLE` | **Jamais produit.** Il faudrait démontrer que la fonction vulnérable est appelée |
-| `POTENTIALLY_USED` | Le paquet est importé par le code, **ou** un parent qui l'entraîne l'est |
-| `NOT_DEMONSTRATED` | Aucun chemin d'usage démontré dans le périmètre examiné |
-| `UNKNOWN` | Données insuffisantes, ou le nœud a échoué |
-
-C'est ici que le graphe de dépendances sert vraiment : une transitive dont le parent
-est importé est remontée en `POTENTIALLY_USED`, **avec son chemin de dépendance en
-preuve**. C'est aussi pourquoi l'atteignabilité dépriorise moins les transitives (49 %)
-que les directes (78 %).
-
-Chaque résultat porte son **périmètre analysé** et ses **limites**.
-
----
-
-## 6. Agent 4 — Planificateur-Mise-à-Jour
-
-`plan_remediation` → *fan-out* → `a4_plan_vuln` (une tâche par vulnérabilité) →
-`a4_consolidate`
-
-`services/remediation.py:plan()` construit les options de correction et applique **huit
-règles ordinales** :
-
-| Règle | Condition | Priorité |
-|---|---|---|
-| `R1` | paquet utilisé, CVSS ≥ 9 | Critique |
-| `R2` | paquet utilisé, CVSS ≥ 7 | Élevée |
-| `R3` | paquet utilisé, autre score | Moyenne |
-| `R4`–`R5` | atteignabilité inconnue | Élevée à moyenne |
-| `R6` | non démontré, mais CVSS ≥ 9 | **Moyenne**, jamais faible |
-| `R7` | non démontré | Faible |
-| `R8` | **aucun score** | **Non calculée**, jamais faible |
-
-Chaque élément porte **l'identifiant de la règle** qui l'a produit : la priorité est
-auditable, pas opaque. Il n'existe aucun score de sécurité global.
-
-Les commandes de mise à jour sont **construites, jamais exécutées**, et passent une
-liste blanche qui refuse tuyaux et chaînage.
-
-Puis vient `human_review`, qui peut **interrompre** l'exécution (`interrupt()`) si le
-mode interactif est actif. L'analyse reprend ensuite là où elle s'était arrêtée.
-
----
-
-## 7. Agent 5 — Restitution
-
-`a5_facts` → `a5_narrate` → `a5_validate` → `a5_export` → `finalize`
-
-| Nœud | Ce qu'il fait |
-|---|---|
-| `a5_facts` | Construit la **fiche de faits** typée : tous les chiffres y sont, et viennent du code |
-| `a5_narrate` | Rédige les sections. **Aucun modèle de langage n'est appelé** : des gabarits déterministes, marqués `generated_by="TEMPLATE"` |
-| `a5_validate` | Vérifie que chaque nombre, version et identifiant du texte existe dans la fiche de faits |
-| `a5_export` | Construit le document CycloneDX (`reporting/cyclonedx.py`) |
-| `finalize` | Calcule le **statut final** |
-
-> Si un modèle était activé, il ne rédigerait que du texte explicatif, et le validateur
-> rejetterait tout texte contenant un chiffre non traçable. **Le code décide, le modèle
-> n'arbitrerait que des points bornés.**
-
-### Le statut final
-
-`orchestration/errors.py:final_status()` applique une règle déterministe. Un scan ne
-peut être `COMPLETED` que si **toutes** les sources prévues ont répondu. Comme GHSA,
-EPSS et KEV ne sont pas interrogées, **tout scan se termine en `COMPLETED_PARTIAL`**.
-
-Ce n'est pas un échec : c'est le refus de se déclarer complet.
-
----
-
-## 8. L'écriture des fichiers
-
-De retour dans `cli.py:main()`, quatre fichiers sont écrits dans
-`output/scans/<scan-id>/` :
-
-| Fichier | Contenu |
-|---|---|
-| `scan.json` | Toutes les données, revalidables par les contrats |
-| `sbom.cdx.json` | Le SBOM CycloneDX 1.5, **validé contre le schéma officiel** |
-| `rapport.html` | Le rapport à consulter à l'écran |
-| `rapport.pdf` | Le rapport à transmettre : page de garde, plan, bandeau de couverture partielle sur **chaque** page |
-
-Les deux rapports sont **déterministes** : deux générations sur les mêmes données
-donnent deux fichiers identiques octet pour octet.
-
----
-
-## 9. Ce qui se passe quand ça se passe mal
-
-| Situation | Comportement |
-|---|---|
-| Un nœud **parallèle** échoue | Isolé (`isolated_node`), produit `UNKNOWN` avec « erreur d'analyse », l'analyse continue |
-| Un nœud **séquentiel** échoue | Propage : sans SBOM, il n'y a rien à analyser |
-| Un routeur ne produit **aucune** tâche | Le nœud de jointure est atteint quand même. La structure `FanOut` **ne peut pas exister** sans nommer son nœud de jointure |
-| Le réseau est coupé | Aucune vulnérabilité trouvée, et le rapport écrit « **non concluant** » |
-| Un secret apparaîtrait dans une trace | Les compteurs sont des entiers : une chaîne ne peut pas y entrer |
-
----
-
-## 10. Le parcours complet, en une image
-
-```
-        agenticsbom scan --path <dossier>
-                    │
-        ┌───────────▼────────────┐
-        │  A1  a1_detect         │  imports par AST, fichiers repérés
-        │      a1_choose         │  un fichier de dépendances choisi
-        │      a1_build          │  SBOM + graphe + profondeur + qualité
-        └───────────┬────────────┘
-                    │  fan-out : une tâche par source
-        ┌───────────▼────────────┐
-        │  A2  a2_query_source   │  OSV interrogée ; NVD reportée
-        │      a2_merge          │  détail + réécriture des alias CVE
-        │      a2_enrich         │  NVD, par identifiant CVE
-        │      a2_consolidate    │  PEP 440 : la version est-elle affectée ?
-        │      a2_reconcile      │  contradictions écrites, pas tranchées
-        └───────────┬────────────┘
-                    │  fan-out : une tâche par vulnérabilité
-        ┌───────────▼────────────┐
-        │  A3  a3_analyze_vuln   │  imports + chemins de dépendance
-        │      a3_collect        │  « Atteignable » jamais produit
-        └───────────┬────────────┘
-                    │  fan-out : une tâche par vulnérabilité
-        ┌───────────▼────────────┐
-        │  A4  a4_plan_vuln      │  8 règles ordinales, règle citée
-        │      a4_consolidate    │  commandes proposées, jamais exécutées
-        └───────────┬────────────┘
-                    │  interruption possible : revue humaine
-        ┌───────────▼────────────┐
-        │  A5  a5_facts          │  fiche de faits typée
-        │      a5_narrate        │  gabarits — aucun modèle appelé
-        │      a5_validate       │  chaque chiffre doit exister dans la fiche
-        │      a5_export         │  CycloneDX 1.5
-        │      finalize          │  COMPLETED_PARTIAL, par refus de conclure
-        └───────────┬────────────┘
-                    ▼
-     scan.json · sbom.cdx.json · rapport.html · rapport.pdf
+## 0. Vue d'ensemble
+
+```text
+Dossier du projet
+       |
+       v
+A1 — Inventaire et génération du SBOM
+       |
+       v
+A2 — Collecte et analyse des vulnérabilités
+       |
+       v
+A3 — Évaluation de l'atteignabilité
+       |
+       v
+A4 — Planification des remédiations
+       |
+       v
+A5 — Validation et restitution
+       |
+       v
+scan.json
+sbom.cdx.json
+rapport.html
+rapport.pdf
 ```
 
+Les étapes sont orchestrées par **LangGraph**. Les nœuds échangent des informations à travers un état partagé, plutôt que de s'appeler directement les uns les autres.
+
+Cette organisation permet de structurer les dépendances entre les étapes, d'exécuter certaines tâches en parallèle et de gérer les erreurs selon leur nature.
+
+Les outils complémentaires Syft et Grype peuvent également intervenir dans le pipeline lorsqu'ils sont activés.
+
 ---
 
-## 11. Pour suivre une analyse soi-même
+## 1. Les points d'entrée
+
+Plusieurs interfaces permettent de lancer une analyse.
+
+| Entrée | Fonctionnement |
+|---|---|
+| CLI | `agenticsbom scan --path <dossier>` |
+| Tableau de bord | L'utilisateur sélectionne un projet et configure son analyse. |
+| Évaluation expérimentale | `evaluation/run_evaluation.py` exécute les analyses sur un corpus de projets. |
+
+### 1.1. Interface en ligne de commande
+
+La commande principale est :
 
 ```powershell
-# le pipeline complet, sur un projet qui a un vrai graphe transitif
-agenticsbom scan --path .\evaluation\corpus_locked\webapp --scan-id suivi --allow-any-path
-
-# avec les trois sources et les deux outils externes
-agenticsbom scan --path .\evaluation\corpus_locked\webapp --scan-id complet `
-    --allow-any-path --nvd --syft --grype
-
-# regénérer les rapports sans rejouer l'analyse
-agenticsbom report --scan-json .\output\scans\suivi\scan.json
+agenticsbom scan --path <chemin-du-projet>
 ```
 
-Les 19 nœuds et leur câblage se lisent dans `orchestration/graph.py` ; leurs
-implémentations réelles dans la classe `RealNodes` de `cli.py`. Pour comprendre un
-fichier en particulier, voir [`docs/guide_technique.md`](docs/guide_technique.md).
+Elle permet de préciser notamment :
+
+- le répertoire à analyser ;
+- l'identifiant du scan ;
+- la version Python cible ;
+- le mode de résolution des dépendances ;
+- l'activation de NVD ;
+- l'utilisation facultative de Syft et Grype.
+
+La commande `agenticsbom scan --help` présente les options disponibles.
+
+### 1.2. Tableau de bord
+
+Le tableau de bord fournit une interface graphique pour configurer et suivre les analyses.
+
+L'exécution du scan est déléguée à un processus de travail séparé. Cela évite de faire tourner toute l'analyse directement dans le processus principal de l'interface.
+
+### 1.3. Évaluation expérimentale
+
+Le script `evaluation/run_evaluation.py` permet d'exécuter des analyses sur le corpus prévu pour l'évaluation et de produire des résultats comparables.
+
+Il faut distinguer cette évaluation des analyses CLI configurées individuellement : les sources et options effectivement activées peuvent être différentes.
+
+---
+
+## 2. L'état partagé et l'orchestration
+
+Les étapes du pipeline utilisent un état commun défini dans :
+
+```text
+src/agenticsbom/orchestration/state.py
+```
+
+Cet état transporte les informations nécessaires à l'analyse : composants, vulnérabilités, résultats d'atteignabilité, remédiations, traces, erreurs et informations de couverture.
+
+Le graphe et son câblage sont définis dans :
+
+```text
+src/agenticsbom/orchestration/graph.py
+```
+
+Les implémentations utilisées par le scan CLI sont notamment reliées à la classe `RealNodes` dans :
+
+```text
+src/agenticsbom/cli.py
+```
+
+Les fonctions de fusion de l'état évitent de traiter toutes les données comme de simples valeurs indépendantes. Certaines informations sont accumulées, d'autres sont fusionnées selon une clé ou une règle spécifique.
+
+Cette organisation est importante pour les tâches parallèles et la reprise d'une exécution.
+
+---
+
+## 3. Agent 1 — Inventaire et génération du SBOM
+
+**Objectif :** identifier les dépendances du projet et construire une représentation de son inventaire logiciel.
+
+Cette étape examine les fichiers de configuration et de verrouillage disponibles.
+
+Elle peut également analyser les imports Python à l'aide de l'arbre syntaxique (AST), sans importer ni exécuter le code du projet analysé.
+
+### 3.1. Détection des fichiers
+
+Les fichiers de dépendances sont détectés pour déterminer les informations disponibles.
+
+Exemples :
+
+- `uv.lock`
+- `poetry.lock`
+- `requirements.txt`
+- `pyproject.toml`
+
+La présence d'un fichier de verrouillage peut permettre de récupérer davantage d'informations sur les dépendances transitives.
+
+### 3.2. Construction du SBOM
+
+Le SBOM est construit à partir des informations de dépendances récupérées.
+
+Il contient notamment :
+
+- les noms et versions des composants ;
+- leurs identifiants de paquet, notamment les PURL ;
+- les relations entre dépendances lorsqu'elles sont disponibles ;
+- les informations permettant de distinguer les dépendances directes et transitives ;
+- des informations sur la qualité et la couverture de l'inventaire.
+
+Le graphe de dépendances est essentiel pour les étapes suivantes.
+
+**Limite importante :** un fichier `requirements.txt` ne fournit généralement pas à lui seul le graphe complet des relations transitives. L'absence d'une relation dans les données ne signifie donc pas nécessairement que cette relation n'existe pas.
+
+### 3.3. Modes de résolution
+
+Le projet propose deux modes :
+
+| Mode | Fonctionnement |
+|---|---|
+| `selected` | Retient une résolution sélectionnée des dépendances. |
+| `all_variants` | Conserve les différentes variantes de résolution présentes dans le fichier de verrouillage, notamment les variantes conditionnelles de `uv.lock`. |
+
+Le mode `selected` est le mode par défaut.
+
+Le mode `all_variants` ne doit pas être combiné avec `--python-version`, car il conserve plusieurs variantes au lieu de choisir une résolution pour une version Python cible.
+
+### 3.4. Intervention de Syft
+
+Syft peut être activé avec :
+
+```powershell
+--syft
+```
+
+Il apporte un inventaire complémentaire à celui construit par AgenticSBOM.
+
+Les résultats sont comparés afin d'identifier :
+
+- les composants communs ;
+- les composants présents uniquement dans l'inventaire du projet ;
+- les composants détectés uniquement par Syft.
+
+Syft constitue un second avis : il ne remplace pas le SBOM principal du projet.
+
+---
+
+## 4. Agent 2 — Collecte et analyse des vulnérabilités
+
+**Objectif :** identifier les vulnérabilités susceptibles d'affecter les composants inventoriés.
+
+Le pipeline utilise principalement OSV et peut intégrer NVD lorsque cette source est activée.
+
+### 4.1. Collecte des avis
+
+Les informations de vulnérabilités sont récupérées auprès des sources activées.
+
+OSV permet notamment d'interroger les vulnérabilités associées aux paquets et à leurs versions.
+
+NVD peut être activée avec :
+
+```powershell
+--nvd
+```
+
+La clé API NVD est facultative, mais son absence entraîne des limites de débit plus faibles.
+
+Une source non activée ou indisponible ne doit pas être présentée comme ayant fourni des résultats.
+
+### 4.2. Normalisation des identifiants
+
+Les sources peuvent utiliser différents identifiants pour désigner une même vulnérabilité.
+
+Le pipeline doit donc rapprocher les identifiants et leurs alias, notamment les identifiants CVE, GHSA et PYSEC lorsqu'ils sont disponibles.
+
+Cette étape facilite le rapprochement des informations provenant de différentes sources.
+
+### 4.3. Enrichissement
+
+Lorsque NVD est activée, les informations récupérées peuvent être enrichies avec des données supplémentaires, notamment les scores CVSS.
+
+Les scores et leurs sources doivent rester traçables.
+
+### 4.4. Vérification des versions affectées
+
+Un avis de vulnérabilité ne signifie pas automatiquement que la version installée est vulnérable.
+
+Le projet utilise une comparaison des versions, notamment à partir des règles PEP 440 et des plages de versions fournies par les avis.
+
+L'objectif est de distinguer :
+
+- les composants dont la version correspond à une plage affectée ;
+- les composants pour lesquels l'information disponible ne permet pas de conclure ;
+- les avis qui ne s'appliquent pas à la version examinée.
+
+### 4.5. Réconciliation des sources
+
+Lorsque plusieurs sources fournissent des informations, le pipeline peut comparer leurs résultats et identifier les divergences.
+
+Une contradiction ne doit pas être masquée par une décision arbitraire : elle doit rester identifiable dans les données de l'analyse.
+
+---
+
+## 5. Agent 3 — Évaluation de l'atteignabilité
+
+**Objectif :** évaluer si une dépendance vulnérable semble utilisée par le projet analysé.
+
+La fonction d'analyse de l'atteignabilité exploite notamment :
+
+- les informations de vulnérabilité ;
+- le SBOM ;
+- le graphe de dépendances ;
+- les imports Python détectés pendant l'inventaire.
+
+### 5.1. Les statuts utilisés
+
+| Statut | Signification |
+|---|---|
+| `POTENTIALLY_USED` | Des indices d'utilisation existent, par exemple un import direct ou un chemin de dépendance associé à un composant utilisé. |
+| `NOT_DEMONSTRATED` | Aucun chemin d'utilisation n'a été démontré dans le périmètre analysé. |
+| `UNKNOWN` | Les informations disponibles ne permettent pas de conclure ou l'analyse a rencontré une erreur. |
+| `REACHABLE` | Ce statut n'est pas produit par l'implémentation actuelle. |
+
+**Attention :** `NOT_DEMONSTRATED` ne signifie pas que le composant est sûr. Cela indique seulement que son utilisation n'a pas été démontrée par les méthodes et les données disponibles.
+
+De même, `POTENTIALLY_USED` n'est pas une preuve d'exécution effective du code vulnérable.
+
+### 5.2. Limites de l'analyse
+
+L'analyse est fondée sur les éléments statiques disponibles.
+
+Elle ne démontre pas qu'une fonction vulnérable est réellement appelée à l'exécution.
+
+La portée des résultats dépend donc de la qualité du SBOM, du graphe de dépendances et des informations d'import.
+
+Chaque résultat doit être interprété en tenant compte de ces limites.
+
+---
+
+## 6. Agent 4 — Planification des remédiations
+
+**Objectif :** proposer des actions de correction adaptées aux vulnérabilités détectées.
+
+Cette étape utilise les informations collectées précédemment :
+
+- sévérité et scores disponibles ;
+- statut d'atteignabilité ;
+- version du composant ;
+- disponibilité d'une version corrigée ;
+- informations de couverture.
+
+Le moteur de remédiation applique des règles de priorisation pour classer les actions proposées.
+
+### 6.1. Propositions de correction
+
+Les recommandations peuvent notamment contenir :
+
+- une version corrigée à envisager ;
+- une mise à jour de dépendance ;
+- une priorité de traitement ;
+- une justification de la recommandation ;
+- les informations permettant de retrouver la vulnérabilité concernée.
+
+La priorité doit rester traçable et ne constitue pas un score global de sécurité du projet.
+
+### 6.2. Les corrections ne sont pas exécutées automatiquement
+
+AgenticSBOM prépare des recommandations et des commandes de mise à jour.
+
+Il ne modifie pas automatiquement les dépendances du projet analysé.
+
+Les propositions doivent être examinées et validées avant toute modification réelle.
+
+---
+
+## 7. Agent 5 — Validation et restitution
+
+**Objectif :** transformer les résultats techniques en informations structurées et en rapports compréhensibles.
+
+Cette étape prépare les faits de l'analyse, produit les contenus explicatifs et génère les artefacts de restitution.
+
+### 7.1. Construction des faits
+
+Les données structurées du scan servent de référence pour les informations présentées dans le rapport.
+
+Les indicateurs et les résultats doivent provenir des données réellement calculées pendant l'analyse.
+
+### 7.2. Génération narrative
+
+Le mode déterministe utilise des gabarits pour produire les sections explicatives.
+
+Aucun appel à un modèle de langage payant n'est nécessaire dans ce mode.
+
+Les éventuelles fonctionnalités LLM configurables ne doivent pas être confondues avec le fonctionnement déterministe par défaut.
+
+### 7.3. Validation
+
+Les informations produites doivent rester cohérentes avec les résultats structurés.
+
+La validation vise notamment à éviter de présenter des chiffres ou des identifiants qui ne sont pas justifiés par les données du scan.
+
+### 7.4. Génération du SBOM CycloneDX
+
+Le projet peut produire un document CycloneDX 1.5 à partir des données de son inventaire.
+
+Ce document constitue un artefact distinct du rapport principal.
+
+### 7.5. Statut final
+
+Le statut final est calculé par le mécanisme de finalisation de l'orchestration.
+
+Il tient compte de l'exécution des étapes, de la disponibilité des sources et des limites de couverture.
+
+Un statut `COMPLETED_PARTIAL` signifie que l'analyse s'est terminée, mais que certaines informations ou certaines sources n'ont pas permis d'obtenir une couverture complète.
+
+Il ne faut donc pas assimiler ce statut à un échec total, ni présenter un scan partiel comme une analyse exhaustive.
+
+---
+
+## 8. Les outils complémentaires : Syft et Grype
+
+Ces outils apportent des informations supplémentaires, mais n'ont pas le même rôle.
+
+| Outil | Rôle |
+|---|---|
+| Syft | Fournit un inventaire logiciel complémentaire. |
+| Grype | Analyse les vulnérabilités à partir du SBOM généré par AgenticSBOM. |
+
+### 8.1. Grype
+
+Grype peut être activé avec :
+
+```powershell
+--grype
+```
+
+Il analyse le SBOM produit par AgenticSBOM et fournit des résultats qui peuvent être comparés à ceux des autres sources.
+
+Cette comparaison permet notamment d'identifier les correspondances et les différences entre les résultats.
+
+Grype n'analyse donc pas directement le dossier du projet indépendamment du SBOM dans ce fonctionnement.
+
+Les résultats Grype détaillés sont enregistrés séparément lorsqu'une interrogation de l'outil a effectivement été réalisée et que celui-ci est disponible.
+
+---
+
+## 9. Gestion des erreurs et couverture
+
+Un pipeline d'analyse doit distinguer une absence de vulnérabilité d'une absence de données.
+
+Quelques situations importantes :
+
+| Situation | Interprétation |
+|---|---|
+| Source non activée | Aucun résultat ne doit être attribué à cette source. |
+| Source indisponible | La couverture de l'analyse peut être incomplète. |
+| Erreur pendant une tâche | Les résultats concernés peuvent être inconnus ou incomplets. |
+| Données de dépendances insuffisantes | Les relations transitives peuvent ne pas être démontrées. |
+| Mode hors ligne activé | Les clients HTTP du projet ne réalisent pas d'appels réseau. |
+| Analyse partielle | Le rapport doit signaler les limites de couverture. |
+
+Le statut `UNKNOWN` doit être conservé lorsque les données ne permettent pas de conclure.
+
+Une absence de résultat ne doit jamais être interprétée automatiquement comme une absence de risque.
+
+---
+
+## 10. Fichiers produits
+
+Les résultats sont généralement organisés dans :
+
+```text
+output/
+└── scans/
+    └── <scan_id>/
+        ├── scan.json
+        ├── sbom.cdx.json
+        ├── rapport.html
+        ├── rapport.pdf
+        └── grype-results.json
+```
+
+La présence de certains fichiers dépend des résultats et des options activées.
+
+| Fichier | Rôle |
+|---|---|
+| `scan.json` | Rapport principal contenant les données structurées de l'analyse. |
+| `sbom.cdx.json` | Document SBOM au format CycloneDX lorsqu'il est produit. |
+| `rapport.html` | Rapport consultable dans un navigateur. |
+| `rapport.pdf` | Rapport exportable et transmissible. |
+| `grype-results.json` | Résultats détaillés de Grype lorsqu'ils sont disponibles. |
+
+### Régénérer les rapports
+
+Les rapports HTML et PDF peuvent être régénérés sans relancer l'analyse :
+
+```powershell
+agenticsbom report --scan-json .\output\scans\<scan_id>\scan.json
+```
+
+Cette commande utilise les données déjà enregistrées dans `scan.json`. Elle ne relance pas les interrogations des sources de vulnérabilités et ne reconstruit pas le SBOM.
+
+---
+
+## 11. Exemple d'exécution
+
+Après avoir configuré les répertoires autorisés dans `.env`, une analyse peut être lancée ainsi :
+
+```powershell
+agenticsbom scan --path .\evaluation\corpus\cleanproj --scan-id cleanproj-demo
+```
+
+Pour activer les outils complémentaires :
+
+```powershell
+agenticsbom scan --path .\evaluation\corpus\cleanproj --scan-id cleanproj-tools --syft --grype
+```
+
+Pour activer également NVD :
+
+```powershell
+agenticsbom scan --path .\evaluation\corpus\cleanproj --scan-id cleanproj-complete --nvd --syft --grype
+```
+
+Ces commandes supposent que les répertoires sont autorisés, que les outils facultatifs sont installés et que les sources réseau sont accessibles.
+
+Pour examiner les résultats :
+
+```powershell
+Get-ChildItem .\output\scans\cleanproj-demo
+```
+
+Pour consulter le rapport HTML ou PDF, ouvrir les fichiers générés dans le répertoire du scan.
+
+---
+
+## 12. Où consulter l'implémentation
+
+Les principaux fichiers du projet sont :
+
+| Fichier | Responsabilité |
+|---|---|
+| `src/agenticsbom/cli.py` | Entrée CLI et exécution du scan. |
+| `src/agenticsbom/orchestration/graph.py` | Construction et câblage du graphe. |
+| `src/agenticsbom/orchestration/state.py` | Structure de l'état partagé. |
+| `src/agenticsbom/orchestration/errors.py` | Gestion des erreurs et du statut final. |
+| `src/agenticsbom/tools/lockfiles.py` | Lecture des fichiers de verrouillage. |
+| `src/agenticsbom/tools/python_imports.py` | Analyse statique des imports Python. |
+| `src/agenticsbom/tools/osv.py` | Accès à OSV. |
+| `src/agenticsbom/tools/syft.py` | Intégration de Syft. |
+| `src/agenticsbom/services/reachability.py` | Évaluation de l'atteignabilité. |
+| `src/agenticsbom/services/remediation.py` | Construction des recommandations. |
+| `src/agenticsbom/reporting/cyclonedx.py` | Génération du document CycloneDX. |
+
+Pour approfondir :
+
+- `docs/architecture.md` : architecture générale.
+- `docs/limitations.md` : limites fonctionnelles et techniques.
+- `docs/threat_model.md` : modèle de menace et considérations de sécurité.
+- `FEATURES.md` : fonctionnalités et niveau de maturité.
+
+---
+
+## 13. À retenir
+
+AgenticSBOM suit une chaîne de traitement organisée en cinq grandes étapes :
+
+1. **Inventorier** les dépendances et construire le SBOM.
+2. **Identifier** les vulnérabilités à partir des sources activées.
+3. **Évaluer** les indices d'utilisation des composants vulnérables.
+4. **Proposer** des corrections sans modifier automatiquement le projet.
+5. **Restituer** les résultats dans des formats structurés et lisibles.
+
+Le résultat n'est pas simplement une liste de CVE : il associe un inventaire, des informations de vulnérabilité, des indices d'utilisation, des recommandations et une indication de la couverture réelle de l'analyse.
+
+La qualité de l'interprétation dépend toujours des données disponibles et des limites explicitement signalées par le pipeline.
