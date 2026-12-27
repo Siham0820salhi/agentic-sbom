@@ -151,9 +151,9 @@ def run(
 
     if tool == "grype":
         # Utiliser le cache situé sur D: pour éviter de saturer C:.
-        env["GRYPE_DB_CACHE_DIR"] = r"D:\GrypeCache\db"
-        env["TEMP"] = r"D:\GrypeTemp"
-        env["TMP"] = r"D:\GrypeTemp"
+        #env["GRYPE_DB_CACHE_DIR"] = r"D:\GrypeCache\db"
+        #env["TEMP"] = r"D:\GrypeTemp"
+        #env["TMP"] = r"D:\GrypeTemp"
 
         # Les mises à jour sont gérées séparément.
         env["GRYPE_DB_AUTO_UPDATE"] = "false"

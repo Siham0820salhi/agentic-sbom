@@ -4,15 +4,15 @@ NVD complète OSV, elle ne le remplace pas. Elle apporte deux choses qu'OSV ne d
 pas toujours : une **notation CVSS officielle du NIST**, et les **correspondances CPE**
 qui disent quels produits et quelles versions sont concernés.
 
-L'enrichissement NVD est d?sactiv? par d?faut (`--nvd` pour l'activer).
-Deux param?tres ind?pendants encadrent son utilisation :
+L'enrichissement NVD est désactivé par défaut (`--nvd` pour l'activer).
+Deux paramétres indépendants encadrent son utilisation :
 
-- **D?bit des requ?tes** : le connecteur espace les appels selon la configuration,
-  avec ou sans cl? d'API.
-- **Plafond du scan** : `--nvd-max` limite le nombre de CVE s?lectionn?es
-  (10 par d?faut). Ce plafond s'applique une seule fois au scan.
-- **Jamais bloquant** : un enrichissement qui ?choue laisse la vuln?rabilit? telle
-  qu'OSV l'a donn?e, et la couverture partielle est signal?e.
+- **Débit des requétes** : le connecteur espace les appels selon la configuration,
+  avec ou sans clé d'API.
+- **Plafond du scan** : `--nvd-max` limite le nombre de CVE sélectionnées
+  (10 par défaut). Ce plafond s'applique une seule fois au scan.
+- **Jamais bloquant** : un enrichissement qui échoue laisse la vulnérabilité telle
+  qu'OSV l'a donnée, et la couverture partielle est signalée.
 
 NVD est interrogée **par identifiant CVE**. Un avis qui n'a pas d'alias CVE — un GHSA ou
 un PYSEC isolé — ne peut pas être enrichi, et c'est dit plutôt que masqué.
@@ -29,7 +29,7 @@ from agenticsbom.tools.http import HttpClient, HttpResult
 
 NVD_BASE = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 
-#: Espacement entre deux requ?tes NVD, selon la pr?sence d'une cl? API.
+#: Espacement entre deux requétes NVD, selon la présence d'une clé API.
 DELAY_WITHOUT_KEY = 6.5
 DELAY_WITH_KEY = 0.7
 
@@ -131,8 +131,8 @@ class NvdClient:
         selected = list(cve_ids)[:max_cves]
         if len(cve_ids) > max_cves:
             notes.append(
-                f"NVD : {len(selected)} CVE s?lectionn?es sur {len(cve_ids)} "
-                f"candidates (plafond configur? : {max_cves}).")
+                f"NVD : {len(selected)} CVE sélectionnées sur {len(cve_ids)} "
+                f"candidates (plafond configuré : {max_cves}).")
         if not self.api_key:
             notes.append("NVD interrogée sans clé d'API : débit réduit.")
 
