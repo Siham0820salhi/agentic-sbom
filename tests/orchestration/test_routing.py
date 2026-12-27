@@ -10,7 +10,7 @@ import pytest
 
 from agenticsbom.orchestration import routing
 from agenticsbom.orchestration.routing import (
-    ENRICHMENT_BATCH_SIZE, MAX_NARRATION_ATTEMPTS, PLANNERS, REQUIRED_SECTIONS, ROUTERS,
+    MAX_NARRATION_ATTEMPTS, PLANNERS, REQUIRED_SECTIONS, ROUTERS,
     FanOut, Node, collect_cve_ids, dispatch, invalid_sections, missing_sections,
     plan_enrichment, plan_reachability, plan_remediation, plan_source_queries,
     route_after_a1,route_after_a1_build, route_after_a2, route_after_a3, route_after_a4, route_after_a5,
@@ -467,11 +467,18 @@ class TestPlanEnrichment:
         sources = [item["source"] for item in plan_enrichment(self.cve_state(run_config=config)).items]
         assert sources == ["NVD", "EPSS", "KEV"]
 
-    def test_nvd_is_batched(self):
+    def test_nvd_uses_one_task_for_all_cves(self):
         config = RunConfig(enabled_sources=["NVD"])
-        plan = plan_enrichment(self.cve_state(ENRICHMENT_BATCH_SIZE + 1, run_config=config))
+        plan = plan_enrichment(self.cve_state(51, run_config=config))
         nvd = [item for item in plan.items if item["source"] == "NVD"]
-        assert len(nvd) == 2 and len(nvd[0]["cve_ids"]) == ENRICHMENT_BATCH_SIZE
+
+        assert len(nvd) == 1
+        assert len(nvd[0]["cve_ids"]) == 51
+
+        # EPSS and KEV must still receive every CVE.
+        for source in ("EPSS", "KEV"):
+            task = next(item for item in plan.items if item["source"] == source)
+            assert len(task["cve_ids"]) == 51
 
     def test_identifiers_are_collected_and_sorted(self):
         ids = collect_cve_ids(self.cve_state(2))

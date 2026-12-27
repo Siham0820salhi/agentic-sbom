@@ -180,7 +180,7 @@ class TestFakes:
 
     def test_off_llm_never_answers_and_says_why(self):
         box = fake_toolbox()
-        answer = box.llm.complete_json("a1_sbom_strategy", {})
+        answer = box.llm.complete_json("test_operation", {})
         assert answer.usable is False and answer.fallback_reason == "llm_mode=off"
         assert box.llm.mode is LlmMode.OFF
 

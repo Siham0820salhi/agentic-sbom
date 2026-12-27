@@ -1369,9 +1369,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     scan.add_argument("--allow-any-path", action="store_true",
                       help="skip the allowed-roots check (local use only)")
     scan.add_argument("--nvd", action="store_true",
-                      help="enrichir avec NVD (lent sans cle: 5 requetes / 30 s)")
+                      help="enrichir avec NVD (nombre de CVE limite par --nvd-max)")
     scan.add_argument("--nvd-max", type=int, default=DEFAULT_MAX_CVES,
-                      help=f"nombre maximum d'avis enrichis par NVD (defaut {DEFAULT_MAX_CVES})")
+                      help=f"nombre maximum de CVE selectionnes pour NVD sur le scan (defaut {DEFAULT_MAX_CVES})")
     scan.add_argument("--grype", action="store_true",
                       help="analyser le SBOM produit avec Grype : troisieme source et "
                            "reference externe. Grype doit etre installe")

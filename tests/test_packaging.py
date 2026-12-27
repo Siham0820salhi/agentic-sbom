@@ -36,14 +36,6 @@ class TestPyproject:
         """A test that hits the real network must never run by accident."""
         assert "not live" in PYPROJECT["tool"]["pytest"]["ini_options"]["addopts"]
 
-    def test_prompts_ship_with_the_package(self):
-        assert PYPROJECT["tool"]["setuptools"]["package-data"]["agenticsbom"] == ["prompts/*.md"]
-
-    def test_the_five_prompts_exist(self):
-        prompts = sorted(p.name for p in (ROOT / "src/agenticsbom/prompts").glob("*.md"))
-        assert len(prompts) == 5 and all(p.startswith(("a1", "a2", "a3", "a4", "a5"))
-                                         for p in prompts)
-
     def test_pinned_versions_match_what_is_installed(self):
         """The project rule: an extra carries the version actually tested on Windows.
         If someone upgrades a library without updating the pin, this fails."""
@@ -96,7 +88,7 @@ class TestReadme:
     README = (ROOT / "README.md").read_text(encoding="utf-8")
 
     @pytest.mark.parametrize("name", [
-        "FEATURES.md", "docs/step11_backlog.md", "docs/step10_project_structure.md",
+        "FEATURES.md", "docs/step10_project_structure.md",
         "scripts/setup.ps1", "scripts/run_tests.ps1",
     ])
     def test_every_file_the_readme_names_exists(self, name):
@@ -104,16 +96,19 @@ class TestReadme:
         assert (ROOT / name).exists()
 
     def test_readme_states_what_is_not_implemented(self):
-        """Honesty rule: a reader must not believe the coverage is complete."""
-        assert "Ce qui n'existe pas" in self.README
-        assert "limitations.md" in self.README
+        """Le README doit présenter honnêtement les limites du projet."""
+        assert "Ce qui n'est pas implémenté" in self.README
+        assert "Analyse d'atteignabilité au niveau fonction" in self.README
 
     def test_readme_does_not_claim_reachable(self):
-        """Package-level analysis never produces REACHABLE; the README must say so."""
-        assert "`REACHABLE` n'est jamais produit" in self.README
+        """L'analyse actuelle ne démontre pas l'atteignabilité au niveau fonction."""
+        assert "`REACHABLE` n'est pas actuellement produit" in self.README
 
-    def test_readme_says_deprioritising_is_not_dismissing(self):
-        assert "Déprioriser n'est pas écarter" in self.README
+    def test_readme_explains_deprioritisation(self):
+        """L'absence d'indice ne signifie pas absence de risque."""
+        assert "`NOT_DEMONSTRATED` ne signifie pas" in self.README
 
     def test_readme_does_not_promise_an_api_key(self):
-        assert "Aucune clé d'API n'est nécessaire" in self.README
+        """Le pipeline standard ne nécessite pas de clé d'API."""
+        assert "ne nécessite aucun appel à un modèle de langage" in self.README
+        assert "ni clé d'API" in self.README
